@@ -1043,6 +1043,7 @@ async function readSheetFile(f,pre){
   const put=(el,v)=>{if(!v)return;el.value=v;el.classList.remove('filled');void el.offsetWidth;el.classList.add('filled')};
   if(r.pn&&!f_pn.readOnly)put(f_pn,fmtPn(r.pn));
   if(r.pn&&f_pn.value&&norm(r.pn)!==norm(f_pn.value))toast(t('pn_diff')+' '+r.pn);
+  if(r.name&&(/\d{3}\s*-\s*\d{3}\s*-\s*\d{4}/.test(r.name)||norm(r.name)===norm(r.pn||'')))r.name=''; // 品番を品名と読み違えた時は入れない
   put(f_name,r.name);put(f_cust,r.cust);put(f_post,r.post);
   if(r.supply==='有'||r.supply==='無')setSeg('supply',r.supply);
   if(GAS_URL)toast(Object.values(r).some(Boolean)?t('read_ok'):t('read_ng'));
