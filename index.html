@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="簡易指図書">
+<meta name="theme-color" content="#000000">
+<title>簡易指図書 | 下鈎工場 溶接</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
+<style>
+:root{
+  --accent:#ff6a1a; --blue:#3b82f6; --ok:#22c55e; --ng:#ef4444; --warn:#facc15;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom); --sl:env(safe-area-inset-left); --sr:env(safe-area-inset-right);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden}
+body{font-family:"Noto Sans JP","Noto Sans",-apple-system,"Hiragino Sans",sans-serif;font-size:18px;line-height:1.45}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ===== フィード（縦スワイプ） ===== */
+#feed{position:fixed;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.card{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:calc(70px + var(--st)) calc(110px + var(--sr)) calc(40px + var(--sb)) calc(28px + var(--sl))}
+.card .inner{max-width:760px;width:100%}
+
+/* 隅の小さい情報 */
+.corner{position:absolute;left:calc(20px + var(--sl));bottom:calc(16px + var(--sb));font-size:12px;opacity:.55;line-height:1.5;max-width:60%}
+.chip-pn{position:absolute;left:calc(20px + var(--sl));top:calc(64px + var(--st));font-size:13px;font-weight:700;opacity:.75;letter-spacing:.5px;
+  background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.orig{margin-top:14px;font-size:13px;opacity:.55;white-space:pre-wrap}
+.orig::before{content:"原文 ";font-weight:700}
+
+/* カード：製品トップ */
+.c-hero{background:#0b0e14}
+.c-hero .inner{display:flex;flex-direction:column;gap:14px}
+.h-label{font-size:13px;font-weight:700;opacity:.55;letter-spacing:1px}
+.pn{font-size:clamp(36px,7.4vw,68px);font-weight:900;letter-spacing:.5px;line-height:1.02;font-variant-numeric:tabular-nums;margin-top:2px}
+.pname{font-size:clamp(18px,3.2vw,26px);font-weight:700;opacity:.75;margin-top:4px}
+.panel{background:#151a23;border:1px solid rgba(255,255,255,.07);border-radius:20px}
+/* 勝手：一番目立つ帯 */
+.hand{display:flex;align-items:center;gap:14px;padding:16px 20px;font-size:clamp(24px,4.6vw,38px);font-weight:900}
+.hand .hk{font-size:13px;font-weight:700;opacity:.6;margin-right:auto}
+.hand.h-本図通り{background:#10233f;border-color:rgba(59,130,246,.45);color:#93c5fd}
+.hand.h-勝手反対{background:var(--ng);border-color:var(--ng);color:#fff;animation:pulse 1.6s infinite} .hand.h-勝手反対 .hk{opacity:.85}
+.hand.h-両方あり{background:#3a2f05;border-color:rgba(250,204,21,.5);color:var(--warn)}
+.hand.h-未確認{color:rgba(255,255,255,.35)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(239,68,68,.25)}}
+/* 溶接機と基本電流 */
+.welds{padding:4px 0}
+.welds .weld+.weld{border-top:1px solid rgba(255,255,255,.07)}
+.welds .weld{padding:12px 20px}
+.weld.wrap{flex-wrap:wrap}
+.mline{flex-basis:100%;padding-left:68px;font-size:14px;opacity:.85;margin-top:-4px}
+.mline b{font-size:17px;color:#fff;margin:0 2px}.mline i{font-style:normal;opacity:.4;margin:0 8px}
+.frow .mline{padding-left:0;font-size:13px;font-weight:600;margin-top:2px}
+.wnote{font-size:11px;opacity:.45;text-align:right;padding:0 20px 10px}
+.gauge{display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
+.gauge .gk{font-size:13px;font-weight:700;opacity:.7}
+.gauge .gv{font-size:clamp(20px,3.6vw,28px);font-weight:900}
+.gauge .gn{font-size:clamp(20px,3.6vw,28px);font-weight:900}
+.gauge .gf{font-size:clamp(17px,3vw,22px);font-weight:900;background:#fff;color:#c2410c;padding:4px 12px;border-radius:99px}
+.gauge .gl{font-size:clamp(15px,2.6vw,19px);font-weight:800;background:rgba(0,0,0,.22);padding:4px 12px;border-radius:99px}
+.gauge .gcam{margin-left:auto;background:#fff;color:#c2410c;font-weight:900;padding:6px 14px;border-radius:99px;font-size:15px}
+.gauge.on{background:linear-gradient(135deg,#ff7a1a,#ea580c);border-color:#ffb08a;color:#fff;box-shadow:0 6px 20px rgba(234,88,12,.45);cursor:pointer}
+.gauge.off{padding:10px 20px} .gauge.off .gv{font-size:17px;opacity:.4;font-weight:700}
+.gbtn{background:#fff;color:#c2410c;font-weight:900;padding:3px 12px;border-radius:99px;font-size:14px;margin-left:8px}
+.gbox{background:#0b0f1a;border:2px solid #1f2937;border-radius:16px;padding:4px 12px 12px;margin-top:10px}
+.gthumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.gthumbs button{flex:none;width:72px;height:72px;border:2px solid transparent;padding:0;background:#000}
+.gthumbs button.on{border-color:#00e5ff;box-shadow:0 0 10px rgba(0,229,255,.6)}
+.gthumbs img{width:100%;height:100%;object-fit:cover}
+.postrow{display:flex;align-items:center;gap:14px;padding:14px 20px}
+.postrow.prio{background:linear-gradient(135deg,#7c3aed,#c026d3);border-color:#e9d5ff;color:#fff;box-shadow:0 8px 28px rgba(192,38,211,.45)}
+.postrow.prio .hk{opacity:.9}
+.prio-tag{background:#fff;color:#7c3aed;font-size:13px;font-weight:900;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.prio-note{font-size:12px;opacity:.9;margin-top:2px;font-weight:700}
+.prio-ribbon{display:inline-block;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;font-size:13px;font-weight:900;padding:5px 12px;border-radius:99px;margin-bottom:8px;box-shadow:0 4px 14px rgba(192,38,211,.5)}
+.frow.prio{background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(192,38,211,.35));margin:0 -20px;padding-left:20px;padding-right:20px}
+.frow.prio .fv{color:#f5d0fe}
+.frow.on{background:rgba(234,88,12,.25);margin:0 -20px;padding-left:20px;padding-right:20px}
+.frow.on .fv::before{content:"● ";color:#ff8a3c}
+.postrow .hk,.hand .hk{font-size:13px;font-weight:700;opacity:.6}
+.postrow .ppv{font-size:clamp(18px,3vw,24px);font-weight:900;margin-left:auto}
+.c-final{background:radial-gradient(100% 70% at 50% 0%,#0f2a1a,#05090c 70%)}
+.c-final .inner{display:flex;flex-direction:column;gap:12px}
+.ftitle{font-size:clamp(28px,5vw,42px);font-weight:900}
+.fpn{opacity:.6;font-weight:700}
+.flist{padding:6px 20px}
+.frow{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07);align-items:baseline}
+.frow:last-child{border-bottom:0}
+.frow .fk{flex:none;width:7.5em;font-size:14px;opacity:.6;font-weight:700}
+.frow .fv{font-size:clamp(18px,3vw,24px);font-weight:900;line-height:1.35}
+.frow.on .fv{color:#fff} .frow.alert .fv{color:#f87171} .frow .dim{opacity:.35}
+.weld{display:flex;align-items:center;gap:16px;padding:16px 20px}
+.weld .ic{flex:none;width:52px;height:52px;border-radius:14px;background:rgba(255,106,26,.15);color:var(--accent);display:grid;place-items:center;font-size:26px}
+.weld .wt{font-size:clamp(19px,3.2vw,26px);font-weight:900;line-height:1.2}
+.weld .ws{font-size:15px;font-weight:700;color:var(--accent);margin-top:2px}
+.weld .cur{margin-left:auto;text-align:right}
+.weld .cur .v{font-size:clamp(34px,7vw,58px);font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.weld .cur .k{font-size:12px;font-weight:700;opacity:.55;margin-bottom:4px}
+.weld .cur .n{font-size:11px;opacity:.45;margin-top:4px}
+.weld.unset .wt{opacity:.35}
+/* 小さめの情報タイル */
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chip{padding:12px 12px 13px}
+.chip .k{font-size:12px;font-weight:700;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .v{font-size:clamp(17px,2.8vw,22px);font-weight:900;margin-top:2px}
+.chip.on{background:linear-gradient(135deg,#ff7a1a,#ea580c);border-color:#ffb08a;box-shadow:0 0 0 2px rgba(255,138,60,.35),0 6px 20px rgba(234,88,12,.45);animation:onpulse 1.8s ease-in-out infinite}
+.chip.on .k{opacity:.95;color:#fff}.chip.on .v{color:#fff;font-size:clamp(20px,3.4vw,28px)}
+.chip.on .v::before{content:"●";font-size:.6em;vertical-align:.25em;margin-right:5px}
+@keyframes onpulse{50%{box-shadow:0 0 0 6px rgba(255,138,60,.15),0 6px 20px rgba(234,88,12,.45)}}
+.chip.off .v{opacity:.35;font-weight:700}
+.chip.ok .v{color:#4ade80} .chip.warn .v{color:var(--warn)}
+.chip.ng{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5)} .chip.ng .v{color:#f87171}
+.chip .v.dim{opacity:.35;font-weight:700}
+.hero-caution{border-left:5px solid var(--warn);padding:4px 0 4px 16px;font-size:clamp(18px,2.8vw,22px);font-weight:700;white-space:pre-wrap}
+@media (max-width:600px){.chips{grid-template-columns:repeat(3,1fr)} .chip{padding:9px 10px} .chip .k{font-size:11px} .c-hero .inner{gap:10px} .welds .weld{padding:10px 14px} .weld{gap:12px} .weld .ic{width:40px;height:40px;font-size:20px;border-radius:12px} .weld .wt{font-size:17px} .weld .ws{font-size:13px} .weld .cur .v{font-size:30px} .weld .cur .k{font-size:10px;margin-bottom:2px} .mline{padding-left:52px;font-size:12px} .mline b{font-size:14px} .pn{font-size:30px} .pname{font-size:16px} .hand{font-size:22px;padding:12px 16px} .gauge{padding:10px 16px;gap:8px} .wnote{display:none} .c-hero .corner{display:none} .c-hero .swipe-hint{bottom:calc(6px + var(--sb))} .gauge .gcam{font-size:13px;padding:5px 10px} .postrow{padding:10px 16px} .postrow .ppv{font-size:17px} .postrow.prio .hk{display:none} .postrow.prio{gap:10px} .hero-caution{font-size:16px} .c-hero{padding-top:calc(60px + var(--st))}}
+.swipe-hint{position:absolute;left:0;right:0;bottom:calc(44px + var(--sb));text-align:center;font-size:13px;opacity:.6;animation:bob 1.8s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* カード：注意点（長い時） */
+.c-caution{background:linear-gradient(160deg,#3a2c00,#1a1400 70%)}
+.big-label{font-size:clamp(28px,5vw,44px);font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.big-label .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px}
+.big-text{font-size:clamp(22px,3.8vw,32px);font-weight:700;white-space:pre-wrap;line-height:1.6}
+
+/* カード：写真・動画（全画面） */
+.c-media{padding:0;background:#000}
+.c-media img.bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(30px) brightness(.45)}
+.c-media img.main,.c-media video.main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.c-media .play{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.media-cap{position:absolute;left:0;right:0;bottom:0;padding:80px calc(110px + var(--sr)) calc(28px + var(--sb)) calc(22px + var(--sl));
+  background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.media-cap .ttl{font-size:22px;font-weight:900}
+.media-cap .txt{font-size:18px;margin-top:4px;white-space:pre-wrap}
+.media-cap .meta{font-size:12px;opacity:.6;margin-top:6px}
+.tag{display:inline-block;font-size:13px;font-weight:900;padding:3px 10px;border-radius:8px;margin-right:6px;vertical-align:middle}
+.t-注意点{background:var(--warn);color:#000} .t-作業{background:var(--blue)} .t-不良{background:var(--ng)} .t-メモ{background:#475569}
+
+/* カード：前回の作業 */
+.c-work{background:radial-gradient(100% 70% at 100% 0%,#0c2a52 0%,#050b16 70%)}
+.cond{font-size:clamp(48px,11vw,110px);font-weight:900;line-height:1;color:#93c5fd;letter-spacing:-1px;word-break:break-all}
+.cond-k{font-size:14px;font-weight:700;opacity:.65;margin-top:20px}
+.machine{font-size:clamp(24px,4.4vw,38px);font-weight:900}
+.work-txt{font-size:20px;margin-top:22px;white-space:pre-wrap;opacity:.9}
+
+/* カード：不良 */
+.c-bad{background:radial-gradient(110% 80% at 0% 100%,#5a0b0b 0%,#1a0303 70%)}
+.bad-thumbs{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.bad-thumbs button{width:110px;height:110px;border-radius:14px;overflow:hidden;background:#222}
+.bad-thumbs img{width:100%;height:100%;object-fit:cover}
+
+/* カード：履歴 */
+.c-hist{background:#0b0f1a}
+.hist-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:17px}
+.hist-row .d{font-size:12px;opacity:.5;margin-top:2px}
+.hist-row .x{margin-left:auto;font-size:12px;opacity:.4;padding:4px}
+
+/* カード：未登録・ホーム・終わり */
+.c-home{background:radial-gradient(90% 60% at 50% 30%,#2a1405,#000 75%);align-items:center}
+.home-t{font-size:clamp(26px,5.4vw,44px);font-weight:900;line-height:1.25}
+.home-p{opacity:.7;margin:10px 0 26px;font-size:clamp(15px,2.4vw,19px)}
+.home-scan{display:flex;flex-direction:column;align-items:center;gap:20px;margin:0 auto;width:min(520px,100%)}
+.sheet-ill{width:100%;border-radius:14px;box-shadow:0 10px 40px rgba(255,106,26,.25)}
+.sheet-ill .hl{animation:hl 1.4s ease-in-out infinite}
+@keyframes hl{50%{stroke-width:6;opacity:.6}}
+.home-btn{background:var(--accent);color:#fff;border-radius:99px;padding:22px 46px;font-size:clamp(22px,4vw,28px);font-weight:900;box-shadow:0 10px 36px rgba(255,106,26,.5);width:100%}
+.home-sub{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.home-link{background:rgba(255,255,255,.1);border-radius:99px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.c-plain{background:radial-gradient(100% 70% at 50% 0%,#1e293b,#000 75%);text-align:center;align-items:center}
+.c-plain .emoji{font-size:80px}
+.c-plain h2{font-size:clamp(26px,5vw,40px);margin:12px 0 8px}
+.c-plain p{opacity:.7;margin:0 0 26px}
+.cta{background:var(--accent);color:#fff;border-radius:99px;padding:18px 34px;font-size:20px;font-weight:900;box-shadow:0 8px 30px rgba(255,106,26,.45)}
+
+/* ===== 上部バー ===== */
+#top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + var(--st)) calc(14px + var(--sr)) 10px calc(14px + var(--sl));background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
+#top > *{pointer-events:auto}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:0 6px 0 16px;max-width:480px}
+.search input{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;font-size:17px;padding:11px 0}
+.search input::placeholder{color:rgba(255,255,255,.55)}
+.search input:focus{outline:none}
+.lshort{display:none}
+#langBtn{flex:none;border:1.5px solid rgba(255,255,255,.35)}
+.topscan{background:var(--accent)!important;color:#fff}
+.pill{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:10px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+#mode{width:8px;height:8px;border-radius:50%;background:#64748b;flex:none}
+#mode.live{background:var(--ok)}
+
+/* ===== 右のアクションレール（TikTok風） ===== */
+#rail{position:fixed;right:calc(12px + var(--sr));bottom:calc(90px + var(--sb));z-index:6;display:flex;flex-direction:column;gap:16px;align-items:center}
+.ra{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.ra .o{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;font-size:26px}
+.ra.scan .o{width:72px;height:72px;background:var(--accent);font-size:30px;box-shadow:0 6px 24px rgba(255,106,26,.5)}
+.ra.dis{opacity:.3;pointer-events:none}
+
+/* 右上の位置インジケータ */
+#dots{position:fixed;right:calc(8px + var(--sr));top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px;opacity:.0;transition:opacity .3s}
+#dots.show{opacity:.7}
+#dots i{width:4px;height:14px;border-radius:2px;background:rgba(255,255,255,.35)}
+#dots i.on{background:#fff;height:24px}
+
+/* ===== シート・ダイアログ ===== */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#111827;width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(22px + var(--sb));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.grab{width:44px;height:5px;border-radius:3px;background:#374151;margin:4px auto 12px}
+.sheet h3{margin:0 0 4px;font-size:22px}
+.sheet label{display:block;font-size:13px;font-weight:700;opacity:.6;margin:16px 0 6px}
+.sheet input,.sheet textarea{width:100%;font:inherit;font-size:19px;padding:13px 14px;border-radius:14px;border:2px solid #1f2937;background:#0b0f1a;color:#fff}
+.sheet input:focus,.sheet textarea:focus{outline:none;border-color:var(--blue)}
+.sheet textarea{min-height:100px;resize:vertical}
+.hint{font-size:12px;opacity:.5;margin-top:4px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;padding:13px 6px;border-radius:14px;background:#1f2937;font-weight:700;font-size:16px;border:2px solid transparent}
+.seg button.on{border-color:var(--accent);background:rgba(255,106,26,.15);color:#ffb08a}
+.row{display:flex;gap:10px;margin-top:22px}
+.row button{flex:1;padding:17px;border-radius:16px;font-weight:900;font-size:18px}
+.b-main{background:var(--accent);color:#fff} .b-sub{background:#1f2937} .b-danger{background:rgba(239,68,68,.2);color:#f87171}
+.pick{display:flex;gap:10px}
+.pick label.btn{flex:1;margin:0;opacity:1;background:#1f2937;border-radius:14px;padding:16px;text-align:center;font-size:17px;font-weight:700;cursor:pointer}
+.pick input{display:none}
+.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.pv{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000}
+.pv img,.pv video{width:100%;height:100%;object-fit:cover}
+.pv button{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);border-radius:50%;width:26px;height:26px;font-size:14px}
+.read-btn{display:block!important;opacity:1!important;margin:12px 0 0!important;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:16px;padding:16px;text-align:center;font-size:18px!important;font-weight:900!important;cursor:pointer}
+.read-btn input{display:none}
+.photo-btn{display:block!important;opacity:1!important;margin:12px 0 0!important;background:#1f2937;color:#fff;border-radius:16px;padding:15px;text-align:center;font-size:17px!important;font-weight:800!important;cursor:pointer}
+.photo-btn input{display:none}
+.wblock{background:#0b0f1a;border:2px solid #1f2937;border-radius:16px;padding:12px;margin-top:10px;position:relative}
+.wblock .wno{font-size:12px;font-weight:900;opacity:.6;margin-bottom:8px}
+.wblock .wrm{position:absolute;right:8px;top:6px;padding:6px 10px;opacity:.6}
+.wblock .sublabel{font-size:12px;opacity:.6;margin:10px 0 6px}
+.wblock input{margin-top:10px}
+.wseg{display:grid!important;grid-template-columns:repeat(3,1fr)}
+.wseg button.nw.on{border-color:#a78bfa;background:rgba(167,139,250,.18);color:#ddd6fe}
+.nwtag{background:#7c3aed;color:#fff;font-weight:900;padding:2px 10px;border-radius:99px;font-size:13px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.mf{display:block!important;margin:0!important;opacity:1!important}
+.mf>span:first-child{display:block;font-size:12px;opacity:.6;margin-bottom:4px}
+.mfin{display:flex;align-items:center;gap:6px}
+.mfin input{margin:0!important;font-weight:800}
+.mfin em{font-style:normal;font-size:13px;opacity:.6;white-space:nowrap}
+.add-weld{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px dashed #374151;font-weight:800;color:#9ca3af}
+.filled{animation:fill 1.6s}
+@keyframes fill{0%{border-color:#3b82f6;background:#0f2a55}100%{}}
+.langs button{display:block;width:100%;text-align:left;padding:18px;border-radius:14px;background:#1f2937;margin-top:10px;font-size:20px;font-weight:700}
+.langs button.on{background:rgba(255,106,26,.18);color:#ffb08a}
+.list-item{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid #1f2937}
+.list-item small{display:block;opacity:.5}
+
+#scanner{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;margin-top:12px}
+#scanner video,#scanner canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scanner canvas.drawingBuffer{display:none}
+#scanner .guide{position:absolute;left:8%;right:8%;top:36%;height:28%;border:3px solid var(--accent);border-radius:12px;z-index:3;box-shadow:0 0 0 2000px rgba(0,0,0,.4)}
+
+#lightbox{align-items:center;background:#000}
+#lightbox iframe{width:100%;height:80vh;border:0}
+#lightbox img{max-width:100%;max-height:90vh}
+#lightbox .x{position:absolute;top:calc(14px + var(--st));right:16px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.15);font-size:22px}
+
+/* ===== 図面への書き込み（ピン・ペン） ===== */
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;flex:none}
+.frame img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frame svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 印：押した点は「中が透けた小さな輪」だけ。番号は少し離して半透明で置き、細い線でつなぐ → 記号が隠れない */
+.pin{position:absolute;width:0;height:0;z-index:2;padding:0}
+.pin .ring{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--accent);box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.6);
+  animation:ring 1.4s ease-out 2}
+@keyframes ring{0%{box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 0 0 rgba(255,106,26,.7)}100%{box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 0 18px rgba(255,106,26,0)}}
+.pin .lead{position:absolute;left:0;top:0;width:30px;height:2px;background:var(--accent);opacity:.75;transform-origin:0 50%;transform:rotate(-50deg)}
+.pin .num{position:absolute;left:14px;top:-48px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;font-size:14px;
+  display:grid;place-items:center;opacity:.78;border:2px solid rgba(255,255,255,.9);box-shadow:0 1px 6px rgba(0,0,0,.45)}
+/* 番号の向き：端に近い印は内側へ逃がす */
+.pin.l .lead{transform:rotate(-130deg)} .pin.l .num{left:-40px}
+.pin.d .lead{transform:rotate(50deg)} .pin.d .num{top:22px}
+.pin.l.d .lead{transform:rotate(130deg)}
+.pin .hit{position:absolute;left:-24px;top:-58px;width:72px;height:84px}
+.pin.l .hit{left:-48px} .pin.d .hit{top:-26px}
+.pin.open .num,.pin:active .num{opacity:1;transform:scale(1.15)}
+.pin.open{z-index:5}
+.pin .bubble{display:none;position:absolute;left:0;bottom:56px;transform:translateX(-50%);background:rgba(255,255,255,.96);color:#111;font-size:17px;font-weight:700;
+  padding:10px 14px;border-radius:14px;width:max-content;max-width:min(70vw,360px);white-space:pre-wrap;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45;pointer-events:none}
+.pin.d .bubble{bottom:auto;top:56px}
+.pin.open .bubble{display:block}
+
+/* 表示切替：写真をタップすると印・線・説明・ボタンを全部隠して図面だけにする */
+body.clean #top,body.clean #rail,body.clean #dots,body.clean .c-media .media-cap,body.clean .c-media .chip-pn{opacity:0;pointer-events:none}
+/* 2回目：印が点滅して目立つ（背景も暗く） */
+body.zoom .c-media img.bg{opacity:0}
+body.zoom .c-media .pin .ring{animation:ring 1.1s ease-out infinite}
+body.zoom .c-media .pin .num{animation:numblink 1.1s ease-in-out infinite;opacity:1}
+@keyframes numblink{50%{transform:scale(1.22);box-shadow:0 0 0 6px rgba(255,106,26,.35),0 1px 6px rgba(0,0,0,.45)}}
+/* 3回目：写真だけ */
+body.bare .c-media .pin,body.bare .c-media .frame svg{opacity:0;pointer-events:none}
+.c-media img.bg{transition:opacity .25s}
+#top,#rail,.media-cap,.chip-pn,.pin,.frame svg,.expand{transition:opacity .2s}
+#lightbox.clean .pin,#lightbox.clean .frame svg,#lightbox.clean .x{opacity:0;pointer-events:none}
+.card-btns{position:absolute;right:calc(14px + var(--sr));top:calc(64px + var(--st));z-index:3;display:flex;gap:8px}
+body.clean .c-media .card-btns{opacity:0;pointer-events:none}
+.expand{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700}
+.eye-hint{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.55);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+.eye-hint.show{opacity:1}
+.pin .camdot{position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#00e5ff;box-shadow:0 0 8px #00e5ff;border:1.5px solid #fff}
+.hasref{font-size:12px;color:#67e8f9;font-weight:700}
+/* ===== 見本写真ホログラム ===== */
+#holo{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at center,rgba(0,40,60,.55),rgba(0,0,0,.82));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.holo-frame{--c:#00e5ff;position:relative;width:min(92vw,720px);background:linear-gradient(160deg,rgba(0,30,45,.92),rgba(2,10,18,.95));
+  border:1px solid rgba(0,229,255,.45);box-shadow:0 0 0 1px rgba(0,229,255,.12),0 0 40px rgba(0,229,255,.25),inset 0 0 40px rgba(0,229,255,.08);
+  padding:14px 14px 10px;font-family:ui-monospace,"SF Mono",Menlo,monospace;color:#cffafe}
+#holo.on .holo-frame{animation:hopen .5s cubic-bezier(.2,.9,.2,1) both}
+@keyframes hopen{0%{clip-path:inset(49.5% 0 49.5% 0)}40%{clip-path:inset(49.5% 0 49.5% 0)}100%{clip-path:inset(0 0 0 0)}}
+.holo-frame .cn{position:absolute;width:22px;height:22px;border:3px solid var(--c);filter:drop-shadow(0 0 6px var(--c))}
+.cn.tl{left:-4px;top:-4px;border-right:0;border-bottom:0}.cn.tr{right:-4px;top:-4px;border-left:0;border-bottom:0}
+.cn.bl{left:-4px;bottom:-4px;border-right:0;border-top:0}.cn.br{right:-4px;bottom:-4px;border-left:0;border-top:0}
+.holo-head{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:2px;margin-bottom:10px}
+.holo-head .hn{background:var(--c);color:#001018;font-weight:900;padding:2px 8px;font-size:14px;box-shadow:0 0 12px var(--c)}
+.holo-head .ht{opacity:.85} .holo-head .hb{margin-left:auto;color:#22d3ee;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.holo-img{position:relative;overflow:hidden;border:1px solid rgba(0,229,255,.35);background:#000}
+.holo-img img{display:block;width:100%;max-height:58vh;object-fit:contain}
+#holo.on .holo-img img{animation:hfade .4s .3s both}
+@keyframes hfade{from{opacity:0}}
+.holo-text{margin-top:12px;font-family:"Noto Sans JP",sans-serif;font-size:clamp(17px,3vw,21px);font-weight:700;color:#fff;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.holo-text b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:14px}
+#holo.on .holo-text{animation:tin .5s .5s both} @keyframes tin{from{opacity:0;transform:translateX(-12px)}}
+.holo-foot{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1.5px;opacity:.55;margin-top:10px}
+/* 書き込み画面：見本写真ボタン */
+.ann-item .ref{flex:none;width:52px;height:52px;border-radius:12px;background:#1f2937;display:grid;place-items:center;font-size:20px;cursor:pointer;margin-top:2px;position:relative;overflow:hidden;border:2px dashed #374151}
+.ann-item .ref img{width:100%;height:100%;object-fit:cover}
+.ann-item .ref.has{border:2px solid #00e5ff;box-shadow:0 0 10px rgba(0,229,255,.5)}
+.ann-item .ref input{display:none}
+#annDlg .pin{pointer-events:none} #annDlg .pin .hit{display:none} #annDlg .pin .num{opacity:1}
+.pin-notes{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.pin-notes div{font-size:16px} .pin-notes b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);font-size:12px;margin-right:6px}
+.pv .cnt{position:absolute;left:4px;bottom:4px;background:var(--accent);border-radius:99px;font-size:11px;font-weight:900;padding:2px 7px}
+.pv .ann{position:absolute;left:0;right:0;bottom:0;font-size:11px;text-align:center;background:rgba(0,0,0,.6);padding:3px}
+
+#annDlg{background:#000;align-items:stretch;flex-direction:column;z-index:30}
+.ann-bar{display:flex;gap:8px;align-items:center;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 10px calc(12px + var(--sl));background:#0b0f1a}
+.ann-bar .tool{padding:11px 16px;border-radius:12px;background:#1f2937;font-weight:800;font-size:16px}
+.ann-bar .tool.on{background:var(--accent)}
+.ann-bar .sp{flex:1}
+.ann-bar .done{background:var(--blue);padding:11px 22px;border-radius:12px;font-weight:900}
+.ann-area{position:relative;flex:1;min-height:0}
+#annDlg .frame{touch-action:none}
+.ann-help{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:99px;font-size:14px;z-index:3;pointer-events:none;white-space:nowrap}
+#vidDlg{background:#000;align-items:stretch;flex-direction:column;z-index:30}
+.vid-area{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+.vid-area video{max-width:100%;max-height:100%}
+.vsub{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);max-width:88%;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(17px,3vw,24px);font-weight:800;
+  padding:10px 16px;border-radius:14px;display:flex;gap:10px;align-items:flex-start;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;border:1px solid rgba(255,255,255,.15)}
+.vsub.show{opacity:1}
+.vsub b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:14px}
+body.bare .c-media .vsub{opacity:0!important}
+.vnotes div{cursor:pointer} .vt{font-variant-numeric:tabular-nums;color:#93c5fd;font-weight:800;margin-right:8px}
+.c-media .play{background:none;border:0;color:#fff;z-index:2}
+.vlbl{display:block;font-size:13px;font-weight:700;opacity:.6;margin:4px 0 6px}
+.vtxt{width:100%;font:inherit;font-size:18px;min-height:60px;padding:10px 12px;border-radius:12px;border:2px solid #1f2937;background:#111827;color:#fff;resize:vertical}
+.vadd{width:100%;margin-top:12px;padding:15px;border-radius:14px;background:var(--accent);color:#fff;font-weight:900;font-size:17px}
+.ann-item .tm{flex:none;padding:8px 10px;border-radius:10px;background:#1f2937;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;color:#93c5fd}
+.ann-item .now{flex:none;padding:8px;opacity:.7;margin-top:4px}
+.ann-list{max-height:34vh;overflow:auto;background:#0b0f1a;padding:10px calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl))}
+.ann-item{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.ann-item .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:900;margin-top:6px}
+.ann-item textarea{flex:1;font:inherit;font-size:18px;min-height:52px;padding:10px 12px;border-radius:12px;border:2px solid #1f2937;background:#111827;color:#fff;resize:vertical}
+.ann-item textarea:focus{outline:none;border-color:var(--accent)}
+.ann-item .rm{flex:none;padding:10px;opacity:.6;margin-top:4px}
+#lightbox .stage{position:relative;width:100vw;height:88vh}
+
+.toast{position:fixed;left:50%;top:calc(80px + var(--st));transform:translateX(-50%);background:rgba(17,24,39,.95);padding:12px 22px;border-radius:99px;z-index:40;font-weight:700;max-width:88vw;text-align:center}
+.busy{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;font-weight:900;font-size:20px}
+
+@media (max-width:600px){
+  .card{padding-right:calc(88px + var(--sr))}
+  .stats{grid-template-columns:1fr}
+  .ra .o{width:52px;height:52px;font-size:22px} .ra.scan .o{width:62px;height:62px}
+  .pill.hide-sm{display:none}
+  .llong{display:none} .lshort{display:inline!important}
+}
+</style>
+</head>
+<body>
+
+<div id="feed"></div>
+
+<div id="top">
+  <span id="mode"></span>
+  <button class="pill topscan" onclick="startScan()">▦ <span data-t="scan_s"></span></button>
+  <span style="flex:1"></span>
+  <button class="pill" onclick="openSearch()" aria-label="search">🔍</button>
+  <button class="pill" onclick="openSheet('langDlg')" id="langBtn">🌐 日本語</button>
+  <button class="pill hide-sm" onclick="openList()" data-t="list">一覧</button>
+</div>
+
+<div id="rail">
+  <button class="ra scan" onclick="startScan()"><span class="o">▦</span><span data-t="scan_s">スキャン</span></button>
+  <button class="ra pa" onclick="openRecord(true)"><span class="o">📷</span><span data-t="photo_s">撮影</span></button>
+  <button class="ra pa" onclick="openRecord(false)"><span class="o">✚</span><span data-t="rec_s">記録</span></button>
+  <button class="ra pa" onclick="openProduct(curProduct())"><span class="o">✎</span><span data-t="edit_s">編集</span></button>
+</div>
+<div id="holo" class="hidden" onclick="closeHolo()"></div><div id="dots"></div><div class="eye-hint" id="eyeHint"></div>
+
+<!-- スキャナ -->
+<div id="scanDlg" class="overlay hidden"><div class="sheet"><div class="grab"></div>
+  <h3 data-t="scan_title"></h3><div class="hint" data-t="scan_hint"></div>
+  <div id="scanner"><div class="guide"></div></div>
+  <label class="photo-btn">🖼 <span data-t="from_photo"></span><input type="file" accept="image/*" onchange="readPhoto(this)"></label>
+  <div class="row"><button class="b-sub" onclick="stopScan()" data-t="close"></button></div>
+</div></div>
+
+<!-- 言語 -->
+<div id="langDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('langDlg')"><div class="sheet"><div class="grab"></div>
+  <div class="langs" id="langList">
+    <button data-l="ja">🇯🇵 日本語</button><button data-l="vi">🇻🇳 Tiếng Việt</button><button data-l="id">🇮🇩 Bahasa Indonesia</button>
+  </div>
+</div></div>
+
+<!-- 製品編集 -->
+<div id="prodDlg" class="overlay hidden"><form class="sheet" onsubmit="event.preventDefault();saveProduct()"><div class="grab"></div>
+  <h3 id="prodTitle"></h3>
+  <label class="read-btn">📷 <span data-t="read_sheet"></span><input type="file" accept="image/*" capture="environment" onchange="readSheet(this)"></label>
+  <div class="hint" data-t="read_hint"></div>
+  <label data-t="f_pn"></label><input id="f_pn" required>
+  <label data-t="f_name"></label><input id="f_name">
+  <label data-t="hand"></label>
+  <div class="seg" data-field="hand"><button type="button" data-v="本図通り"></button><button type="button" data-v="勝手反対"></button><button type="button" data-v="両方あり"></button><button type="button" data-v="未確認"></button></div>
+  <label data-t="gauge"></label>
+  <div class="seg" data-field="gauge"><button type="button" data-v="有"></button><button type="button" data-v="無"></button></div>
+  <div id="gaugeBox" class="gbox hidden">
+    <label data-t="g_fac"></label>
+    <div class="seg" data-field="gfac"><button type="button" data-v="下鈎"></button><button type="button" data-v="上鈎"></button><button type="button" data-v="手原"></button><button type="button" data-v="野尻"></button><button type="button" data-v="本社"></button></div>
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:10px">
+      <div><label data-t="g_n"></label><input id="f_gn" inputmode="numeric" placeholder="1"></div>
+      <div><label data-t="g_loc"></label><input id="f_gloc" list="glocList"><datalist id="glocList"></datalist></div>
+    </div>
+    <label data-t="g_photo"></label>
+    <label class="photo-btn" style="margin-top:0!important">📷 <span data-t="g_add"></span><input type="file" accept="image/*" multiple onchange="addGaugePhotos(this)"></label>
+    <div class="previews" id="gPrev"></div>
+  </div>
+  <label data-t="weld"></label>
+  <div id="wList"></div>
+  <button type="button" class="add-weld" onclick="wForm.push({t:'',s:'',c:''});renderWelds()" data-t="add_weld"></button>
+  <div class="hint" data-t="wcur_hint"></div>
+  <label data-t="post"></label><input id="f_post" list="postList">
+  <datalist id="postList"><option value="溶接部焼跡消去"><option value="溶接部バフ"><option value="ブラスト"><option value="メッキ"><option value="ヌリ"><option value="なし"></datalist>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+    <div><label data-t="atoake"></label><div class="seg" data-field="atoake"><button type="button" data-v="有"></button><button type="button" data-v="無"></button></div></div>
+    <div><label data-t="supply"></label><div class="seg" data-field="supply"><button type="button" data-v="有"></button><button type="button" data-v="無"></button></div></div>
+    <div><label data-t="machining"></label><div class="seg" data-field="machining"><button type="button" data-v="有"></button><button type="button" data-v="無"></button></div></div>
+  </div>
+  <label data-t="tap"></label>
+  <div class="seg" data-field="tap"><button type="button" data-v="可"></button><button type="button" data-v="一部可"></button><button type="button" data-v="不可"></button><button type="button" data-v="未確認"></button></div>
+  <label data-t="caution"></label><textarea id="f_note"></textarea>
+  <div class="hint" data-t="lang_hint"></div>
+  <label data-t="f_cust"></label><input id="f_cust" list="custList">
+  <datalist id="custList"><option value="株式会社 イシダ滋賀"><option value="(株)イシダエンジニアリング"></datalist>
+  <label data-t="by"></label><input id="f_by" list="staffList" required>
+  <div class="row"><button type="button" class="b-sub" onclick="closeSheet('prodDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
+</form></div>
+
+<!-- 記録 -->
+<div id="recDlg" class="overlay hidden"><form class="sheet" onsubmit="event.preventDefault();saveRecord()"><div class="grab"></div>
+  <h3 data-t="add_rec"></h3>
+  <div class="pick" style="margin-top:14px">
+    <label class="btn">📷 <span data-t="take"></span><input type="file" accept="image/*,video/*" capture="environment" onchange="addFiles(this)"></label>
+    <label class="btn">🖼 <span data-t="choose"></span><input type="file" accept="image/*,video/*" multiple onchange="addFiles(this)"></label>
+  </div>
+  <div class="hint" data-t="video_hint"></div>
+  <div class="previews" id="previews"></div>
+  <label data-t="kind"></label>
+  <div class="seg" data-field="rtype"><button type="button" data-v="注意点"></button><button type="button" data-v="作業"></button><button type="button" data-v="不良"></button><button type="button" data-v="メモ"></button></div>
+  <div id="r_work">
+    <label data-t="cond"></label><input id="r_cond" placeholder="120A / Z-15">
+    <label data-t="machine"></label><input id="r_machine" placeholder="下鈎_FLW / TIG 2号機">
+  </div>
+  <label data-t="memo"></label><textarea id="r_body"></textarea>
+  <div class="hint" data-t="lang_hint"></div>
+  <label data-t="by"></label><input id="r_by" list="staffList" required>
+  <label data-t="date"></label><input id="r_date" type="date" required>
+  <div class="row"><button type="button" class="b-sub" onclick="closeSheet('recDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
+</form></div>
+
+<div id="searchDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('searchDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('searchDlg');lookup(q.value)"><div class="grab"></div>
+  <h3 data-t="search_t"></h3>
+  <div style="display:flex;gap:10px;margin-top:12px"><input id="q" data-tp="search_ph" autocomplete="off" list="pnList" inputmode="numeric" style="flex:1"><button class="b-main" style="padding:0 22px;border-radius:14px;font-weight:900" data-t="show"></button></div>
+  <datalist id="pnList"></datalist>
+</form></div>
+<div id="manualDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('manualDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('manualDlg');lookup(manualIn.value)"><div class="grab"></div>
+  <h3 data-t="manual_t"></h3><div class="hint" data-t="manual_p"></div>
+  <div style="display:flex;gap:10px;margin-top:14px"><input id="manualIn" inputmode="numeric" placeholder="710-016-6888-00" style="flex:1"><button class="b-main" style="padding:0 22px;border-radius:14px;font-weight:900" data-t="show"></button></div>
+  <label class="photo-btn">🖼 <span data-t="from_photo"></span><input type="file" accept="image/*" onchange="readPhoto(this)"></label>
+  <div id="manualList" style="margin-top:10px"></div>
+</form></div>
+<div id="listDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('listDlg')"><div class="sheet"><div class="grab"></div><h3 data-t="list"></h3><div id="listBody"></div></div></div>
+<div id="confirmDlg" class="overlay hidden"><div class="sheet"><div class="grab"></div><h3 data-t="del_q"></h3><div class="row"><button class="b-sub" id="confirmNo" data-t="cancel"></button><button class="b-danger" id="confirmYes" data-t="delete"></button></div></div></div>
+<div id="lightbox" class="overlay hidden"><button class="x" onclick="closeLb()" style="z-index:9">✕</button><div id="lbMedia" style="width:100%;text-align:center"></div></div>
+
+<!-- 動画の説明・脚注を編集 -->
+<div id="vidDlg" class="overlay hidden">
+  <div class="ann-bar"><span style="font-weight:900;font-size:17px">🎬 <span data-t="edit_vid"></span></span><span class="sp"></span>
+    <button class="tool" onclick="closeSheet('vidDlg');ved=null" data-t="cancel"></button><button class="done" onclick="vedDone()" data-t="t_done"></button></div>
+  <div class="vid-area"><video id="vedV" controls playsinline ontimeupdate="vidTick(this);vedNow()"></video><div class="vsub"></div></div>
+  <div class="ann-list">
+    <div id="vedBodyBox"><label class="vlbl" data-t="vid_body"></label><textarea id="vedBody" class="vtxt"></textarea></div>
+    <button type="button" class="vadd" onclick="vedAdd()">＋ <span id="vedAddLbl"></span></button>
+    <div id="vedList"></div>
+    <div class="hint" style="margin-top:8px" data-t="vid_hint"></div>
+  </div>
+</div>
+<!-- 図面に書き込む -->
+<div id="annDlg" class="overlay hidden">
+  <div class="ann-bar">
+    <button class="tool on" data-tool="pin">📍 <span data-t="t_pin"></span></button>
+    <button class="tool" data-tool="pen">✏️ <span data-t="t_pen"></span></button>
+    <button class="tool" onclick="annUndo()">↩ <span data-t="t_undo"></span></button>
+    <span class="sp"></span>
+    <button class="tool" onclick="annCancel()" data-t="cancel"></button>
+    <button class="done" onclick="annDone()" data-t="t_done"></button>
+  </div>
+  <div class="ann-area"><div class="ann-help" id="annHelp"></div><div class="stage" id="annStage"></div></div>
+  <div class="ann-list" id="annList"></div>
+</div>
+
+<datalist id="staffList">
+  <option value="森"><option value="小林"><option value="米澤"><option value="藤原"><option value="前田"><option value="マルダ">
+  <option value="デワ"><option value="ナンド"><option value="クオン"><option value="ファジャル"><option value="クルニ"><option value="冨田">
+  <option value="スゲン"><option value="ブディ"><option value="リパルディ"><option value="アズリル">
+</datalist>
+
+<script>
+/* ========= 設定 =========
+   Google Apps Script をデプロイしたURLを貼る。空ならデモモード（このiPadだけに保存・写真は保存されない） */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+
+/* ========= 画面の文字 ========= */
+const T = {
+  ja:{lang:'日本語',list:'一覧',search_ph:'品番で探す',scan_s:'スキャン',photo_s:'撮影',rec_s:'記録',edit_s:'編集',
+    scan_title:'品番の横のバーコードを枠に',scan_hint:'「CAD用」と書かれたバーコード',close:'閉じる',
+    f_pn:'品番',f_name:'品名',f_cust:'得意先',tap:'タップ溶接',hand:'勝手',caution:'注意点',by:'記入者',cancel:'キャンセル',save:'保存',delete:'削除',
+    kind:'種類',take:'撮影',choose:'アルバム',video_hint:'動画は30秒くらいまで（35MBまで）',date:'日付',machine:'溶接機',cond:'電流・条件',memo:'内容',
+    lang_hint:'何語で書いても日本語・ベトナム語・インドネシア語に自動翻訳',del_q:'この記録を削除しますか？',
+    add_rec:'記録を追加',new_title:'新しく登録',edit_title:'基本情報を編集',
+    home_t:'作業を始める前に',home_p:'チェックシートの「CAD用」バーコードをスキャン',home_btn:'スキャンする',search_t:'品番で探す',
+    nf_t:'まだ登録されていません',nf_btn:'＋ 登録する',end_t:'確認完了',end_p:'注意点を全部見ました。作業を始めよう',next_btn:'▦ 次のチェックシート',swipe_n:'上にスワイプ ・ 確認 {n}件',
+    last:'前回の作業',last_photo:'前回の仕上がり',bad:'不良',bad_hist:'不良履歴',hist:'記録',none:'なし',swipe:'上にスワイプ',
+    v_可:'可',v_一部可:'一部可',v_不可:'不可',v_未確認:'未確認',v_本図通り:'本図通り',v_勝手反対:'勝手反対',v_両方あり:'両方あり',v_注意点:'注意点',v_作業:'作業',v_不良:'不良',v_メモ:'メモ',
+    saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
+    cam_ng:'カメラを使えません。設定で許可してください',too_big:'動画が大きすぎます（35MBまで）',demo_media:'デモでは写真は保存されません',updated:'更新',
+    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',edit_vid:'説明・脚注を編集',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
+    vid_hint:'再生して止めた場面で「＋」を押すと、その時間に脚注が付きます。再生するとその時間に字幕のように出ます',tap_vnote:'タップで脚注',read_panel:'溶接機の画面を撮って読み取る',mf_wire:'ワイヤ送り速度',mf_power:'レーザ出力',mf_wobf:'ウォブル周波数',mf_wobw:'ウォブル幅',mf_pulse:'パルス幅',mf_wob:'ウォブル',mf_wt:'ワイヤ（材質・径）',mf_wt_s:'ワイヤ',
+    'v_SUS1.0':'ステンレス 1.0mm','v_SUS1.2':'ステンレス 1.2mm','v_鉄1.0':'鉄 1.0mm','v_鉄1.2':'鉄 1.2mm','v_鉄1.6':'鉄 1.6mm',v_なめ付け:'なめ付け（ワイヤ無し）',from_photo:'写真フォルダから読み取る',photo_ng:'写真から品番を読み取れませんでした。品番を入力してください',show:'表示',manual_t:'カメラを使えません',manual_p:'品番を入力してください（設定でカメラを許可すると読み取れます）',demo_new:'← 未登録の品番（新規登録を試す）',ref:'見本',tap_close:'タップで閉じる',ref_hint:'📷 を押すと、その番号に見本写真を付けられます（例：仕上がりの見本）',hint_next:'タップするたびに表示が切り替わります',post:'後処理',atoake:'あと開け',add_weld:'＋ 溶接機を追加',read_sheet:'チェックシートから読み取る',read_hint:'チェックシートを撮ると、品番・品名・得意先・後処理・支給品を自動で入れます。確認してから保存',
+    reading:'読み取り中…',read_ok:'読み取りました。内容を確認してください',read_ng:'読み取れませんでした',demo_read:'デモ：見本の値を入れました',pn_diff:'写真の品番が違います：',
+    final:'作業前の最終確認',reg_photo:'📷 チェックシートを撮って登録',pn_label:'品番',weld:'溶接機',wcur:'基本電流',wcur_hint:'追記がなければこの電流で溶接。部分的に変える所は図面の溶接記号に書き込む',base_note:'追記がなければこの電流',
+    supply:'支給品',machining:'機械加工品',cnt:'件',wsub_スポット:'機種',wsub_半自動:'ワイヤ径',wsub_ファイバー:'メーカー',
+    v_スポット:'スポット溶接機',v_TIG:'TIG溶接機',v_半自動:'半自動溶接機',v_ファイバー:'ファイバー溶接機',v_有:'有り',v_無:'無し',prio:'優先',prio_note:'後処理に時間がかかる',edit_ann:'書き込み編集',hint_hide:'タップで図面だけ表示',hint_show:'タップで注意書きを表示'},
+  vi:{lang:'Tiếng Việt',list:'Danh sách',search_ph:'Tìm theo 品番',scan_s:'Quét',photo_s:'Chụp',rec_s:'Ghi',edit_s:'Sửa',
+    scan_title:'Đưa mã vạch cạnh 品番 vào khung',scan_hint:'Mã vạch có chữ「CAD用」',close:'Đóng',
+    f_pn:'Mã SP (品番)',f_name:'Tên SP (品名)',f_cust:'Khách hàng',tap:'タップ溶接',hand:'Chiều (勝手)',caution:'Lưu ý',by:'Người ghi',cancel:'Hủy',save:'Lưu',delete:'Xóa',
+    kind:'Loại',take:'Chụp',choose:'Album',video_hint:'Video khoảng 30 giây (tối đa 35MB)',date:'Ngày',machine:'Máy hàn',cond:'Dòng điện・Điều kiện',memo:'Nội dung',
+    lang_hint:'Viết tiếng nào cũng được, tự động dịch sang Nhật・Việt・Indonesia',del_q:'Xóa ghi chép này?',
+    add_rec:'Thêm ghi chép',new_title:'Đăng ký mới',edit_title:'Sửa thông tin',
+    home_t:'Trước khi bắt đầu',home_p:'Quét mã vạch「CAD用」trên phiếu kiểm tra',home_btn:'Quét',search_t:'Tìm theo 品番',
+    nf_t:'Chưa được đăng ký',nf_btn:'＋ Đăng ký',end_t:'Đã xác nhận xong',end_p:'Đã xem hết lưu ý. Bắt đầu làm việc nhé',next_btn:'▦ Phiếu tiếp theo',swipe_n:'Vuốt lên ・ {n} mục cần xem',
+    last:'Lần làm trước',last_photo:'Kết quả lần trước',bad:'Lỗi (不良)',bad_hist:'Lịch sử lỗi',hist:'Ghi chép',none:'Không có',swipe:'Vuốt lên',
+    v_可:'Được (可)',v_一部可:'Một phần (一部可)',v_不可:'Không (不可)',v_未確認:'Chưa rõ',v_本図通り:'Theo bản vẽ (本図通り)',v_勝手反対:'Ngược chiều (勝手反対)',v_両方あり:'Cả hai (両方あり)',v_注意点:'Lưu ý',v_作業:'Công việc',v_不良:'Lỗi',v_メモ:'Ghi chú',
+    saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
+    cam_ng:'Không dùng được camera. Hãy cho phép trong Cài đặt',too_big:'Video quá lớn (tối đa 35MB)',demo_media:'Bản demo không lưu ảnh',updated:'Cập nhật',
+    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
+    vid_hint:'Dừng video ở cảnh cần rồi bấm「＋」. Khi phát, chú thích hiện như phụ đề',tap_vnote:'Chạm để chú thích',read_panel:'Chụp màn hình máy hàn để đọc',mf_wire:'Tốc độ cấp dây',mf_power:'Công suất laser',mf_wobf:'Tần số wobble',mf_wobw:'Biên độ wobble',mf_pulse:'Độ rộng xung',mf_wob:'Wobble',mf_wt:'Dây hàn (vật liệu・đường kính)',mf_wt_s:'Dây',
+    'v_SUS1.0':'Inox 1.0mm','v_SUS1.2':'Inox 1.2mm','v_鉄1.0':'Sắt 1.0mm','v_鉄1.2':'Sắt 1.2mm','v_鉄1.6':'Sắt 1.6mm',v_なめ付け:'Hàn không dây (なめ付け)',from_photo:'Đọc từ ảnh trong album',photo_ng:'Không đọc được 品番 từ ảnh. Hãy nhập 品番',show:'Xem',manual_t:'Không dùng được camera',manual_p:'Hãy nhập 品番 (cho phép camera trong Cài đặt để quét)',demo_new:'← Mã chưa đăng ký (thử đăng ký mới)',ref:'Mẫu',tap_close:'Chạm để đóng',ref_hint:'Bấm 📷 để gắn ảnh mẫu cho số này',hint_next:'Mỗi lần chạm sẽ đổi cách hiển thị',post:'Xử lý sau (後処理)',atoake:'Khoan sau hàn (あと開け)',add_weld:'＋ Thêm máy hàn',read_sheet:'Đọc từ phiếu kiểm tra',read_hint:'Chụp phiếu kiểm tra để tự điền 品番・品名・khách hàng・後処理・支給品. Kiểm tra rồi lưu',
+    reading:'Đang đọc…',read_ok:'Đã đọc. Hãy kiểm tra nội dung',read_ng:'Không đọc được',demo_read:'Demo: đã điền giá trị mẫu',pn_diff:'品番 trong ảnh khác:',
+    final:'Kiểm tra cuối trước khi làm',reg_photo:'📷 Chụp phiếu để đăng ký',pn_label:'Mã SP (品番)',weld:'Máy hàn',wcur:'Dòng điện cơ bản',wcur_hint:'Nếu không ghi thêm thì hàn bằng dòng này. Chỗ đổi dòng thì ghi vào ký hiệu hàn trên bản vẽ',base_note:'Không ghi thêm thì dùng dòng này',
+    supply:'Hàng cấp (支給品)',machining:'Gia công cơ khí',cnt:'lần',wsub_スポット:'Loại máy',wsub_半自動:'Đường kính dây',wsub_ファイバー:'Hãng',
+    v_スポット:'Máy hàn điểm (スポット)',v_TIG:'Máy hàn TIG',v_半自動:'Máy hàn bán tự động (半自動)',v_ファイバー:'Máy hàn laser fiber',v_テーブルスポット:'Hàn điểm để bàn',v_有:'Có',v_無:'Không',prio:'Ưu tiên',prio_note:'Xử lý sau mất thời gian',edit_ann:'Sửa ghi chú',hint_hide:'Chạm để chỉ xem bản vẽ',hint_show:'Chạm để hiện ghi chú'},
+  id:{lang:'Indonesia',list:'Daftar',search_ph:'Cari 品番',scan_s:'Scan',photo_s:'Foto',rec_s:'Catat',edit_s:'Ubah',
+    scan_title:'Arahkan barcode di samping 品番 ke kotak',scan_hint:'Barcode bertulisan「CAD用」',close:'Tutup',
+    f_pn:'No. part (品番)',f_name:'Nama part (品名)',f_cust:'Pelanggan',tap:'タップ溶接',hand:'Arah (勝手)',caution:'Perhatian',by:'Penulis',cancel:'Batal',save:'Simpan',delete:'Hapus',
+    kind:'Jenis',take:'Foto',choose:'Album',video_hint:'Video sekitar 30 detik (maks. 35MB)',date:'Tanggal',machine:'Mesin las',cond:'Arus・Kondisi',memo:'Isi',
+    lang_hint:'Tulis dalam bahasa apa saja, otomatis diterjemahkan ke Jepang・Vietnam・Indonesia',del_q:'Hapus catatan ini?',
+    add_rec:'Tambah catatan',new_title:'Daftar baru',edit_title:'Ubah info',
+    home_t:'Sebelum mulai kerja',home_p:'Scan barcode「CAD用」di lembar cek',home_btn:'Scan',search_t:'Cari 品番',
+    nf_t:'Belum terdaftar',nf_btn:'＋ Daftarkan',end_t:'Selesai dicek',end_p:'Semua perhatian sudah dilihat. Ayo mulai kerja',next_btn:'▦ Lembar berikutnya',swipe_n:'Geser ke atas ・ {n} hal dicek',
+    last:'Pekerjaan sebelumnya',last_photo:'Hasil sebelumnya',bad:'Cacat (不良)',bad_hist:'Riwayat cacat',hist:'Catatan',none:'Tidak ada',swipe:'Geser ke atas',
+    v_可:'Boleh (可)',v_一部可:'Sebagian (一部可)',v_不可:'Tidak (不可)',v_未確認:'Belum dicek',v_本図通り:'Sesuai gambar (本図通り)',v_勝手反対:'Kebalikan (勝手反対)',v_両方あり:'Keduanya (両方あり)',v_注意点:'Perhatian',v_作業:'Kerja',v_不良:'Cacat',v_メモ:'Catatan',
+    saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
+    cam_ng:'Kamera tidak bisa dipakai. Izinkan di Pengaturan',too_big:'Video terlalu besar (maks. 35MB)',demo_media:'Mode demo tidak menyimpan foto',updated:'Diperbarui',
+    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
+    vid_hint:'Hentikan video di adegan lalu tekan「＋」. Saat diputar, catatan muncul seperti subtitle',tap_vnote:'Ketuk untuk catatan',read_panel:'Foto layar mesin las untuk dibaca',mf_wire:'Kecepatan kawat',mf_power:'Daya laser',mf_wobf:'Frekuensi wobble',mf_wobw:'Lebar wobble',mf_pulse:'Lebar pulsa',mf_wob:'Wobble',mf_wt:'Kawat (bahan・diameter)',mf_wt_s:'Kawat',
+    'v_SUS1.0':'Stainless 1.0mm','v_SUS1.2':'Stainless 1.2mm','v_鉄1.0':'Besi 1.0mm','v_鉄1.2':'Besi 1.2mm','v_鉄1.6':'Besi 1.6mm',v_なめ付け:'Las tanpa kawat (なめ付け)',from_photo:'Baca dari foto di album',photo_ng:'品番 tidak terbaca dari foto. Masukkan 品番',show:'Lihat',manual_t:'Kamera tidak bisa dipakai',manual_p:'Masukkan 品番 (izinkan kamera di Pengaturan untuk scan)',demo_new:'← Nomor belum terdaftar (coba daftar baru)',ref:'Contoh',tap_close:'Ketuk untuk tutup',ref_hint:'Tekan 📷 untuk menambah foto contoh pada nomor ini',hint_next:'Setiap ketuk, tampilan berganti',post:'Proses akhir (後処理)',atoake:'Bor setelah las (あと開け)',add_weld:'＋ Tambah mesin las',read_sheet:'Baca dari lembar cek',read_hint:'Foto lembar cek untuk isi otomatis 品番・品名・pelanggan・後処理・支給品. Cek lalu simpan',
+    reading:'Membaca…',read_ok:'Sudah dibaca. Cek isinya',read_ng:'Tidak bisa dibaca',demo_read:'Demo: diisi nilai contoh',pn_diff:'品番 di foto berbeda:',
+    final:'Cek terakhir sebelum kerja',reg_photo:'📷 Foto lembar cek untuk daftar',pn_label:'No. part (品番)',weld:'Mesin las',wcur:'Arus dasar',wcur_hint:'Jika tidak ada catatan, las dengan arus ini. Bagian yang beda arus ditulis di simbol las pada gambar',base_note:'Tanpa catatan pakai arus ini',
+    supply:'Barang pelanggan (支給品)',machining:'Part permesinan',cnt:'kali',wsub_スポット:'Tipe mesin',wsub_半自動:'Diameter kawat',wsub_ファイバー:'Merek',
+    v_スポット:'Las titik (スポット)',v_TIG:'Las TIG',v_半自動:'Las semi-otomatis (半自動)',v_ファイバー:'Las laser fiber',v_テーブルスポット:'Las titik meja',v_有:'Ada',v_無:'Tidak',prio:'Prioritas',prio_note:'Proses akhir butuh waktu lama',edit_ann:'Ubah catatan',hint_hide:'Ketuk untuk lihat gambar saja',hint_show:'Ketuk untuk tampilkan catatan'}
+};
+
+/* ========= データ ========= */
+let products=[],records=[],pending=[],curPn=null;
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=ls.get('shiji_lang')||'ja';
+const t=k=>(T[lang]&&T[lang][k])||T.ja[k]||k, tv=v=>{const r=t('v_'+v);return r==='v_'+v?v:r};
+
+const SEED={products:[
+  {pn:'710-016-6888-00',name:'シジショフレームホンタイL',cust:'(株)イシダエンジニアリング',tap:'一部可',hand:'本図通り',gauge:'有',gauge_n:'2',gauge_fac:'下鈎',gauge_loc:'ゲージ棚 上から2段目 B-3',gauge_photos:'[]',welds:'[{"t":"ファイバー","s":"AMADA","c":"1500W"},{"t":"TIG","s":"","c":"110A"}]',post:'溶接部バフ',post_ja:'溶接部バフ',post_vi:'Đánh bóng mối hàn (溶接部バフ)',post_id:'Poles bagian las (溶接部バフ)',atoake:'有',supply:'無',machining:'無',note:'内側はタップ溶接可（客先了承済み）',note_ja:'内側はタップ溶接可（客先了承済み）',note_vi:'Bên trong được hàn タップ (khách hàng đã đồng ý)',note_id:'Bagian dalam boleh las タップ (sudah disetujui pelanggan)',gauge_loc_vi:'Kệ đồ gá, tầng 2 từ trên, B-3',gauge_loc_id:'Rak jig, tingkat 2 dari atas, B-3',updated:'2026-11-11',by:'森'},
+  {pn:'000-135-1569-03',name:'ステートウニユウシュート',cust:'株式会社 イシダ滋賀',gauge:'無',tap:'未確認',hand:'本図通り',welds:'[{"t":"半自動","s":"1.2mm","c":"180A"}]',post:'ブラスト',post_ja:'ブラスト',post_vi:'Phun cát (ブラスト)',post_id:'Sandblast (ブラスト)',atoake:'無',supply:'無',machining:'無',note:'ブラスト処理あり\nレーザー部品 B3.0 N10.0 SS1.2',note_vi:'Có xử lý phun cát (ブラスト)\nLinh kiện laser B3.0 N10.0 SS1.2',note_id:'Ada proses sandblast (ブラスト)\nPart laser B3.0 N10.0 SS1.2',updated:'2026-11-16',by:'森'},
+  {pn:'100-078-6787-00',name:'フレームベース',cust:'株式会社 イシダ滋賀',tap:'未確認',hand:'勝手反対',welds:'[{"t":"TIG","s":"","c":"120A"},{"t":"スポット","s":"S-2","c":"8kA"}]',post:'溶接部焼跡消去',post_ja:'溶接部焼跡消去',post_vi:'Tẩy vết cháy mối hàn (溶接部焼跡消去)',post_id:'Hilangkan bekas bakar las (溶接部焼跡消去)',atoake:'無',supply:'無',machining:'有',note:'外注部品あり：YSG-S13-L20-25-HM6（64個）',note_vi:'Có linh kiện gia công ngoài: YSG-S13-L20-25-HM6 (64 cái)',note_id:'Ada part dari luar: YSG-S13-L20-25-HM6 (64 buah)',updated:'2026-11-13',by:'森'},
+  {pn:'100-078-6289-00',name:'カダイホジョキョウキュウ',cust:'株式会社 イシダ滋賀',tap:'未確認',hand:'未確認',welds:'[{"t":"半自動","s":"1.2mm","c":"170A"}]',post:'ヌリK1-1036',post_ja:'ヌリK1-1036',post_vi:'Sơn K1-1036 (ヌリ)',post_id:'Cat K1-1036 (ヌリ)',atoake:'有',supply:'無',machining:'無',note:'パイプレーザー L50×50 t6.0 SS',note_vi:'Cắt laser ống L50×50 t6.0 SS',note_id:'Laser pipa L50×50 t6.0 SS',updated:'2026-11-16',by:'森'},
+  {pn:'710-016-8702-00',name:'ステージユニットA',cust:'(株)イシダエンジニアリング',tap:'未確認',hand:'未確認',welds:'[{"t":"ファイバー","s":"マイト工業","c":"720W","m":{"wt":"SUS1.2","wire":"60","power":"720","wobf":"60","wobw":"1.50","pulse":"100"}},{"t":"スポット","s":"テーブルスポット","c":"8kA"}]',post:'溶接部焼跡消去',post_ja:'溶接部焼跡消去',post_vi:'Tẩy vết cháy mối hàn (溶接部焼跡消去)',post_id:'Hilangkan bekas bakar las (溶接部焼跡消去)',atoake:'無',supply:'無',machining:'無',note:'',updated:'2026-11-17',by:'森'}],
+ records:[
+  {id:'s1',pn:'710-016-6888-00',date:'2026-11-11',type:'作業',machine:'下鈎_FLW',cond:'',body:'',media:'',by:'吉田'},
+  {id:'s2',pn:'000-135-1569-03',date:'2026-11-16',type:'作業',machine:'',cond:'Z-15',body:'',media:'',by:'デワ'},
+  {id:'s3',pn:'000-135-1569-03',date:'2026-11-12',type:'作業',machine:'',cond:'Z-15',body:'',media:'',by:'マルダ'}]};
+
+/* デモ用の写真（demo版のみ中身が入る） */
+const DEMO_MEDIA=null;
+if(DEMO_MEDIA)SEED.records.push(...DEMO_MEDIA);
+const norm=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+const fmtPn=s=>{const n=norm(s);return /^\d{12}$/.test(n)?`${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6,10)}-${n.slice(10)}`:String(s).trim()};
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const me=()=>ls.get('shiji_me')||'';
+const parseMedia=m=>{try{return m?JSON.parse(m):[]}catch(e){return []}};
+const thumb=(m,w=1200)=>m.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w${w}`;
+const findP=pn=>products.find(p=>norm(p.pn)===norm(pn));
+const curProduct=()=>findP(curPn);
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function busy(m){let b=document.getElementById('busy');if(m===false){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='busy';b.className='busy';document.body.appendChild(b)}b.textContent=m}
+function tr(o,f){const orig=o[f]||'';if(!orig)return '';const x=o[f+'_'+lang];return (x&&x.trim()!==orig.trim())?`${esc(x)}<div class="orig">${esc(orig)}</div>`:esc(orig)}
+function trPlain(o,f){return o[f+'_'+lang]||o[f]||''}
+
+/* ========= 通信 ========= */
+async function loadAll(){
+  if(!GAS_URL){const d=ls.get('shiji_demo')||SEED;products=d.products;records=d.records;afterLoad();return}
+  mode.classList.add('live');
+  const c=ls.get('shiji_cache');if(c){products=c.products;records=c.records;afterLoad()}
+  try{const d=await(await fetch(GAS_URL)).json();products=d.products;records=d.records;ls.set('shiji_cache',d);afterLoad()}
+  catch(e){toast(t('offline'))}
+}
+function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn)}
+async function post(payload){const d=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();if(!d.ok)throw new Error(d.error);return d}
+async function send(payload){
+  if(!GAS_URL){
+    if(payload.action==='saveProduct'){const i=products.findIndex(p=>norm(p.pn)===norm(payload.data.pn));i>=0?products[i]=payload.data:products.push(payload.data)}
+    if(payload.action==='addRecord')records.push(payload.data);
+    if(payload.action==='deleteRecord')records=records.filter(r=>r.id!==payload.id);
+    if(payload.action==='updateVideo'){const r=records.find(x=>x.id===payload.id);
+      if((r.body||'')!==payload.body){r.body=payload.body;['ja','vi','id'].forEach(l=>delete r['body_'+l])}
+      const ms=parseMedia(r.media);ms[payload.index].notes=payload.notes;r.media=JSON.stringify(ms)}
+    if(payload.action==='updateMedia'){const r=records.find(x=>x.id===payload.id);const ms=parseMedia(r.media);Object.assign(ms[payload.index],payload.data);r.media=JSON.stringify(ms)}
+    ls.set('shiji_demo',{products,records:records.map(r=>({...r,media:parseMedia(r.media).some(m=>String(m.local||'').startsWith('blob:'))?'':r.media}))});return true;
+  }
+  try{busy('…');const d=await post(payload);products=d.products;records=d.records;ls.set('shiji_cache',d);return true}
+  catch(e){toast(t('fail')+'：'+e.message);return false}finally{busy(false)}
+}
+
+/* ========= 1製品の指図書を組み立てる =========
+   バーコードを読んだ製品だけを、上にスワイプして1枚ずつ確認する
+   [トップ → 注意点（写真・動画）→ 不良 → 前回の仕上がり・前回の作業 → 記録 → 確認完了] */
+let io;
+function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+const tagHtml=(type,extra='')=>`<span class="tag t-${esc(type)}">${type==='注意点'?'⚠ ':type==='不良'?'✕ ':''}${esc(tv(type))}</span>${extra}`;
+function cardsFor(p){
+  const recs=recsOf(p.pn), cards=[];
+  const cautions=recs.filter(r=>r.type==='注意点');
+  const cMedia=cautions.flatMap(r=>parseMedia(r.media).map(m=>({r,m})));
+  const cText=cautions.filter(r=>!parseMedia(r.media).length&&r.body);
+  const bad=recs.filter(r=>r.type==='不良'), last=recs.find(r=>r.type==='作業');
+  const noteTxt=trPlain(p,'note'); const longNote=!!noteTxt&&(innerWidth<600||noteTxt.length>60||noteTxt.split('\n').length>2); // スマホではトップに入りきらないので別カード
+  const nCheck=cMedia.length+cText.length+bad.length;
+  cards.push(heroCard(p,bad.length,longNote,nCheck));
+  if(longNote)cards.push(textCard(p,'注意点',tr(p,'note')));
+  // 注意点（写真・動画）が主役
+  cMedia.forEach((x,i)=>cards.push(mediaCard(p,x.r,x.m,tagHtml('注意点',` <span style="opacity:.7">${i+1} / ${cMedia.length}</span>`))));
+  cText.forEach(r=>cards.push(textCard(p,'注意点',tr(r,'body'),r)));
+  // 不良：写真があれば全画面で
+  bad.forEach(r=>{const ms=parseMedia(r.media);ms.length?ms.forEach(m=>cards.push(mediaCard(p,r,m,tagHtml('不良')))):cards.push(textCard(p,'不良',tr(r,'body')||'—',r))});
+  // 前回の仕上がり・前回の作業
+  if(last){parseMedia(last.media).forEach(m=>cards.push(mediaCard(p,last,m,`<span class="tag t-作業">${esc(t('last_photo'))}</span>`)));cards.push(workCard(p,last))}
+  if(recs.length)cards.push(histCard(p,recs));
+  cards.push(finalCard(p));
+  return cards;
+}
+function textCard(p,type,html,r){
+  const cls=type==='不良'?'c-bad':'c-caution', ic=type==='不良'?'<span class="ic" style="background:var(--ng)">✕</span>':'<span class="ic" style="background:var(--warn);color:#000">!</span>';
+  return `<section class="card ${cls}" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
+    <div class="big-label">${ic}${esc(type==='不良'?t('bad_hist'):t('caution'))}</div><div class="big-text">${html}</div></div>
+    ${r?`<div class="corner">${esc(r.date)} · ${esc(r.by)}</div>`:''}</section>`;
+}
+const WSUB={スポット:['S-1','S-2','テーブルスポット'],TIG:[],半自動:['1.0mm','1.2mm'],ファイバー:['AMADA','マイト工業']};
+const WPH={スポット:'8kA',TIG:'120A',半自動:'150A',ファイバー:'1500W'};
+/* 後処理に時間がかかるもの（優先して作る） */
+const PRIO_POST=['ブラスト','メッキ','めっき','鍍金'];
+const isPrio=v=>!!v&&PRIO_POST.some(k=>String(v).normalize('NFKC').includes(k));
+const ynChip=(k,v,big)=>`<div class="panel chip ${v==='有'?'on':v==='無'?'off':''} ${big?'big':''}"><div class="k">${esc(k)}</div><div class="v ${!v||v==='未確認'?'dim':''}">${esc(tv(v||'未確認'))}</div></div>`;
+function weldPanel(p){
+  const ws=weldsOf(p);
+  if(!ws.length)return `<div class="panel weld unset"><div class="ic">⚡</div><div><div class="wt">${esc(t('weld'))} ${esc(t('v_未確認'))}</div></div></div>`;
+  return `<div class="panel welds">${ws.map(w=>`<div class="weld wrap">
+    <div class="ic">⚡</div><div><div class="wt">${esc(tv(w.t))}</div>${w.s?`<div class="ws">${esc(tv(w.s))}</div>`:''}</div>
+    ${w.c?`<div class="cur"><div class="k">${esc(t(w.m&&w.m.power?'mf_power':'wcur'))}</div><div class="v">${esc(w.c)}</div></div>`:''}${mightLine(w)}</div>`).join('')}
+    <div class="wnote">${esc(t('base_note'))}</div></div>`;
+}
+function heroCard(p,badN,longNote,nCheck){
+  const hand=p.hand||'未確認';
+  const tapC={可:'ok',一部可:'warn',不可:'ng'}[p.tap]||'';
+  return `<section class="card c-hero" data-pn="${esc(p.pn)}"><div class="inner">
+    <div>${isPrio(p.post)?`<span class="prio-ribbon">⏱ ${esc(t('prio'))}：${esc(trPlain(p,'post'))}</span>`:''}<div class="h-label">${esc(t('pn_label'))}</div><div class="pn">${esc(p.pn)}</div><div class="pname">${esc(p.name)}</div></div>
+    ${gaugePanel(p)}
+    <div class="panel hand h-${esc(hand)}"><span class="hk">${esc(t('hand'))}</span>${hand==='勝手反対'?'⚠ ':''}${esc(tv(hand))}</div>
+    ${weldPanel(p)}
+    ${p.post?(isPrio(p.post)?`<div class="panel postrow prio"><span class="hk">${esc(t('post'))}</span><span class="prio-tag">⏱ ${esc(t('prio'))}</span>
+        <span style="margin-left:auto;text-align:right"><span class="ppv">${esc(trPlain(p,'post'))}</span><div class="prio-note">${esc(t('prio_note'))}</div></span></div>`
+      :`<div class="panel postrow"><span class="hk">${esc(t('post'))}</span><span class="ppv">${esc(trPlain(p,'post'))}</span></div>`):''}
+    <div class="chips">${ynChip(t('atoake'),p.atoake)}${ynChip(t('supply'),p.supply)}${ynChip(t('machining'),p.machining)}
+      <div class="panel chip ${tapC}"><div class="k">${esc(t('tap'))}</div><div class="v ${!p.tap||p.tap==='未確認'?'dim':''}">${esc(tv(p.tap||'未確認'))}</div></div>
+      <div class="panel chip ${badN?'ng':''}"><div class="k">${esc(t('bad'))}</div><div class="v ${badN?'':'dim'}">${badN?badN+' '+esc(t('cnt')):esc(t('none'))}</div></div></div>
+    ${p.note&&!longNote?`<div class="hero-caution">${tr(p,'note')}</div>`:''}
+    </div><div class="swipe-hint">︿ ${nCheck?esc(t('swipe_n').replace('{n}',nCheck)):esc(t('swipe'))}</div>
+    <div class="corner">${esc(p.cust)}<br>${esc(t('updated'))} ${esc(p.updated)} ${esc(p.by)}</div></section>`;
+}
+/* 最後のカード：作業前の最終確認 */
+function finalCard(p){
+  const ws=weldsOf(p), hand=p.hand||'未確認';
+  const row=(k,v,cls='')=>`<div class="frow ${cls}"><span class="fk">${esc(k)}</span><span class="fv">${v}</span></div>`;
+  return `<section class="card c-final" data-pn="${esc(p.pn)}"><div class="inner">
+    <div class="ftitle">✅ ${esc(t('final'))}</div><div class="fpn">${esc(p.pn)}　${esc(p.name)}</div>
+    <div class="panel flist">
+      ${row(t('gauge'),p.gauge==='有'?esc(tv('有'))+(p.gauge_n?` <b>× ${esc(p.gauge_n)}</b>`:'')+((p.gauge_fac||p.gauge_loc)?`<div class="mline">${p.gauge_fac?`🏭 <b>${esc(facName(p.gauge_fac))}</b>　`:''}${p.gauge_loc?`📍 ${esc(trPlain(p,'gauge_loc'))}`:''}</div>`:'')+(gaugePhotos(p).length?` <button class="gbtn" onclick="openGauge('${esc(p.pn)}')">📷 ${esc(t('g_see'))}</button>`:''):esc(tv(p.gauge||'未確認')),p.gauge==='有'?'on':'')}
+      ${row(t('hand'),(hand==='勝手反対'?'⚠ ':'')+esc(tv(hand)),hand==='勝手反対'?'alert':'')}
+      ${row(t('weld'),ws.length?ws.map(w=>`${esc(tv(w.t))}${w.s?' '+esc(tv(w.s)):''}${w.c?' <b>'+esc(w.c)+'</b>':''}${mightLine(w)}`).join('<br>'):`<span class="dim">${esc(t('v_未確認'))}</span>`)}
+      ${row(t('post'),p.post?esc(trPlain(p,'post'))+(isPrio(p.post)?` <span class="prio-tag">⏱ ${esc(t('prio'))}</span>`:''):`<span class="dim">—</span>`,isPrio(p.post)?'prio':'')}
+      ${row(t('atoake'),esc(tv(p.atoake||'未確認')),p.atoake==='有'?'on':'')}
+      ${row(t('supply'),esc(tv(p.supply||'未確認')),p.supply==='有'?'on':'')}
+      ${row(t('machining'),esc(tv(p.machining||'未確認')),p.machining==='有'?'on':'')}
+    </div>
+    <button class="cta" style="align-self:center;margin-top:8px" onclick="startScan()">${esc(t('next_btn'))}</button></div></section>`;
+}
+/* 写真＋ピン＋ペン線を重ねた枠（座標は写真に対する0〜1の割合で保存しているので、どの大きさでもずれない） */
+const pinText=pn=>pn['text_'+lang]||pn.text||'';
+const refSrc=pn=>pn._refUrl||(pn.ref&&(pn.ref.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(pn.ref.id)}&sz=w1600`))||'';
+function annotatedFrame(m,src,editable=false){
+  const w=m.w||1000,h=m.h||750;
+  const strokes=(m.strokes||[]).map(s=>`<polyline points="${s.map(p=>(p[0]*w).toFixed(1)+','+(p[1]*h).toFixed(1)).join(' ')}" fill="none" stroke="#ff3b30" stroke-opacity=".8" stroke-width="${(Math.max(w,h)/320).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const pins=(m.pins||[]).map((pn,i)=>`<button class="pin ${pn.x>.8?'l':''} ${pn.y<.12?'d':''}" style="left:${pn.x*100}%;top:${pn.y*100}%" onclick="event.stopPropagation();togglePin(this)" data-i="${i}" data-text="${esc(pinText(pn))}" ${pn.ref||pn._refUrl?`data-ref="${esc(refSrc(pn))}"`:''}><span class="ring"></span><span class="lead"></span><span class="num">${i+1}${pn.ref||pn._refUrl?'<i class="camdot"></i>':''}</span><span class="hit"></span>${!editable&&pinText(pn)?`<span class="bubble">${esc(pinText(pn))}</span>`:''}</button>`).join('');
+  return `<div class="frame" data-w="${w}" data-h="${h}"><img src="${esc(src)}" alt="" onload="frameLoaded(this)"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${strokes}</svg>${pins}</div>`;
+}
+function frameLoaded(img){const f=img.parentElement;if(!f.dataset.real){f.dataset.real=1;if(img.naturalWidth){const r=img.naturalHeight/img.naturalWidth,h0=+f.dataset.h/+f.dataset.w;if(Math.abs(r-h0)>.02){f.dataset.h=Math.round(+f.dataset.w*r);f.querySelector('svg').setAttribute('viewBox',`0 0 ${f.dataset.w} ${f.dataset.h}`)}}}fitFrame(f)}
+function fitFrame(f){const p=f.parentElement;if(!p)return;const W=p.clientWidth,H=p.clientHeight;if(!W||!H)return;const w=+f.dataset.w,h=+f.dataset.h,s=Math.min(W/w,H/h);f.style.width=w*s+'px';f.style.height=h*s+'px'}
+function fitAll(){document.querySelectorAll('.frame').forEach(fitFrame)}
+addEventListener('resize',fitAll);
+function closeBubbles(){document.querySelectorAll('.pin.open').forEach(x=>x.classList.remove('open'))}
+/* 写真をタップ：吹き出しが開いていれば閉じるだけ。開いていなければ 印・説明 の表示/非表示を切り替え */
+/* タップするたびに：①注意書きあり → ②写真と印だけ → ③拡大 → ④拡大で写真だけ → ①に戻る */
+/* タップするたびに：①説明あり → ②説明を消す → ③印が点滅 → ④写真だけ → ①に戻る（どのモードでも上下スクロールできる） */
+const MODES=[[],['clean'],['clean','zoom'],['clean','zoom','bare']];
+let mode=0;
+function setMode(m){mode=m;['clean','zoom','bare'].forEach(c=>document.body.classList.toggle(c,MODES[m].includes(c)))}
+function cardTap(e){
+  if(e.target.closest('.pin,.card-btns'))return;
+  if(document.querySelector('#feed .pin.open')){closeBubbles();return}
+  setMode((mode+1)%MODES.length);if(mode===1)eyeHint();
+}
+function eyeHint(){const h=document.getElementById('eyeHint');h.textContent=t('hint_next');h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1400)}
+function togglePin(b){
+  if(b.closest('#annDlg'))return;
+  if(b.dataset.ref){closeBubbles();openHolo(+b.dataset.i+1,b.dataset.text,b.dataset.ref);return}
+  const o=b.classList.contains('open');b.closest('.frame').querySelectorAll('.pin.open').forEach(x=>x.classList.remove('open'));if(!o&&b.querySelector('.bubble'))b.classList.add('open')}
+const pinNotes=m=>(m.pins||[]).some(pinText)?`<div class="pin-notes">${m.pins.map((pn,i)=>pinText(pn)?`<div><b>${i+1}</b>${esc(pinText(pn))}${pn.ref?' <span class="hasref">📷 '+esc(t('ref'))+'</span>':''}</div>`:'').join('')}</div>`:'';
+/* 見本写真：SF風のホログラムパネルで出す */
+function openHolo(n,text,src){
+  holo.innerHTML=`<div class="holo-frame" onclick="event.stopPropagation()">
+    <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+    <div class="holo-head"><span class="hn">${String(n).padStart(2,'0')}</span><span class="ht">${esc(t('ref'))} / REFERENCE</span><span class="hb">● LIVE</span></div>
+    <div class="holo-img"><img src="${esc(src)}" alt=""></div>
+    ${text?`<div class="holo-text"><b>${n}</b>${esc(text)}</div>`:''}
+    <div class="holo-foot"><span>SHIJISHO // REF-${String(n).padStart(3,'0')}</span><span>${esc(t('tap_close'))}</span></div>
+  </div>`;
+  holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');
+}
+function closeHolo(){holo.classList.add('hidden');holo.innerHTML=''}
+
+/* ===== 動画：時間付きの脚注 ===== */
+const vidSrc=m=>m.local||m.url||(m.id?`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.id)}`:'');
+const fmtT=x=>{x=Math.max(0,Math.floor(+x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const noteText=n=>n['text_'+lang]||n.text||'';
+const sortNotes=ns=>(ns||[]).slice().sort((a,b)=>a.t-b.t);
+function vidNotes(m){
+  const ns=sortNotes(m.notes);if(m.k!=='v'||!ns.length)return '';
+  return `<div class="pin-notes vnotes">${ns.map((n,i)=>`<div onclick="event.stopPropagation();seekCard(this,${n.t})"><b>${i+1}</b><span class="vt">${fmtT(n.t)}</span>${esc(noteText(n))}</div>`).join('')}</div>`;
+}
+function vidTick(v){
+  let ns;try{ns=sortNotes(JSON.parse(v.dataset.notes||'[]'))}catch(e){ns=[]}
+  const box=v.parentElement.querySelector('.vsub');if(!box)return;
+  const ct=v.currentTime;let k=-1;ns.forEach((n,i)=>{if(ct>=n.t&&ct<n.t+4)k=i});
+  if(k<0){box.classList.remove('show');return}
+  const html=`<b>${k+1}</b>${esc(noteText(ns[k]))}`;if(box.innerHTML!==html)box.innerHTML=html;box.classList.add('show');
+}
+function seekCard(el,tm){const v=el.closest('.card,#vidDlg').querySelector('video');if(!v)return;v.currentTime=tm;v.play().catch(()=>{})}
+function vidFail(v){ // ドライブの動画を直接再生できない時は、サムネイル＋再生ボタン（拡大して再生）
+  const card=v.closest('.card');if(!card||v.dataset.failed)return;v.dataset.failed=1;
+  let m;try{m=JSON.parse(card.dataset.m)}catch(e){return}
+  v.insertAdjacentHTML('afterend',`<img class="main" src="${esc(thumb(m,1200))}" alt=""><button class="play" onclick="event.stopPropagation();openLb(JSON.parse(this.closest('.card').dataset.m))">▶</button>`);v.remove();
+}
+function mediaCard(p,r,m,title){
+  const src=thumb(m);
+  const inner=m.k==='v'?`<video class="main" src="${esc(vidSrc(m))}" ${m.id?`poster="${esc(thumb(m,800))}"`:''} muted playsinline loop preload="metadata" data-notes="${esc(JSON.stringify(m.notes||[]))}" ontimeupdate="vidTick(this)" onerror="vidFail(this)"></video><div class="vsub"></div>`
+    :`<img class="bg" src="${esc(thumb(m,400))}" alt=""><div class="stage">${annotatedFrame(m,src)}</div>`;
+  return `<section class="card c-media" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
+    <div class="chip-pn">${esc(p.pn)}</div><div class="card-btns">${(()=>{const ix=parseMedia(r.media).findIndex(x=>(x.id||x.local)===(m.id||m.local));
+      return m.k==='p'?`<button class="expand" onclick="event.stopPropagation();editMedia('${esc(r.id)}',${ix})">✎ ${esc(t('edit_ann'))}</button>`
+        :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}</div>
+    <div class="media-cap"><div class="ttl">${title?title:`<span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>`}</div>${pinNotes(m)}${vidNotes(m)}
+      ${r.cond||r.machine?`<div class="txt"><b>${esc([r.cond,r.machine].filter(Boolean).join('  ·  '))}</b></div>`:''}
+      ${r.body?`<div class="txt">${esc(trPlain(r,'body'))}</div>`:''}
+      <div class="meta">${esc(r.date)} · ${esc(r.by)}</div></div></section>`;
+}
+function workCard(p,r){
+  return `<section class="card c-work" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
+    <div class="big-label" style="font-size:22px;opacity:.8">⚙ ${esc(t('last'))}</div>
+    ${r.cond?`<div class="cond-k">${esc(t('cond'))}</div><div class="cond">${esc(r.cond)}</div>`:''}
+    ${r.machine?`<div class="cond-k">${esc(t('machine'))}</div><div class="machine">${esc(r.machine)}</div>`:''}
+    ${r.body?`<div class="work-txt">${tr(r,'body')}</div>`:''}</div>
+    <div class="corner">${esc(r.date)} · ${esc(r.by)}</div></section>`;
+}
+function badCard(p,r){
+  const ms=parseMedia(r.media);
+  return `<section class="card c-bad" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
+    <div class="big-label"><span class="ic" style="background:var(--ng)">✕</span>${esc(t('bad_hist'))}</div>
+    <div class="big-text">${tr(r,'body')||'—'}</div>
+    ${ms.length?`<div class="bad-thumbs">${ms.map(m=>`<button onclick='openLb(${JSON.stringify(m).replace(/'/g,"&#39;")})'><img src="${esc(thumb(m,300))}" alt=""></button>`).join('')}</div>`:''}
+    </div><div class="corner">${esc(r.date)} · ${esc(r.by)}</div></section>`;
+}
+function histCard(p,recs){
+  return `<section class="card c-hist" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
+    <div class="big-label" style="font-size:24px">≡ ${esc(t('hist'))}</div>
+    ${recs.slice(0,7).map(r=>`<div class="hist-row"><span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>
+      <div style="flex:1;min-width:0"><div>${esc([r.cond,r.machine].filter(Boolean).join(' · '))} ${esc(trPlain(r,'body'))}</div><div class="d">${esc(r.date)} · ${esc(r.by)}${parseMedia(r.media).length?' · 📷'+parseMedia(r.media).length:''}</div></div>
+      <button class="x" onclick="event.stopPropagation();askDelete('${esc(r.id)}')">${esc(t('delete'))}</button></div>`).join('')}
+    </div></section>`;
+}
+/* 最初の画面：仕事を始める前に CAD用バーコードをスキャン */
+function homeCard(){
+  return `<section class="card c-home"><div class="inner" style="margin:0 auto;text-align:center">
+    <div class="home-t">${esc(t('home_t'))}</div>
+    <div class="home-p">${esc(t('home_p'))}</div>
+    <button class="home-scan" onclick="startScan()">
+      <svg viewBox="0 0 260 170" class="sheet-ill" aria-hidden="true">
+        <rect x="6" y="6" width="248" height="158" rx="8" fill="#f8fafc"/>
+        <text x="20" y="30" font-size="12" font-weight="700" fill="#334155">工程チェックシート</text>
+        <g stroke="#94a3b8" stroke-width="1"><line x1="16" y1="42" x2="244" y2="42"/><line x1="16" y1="62" x2="244" y2="62"/><line x1="16" y1="82" x2="244" y2="82"/><line x1="16" y1="102" x2="244" y2="102"/><line x1="16" y1="122" x2="244" y2="122"/><line x1="60" y1="42" x2="60" y2="122"/></g>
+        <text x="22" y="76" font-size="10" fill="#334155">品番</text><text x="66" y="76" font-size="10" fill="#334155">710-016-6888-00</text>
+        <text x="152" y="70" font-size="6" fill="#64748b">CAD</text><text x="152" y="78" font-size="6" fill="#64748b">用</text>
+        <g fill="#0f172a">${[0,3,5,9,11,14,17,19,23,25,28,31,34,36,40,43,45,49,52,55,57,61,64].map((x,i)=>`<rect x="${166+x}" y="65" width="${i%3?1.5:2.5}" height="14"/>`).join('')}</g>
+        <rect class="hl" x="160" y="60" width="76" height="24" rx="4" fill="none" stroke="#ff6a1a" stroke-width="3"/>
+        <text x="20" y="150" font-size="9" fill="#94a3b8">受注No. Y00730304</text>
+        <g fill="#cbd5e1">${[0,3,6,10,13,17,20,24,27].map(x=>`<rect x="${120+x}" y="140" width="1.5" height="12"/>`).join('')}</g>
+      </svg>
+      <span class="home-btn">▦ ${esc(t('home_btn'))}</span>
+    </button>
+    <div class="home-sub"><label class="home-link">🖼 ${esc(t('from_photo'))}<input type="file" accept="image/*" onchange="readPhoto(this)" style="display:none"></label>
+      <button class="home-link" onclick="openSearch()">🔍 ${esc(t('search_t'))}</button></div>
+  </div></section>`;
+}
+const plainCard=(emoji,h,p,btn,fn,pn='')=>`<section class="card c-plain" data-pn="${esc(pn)}"><div class="inner" style="margin:0 auto">
+  <div class="emoji">${emoji}</div><h2>${esc(h)}</h2><p>${esc(p)}</p>${btn?`<button class="cta" onclick="${fn}">${esc(btn)}</button>`:''}</div></section>`;
+
+function buildFeed(pn,notFoundPn){
+  feed.innerHTML='';const p=pn&&findP(pn);
+  if(notFoundPn) feed.innerHTML=plainCard('🆕',t('nf_t'),notFoundPn,t('reg_photo'),`openProduct({pn:'${esc(notFoundPn)}'});document.querySelector('.read-btn input').click()`,notFoundPn)
+    .replace('</div></section>',`<button class="pill" style="margin-top:14px" onclick="openProduct({pn:'${esc(notFoundPn)}'})">${esc(t('nf_btn'))}</button></div></section>`);
+  else if(p) feed.innerHTML=cardsFor(p).join('');
+  else feed.innerHTML=homeCard();
+  curPn=p?p.pn:(notFoundPn?null:null);feed.scrollTop=0;requestAnimationFrame(fitAll);observe();
+  document.querySelectorAll('#rail .pa').forEach(b=>b.classList.toggle('dis',!curProduct()));
+}
+/* 動画は見えている時だけ再生・位置インジケータ */
+function observe(){
+  io&&io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{
+    const v=e.target.querySelector('video.main');
+    if(e.isIntersecting&&e.intersectionRatio>.6){if(mode&&!e.target.classList.contains('c-media'))setMode(0);closeBubbles();updateDots(e.target);v&&v.play().catch(()=>{})}else v&&v.pause();
+  }),{root:feed,threshold:[.6]});
+  feed.querySelectorAll('.card').forEach(c=>io.observe(c));
+}
+let dotsTimer;
+function updateDots(card){
+  const same=[...feed.querySelectorAll(`.card[data-pn="${CSS.escape(card.dataset.pn||'')}"]`)];
+  if(!card.dataset.pn||same.length<2){dots.classList.remove('show');return}
+  dots.innerHTML=same.map(c=>`<i class="${c===card?'on':''}"></i>`).join('');dots.classList.add('show');
+  clearTimeout(dotsTimer);dotsTimer=setTimeout(()=>dots.classList.remove('show'),1800);
+}
+
+/* ========= 検索・言語 ========= */
+function lookup(raw){
+  const n=norm(raw);if(!n)return;q.value='';q.blur();
+  if(/^Y\d+/.test(n)){toast(t('order_no'));return}
+  const p=products.find(p=>norm(p.pn)===n);
+  curPn=p?p.pn:null; p?buildFeed(p.pn):buildFeed(null,fmtPn(raw));
+}
+function applyLang(){
+  document.documentElement.lang=lang;langBtn.innerHTML=`🌐 <span class="llong">${esc(t('lang'))}</span><b class="lshort">${{ja:'JA',vi:'VI',id:'ID'}[lang]}</b>`;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  document.querySelectorAll('.seg button[data-v]').forEach(b=>b.textContent=b.parentElement.dataset.field==='gfac'&&lang!=='ja'?`${FAC_ROMA[b.dataset.v]} (${b.dataset.v})`:tv(b.dataset.v));
+  document.querySelectorAll('#langList button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+}
+langList.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;ls.set('shiji_lang',lang);applyLang();closeSheet('langDlg');
+  const keep=curPn;buildFeed(keep);});
+
+/* ========= シート ========= */
+/* シートを下にサッとスワイプ → 閉じる（キャンセル） */
+function enableSwipeClose(ov){
+  const sh=ov.querySelector('.sheet');if(!sh||sh._sw)return;sh._sw=1;let y0=null,dy=0;
+  sh.addEventListener('touchstart',e=>{y0=(sh.scrollTop<=0)?e.touches[0].clientY:null;dy=0;sh.style.transition='none'},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){e.preventDefault();sh.style.transform=`translateY(${dy}px)`}else{y0=null;sh.style.transform=''}},{passive:false});
+  sh.addEventListener('touchend',()=>{sh.style.transition='transform .2s';
+    if(y0!==null&&dy>110){sh.style.transform='translateY(100%)';setTimeout(()=>{sh.style.transform='';ov.id==='scanDlg'?stopScan():closeSheet(ov.id)},180)}
+    else sh.style.transform='';y0=null});
+}
+document.querySelectorAll('.overlay').forEach(enableSwipeClose);
+function openSheet(id){document.getElementById(id).classList.remove('hidden')}
+function closeSheet(id){document.getElementById(id).classList.add('hidden')}
+function setSeg(f,v){document.querySelectorAll(`.seg[data-field="${f}"] button`).forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function getSeg(f){const b=document.querySelector(`.seg[data-field="${f}"] button.on`);return b?b.dataset.v:''}
+document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const f=b.parentElement.dataset.field;setSeg(f,b.dataset.v);
+  if(f==='rtype')r_work.classList.toggle('hidden',b.dataset.v!=='作業');
+  if(f==='gauge')renderGauge();
+  if(f.startsWith('wt-')){const w=wForm[+f.slice(3)];if(w.t!==b.dataset.v){w.t=b.dataset.v;w.s=''}renderWelds()}
+  if(f.startsWith('ws-')){const w=wForm[+f.slice(3)];w.s=b.dataset.v;renderWelds()}
+  if(f.startsWith('mw-')){const w=wForm[+f.slice(3)];w.m=w.m||{};w.m.wt=b.dataset.v;if(b.dataset.v==='なめ付け')delete w.m.wire;renderWelds()}});
+/* 溶接機（複数可）：種類 → 機種／ワイヤ径／メーカー → 基本電流 */
+let wForm=[];
+function weldsOf(p){
+  if(!p)return [];
+  if(p.welds){try{const w=JSON.parse(p.welds);if(Array.isArray(w))return w}catch(e){}}
+  return p.wtype?[{t:p.wtype,s:p.wsub||'',c:p.wcur||''}]:[];
+}
+/* マイト工業のファイバー：画面の5項目（ワイヤ送り速度・レーザ出力・ウォブル周波数・ウォブル幅・パルス幅） */
+const MWIRE=['SUS1.0','SUS1.2','鉄1.0','鉄1.2','鉄1.6','なめ付け'];
+const MF=[['wire','cm/min'],['power','W'],['wobf','Hz'],['wobw','mm'],['pulse','%']];
+const isMight=w=>w.t==='ファイバー'&&w.s==='マイト工業';
+function mightFields(w,i){
+  w.m=w.m||{};
+  const nw=w.m.wt==='なめ付け';
+  return `<div class="sublabel">${esc(t('mf_wt'))}</div>
+  <div class="seg wseg" data-field="mw-${i}">${MWIRE.map(v=>`<button type="button" data-v="${esc(v)}" class="${w.m.wt===v?'on':''} ${v==='なめ付け'?'nw':''}">${esc(tv(v))}</button>`).join('')}</div>
+  <label class="read-btn" style="margin-top:10px!important">📷 <span>${esc(t('read_panel'))}</span><input type="file" accept="image/*" onchange="readPanel(${i},this)"></label>
+  <div class="mgrid">${MF.filter(([k])=>!(nw&&k==='wire')).map(([k,u])=>`<label class="mf"><span>${esc(t('mf_'+k))}</span><span class="mfin"><input id="mf-${i}-${k}" inputmode="decimal" value="${esc(w.m[k]||'')}" oninput="setMf(${i},'${k}',this.value)"><em>${u}</em></span></label>`).join('')}</div>`;
+}
+function setMf(i,k,v){const w=wForm[i];w.m=w.m||{};w.m[k]=v.trim();if(k==='power')w.c=w.m.power?w.m.power+'W':''}
+async function readPanel(i,input){
+  const f=input.files[0];input.value='';if(!f)return;
+  let r;
+  if(!GAS_URL){r={wire:'60',power:'720',wobf:'60',wobw:'1.50',pulse:'100'};toast(t('demo_read'))}
+  else{try{busy(t('reading'));const sh=await shrink(f);const d=await post({action:'readPanel',mime:'image/jpeg',b64:await toB64(sh.blob)});r=d.fields||{}}
+    catch(e){busy(false);toast(t('read_ng')+'：'+e.message);return}busy(false)}
+  let n=0;const nw=(wForm[i].m||{}).wt==='なめ付け';MF.forEach(([k])=>{if(nw&&k==='wire')return;if(r[k]!==undefined&&r[k]!==''){setMf(i,k,String(r[k]));const el=document.getElementById(`mf-${i}-${k}`);if(el){el.value=r[k];el.classList.remove('filled');void el.offsetWidth;el.classList.add('filled')}n++}});
+  if(GAS_URL)toast(n?t('read_ok'):t('read_ng'));
+}
+function mightLine(w){
+  if(!w.m)return '';const m=w.m,parts=[];
+  if(m.wt)parts.push(m.wt==='なめ付け'?`<span class="nwtag">${esc(tv('なめ付け'))}</span>`:`${esc(t('mf_wt_s'))} <b>${esc(tv(m.wt))}</b>`);
+  if(m.wire&&m.wt!=='なめ付け')parts.push(`${esc(t('mf_wire'))} <b>${esc(m.wire)}</b>cm/min`);
+  if(m.wobf||m.wobw)parts.push(`${esc(t('mf_wob'))} <b>${esc(m.wobf||'-')}</b>Hz / <b>${esc(m.wobw||'-')}</b>mm`);
+  if(m.pulse)parts.push(`${esc(t('mf_pulse'))} <b>${esc(m.pulse)}</b>%`);
+  return parts.length?`<div class="mline">${parts.join('<i>·</i>')}</div>`:'';
+}
+function renderWelds(){
+  if(!wForm.length)wForm=[{t:'',s:'',c:''}];
+  wList.innerHTML=wForm.map((w,i)=>{const subs=WSUB[w.t]||[];return `<div class="wblock">
+    <div class="wno">${esc(t('weld'))} ${i+1}</div>${wForm.length>1?`<button type="button" class="wrm" onclick="wForm.splice(${i},1);renderWelds()">✕</button>`:''}
+    <div class="seg" data-field="wt-${i}">${['スポット','TIG','半自動','ファイバー'].map(v=>`<button type="button" data-v="${v}" class="${w.t===v?'on':''}">${esc(tv(v))}</button>`).join('')}</div>
+    ${subs.length?`<div class="sublabel">${esc(t('wsub_'+w.t))}</div><div class="seg" data-field="ws-${i}">${subs.map(v=>`<button type="button" data-v="${esc(v)}" class="${w.s===v?'on':''}">${esc(tv(v))}</button>`).join('')}</div>`:''}
+    ${isMight(w)?mightFields(w,i):`<input placeholder="${esc(t('wcur'))}${WPH[w.t]?'（例 '+WPH[w.t]+'）':''}" value="${esc(w.c)}" oninput="wForm[${i}].c=this.value">`}
+  </div>`}).join('');
+}
+function openProduct(p){
+  p=p||{};prodTitle.textContent=t(p.name?'edit_title':'new_title');
+  f_pn.value=p.pn||'';f_pn.readOnly=!!p.name;f_name.value=p.name||'';f_cust.value=p.cust||'';f_note.value=p.note||'';f_by.value=me();f_post.value=p.post||'';
+  setSeg('tap',p.tap||'未確認');setSeg('hand',p.hand||'未確認');setSeg('supply',p.supply||'');setSeg('machining',p.machining||'');setSeg('atoake',p.atoake||'');
+  wForm=JSON.parse(JSON.stringify(weldsOf(p)));renderWelds();
+  setSeg('gauge',p.gauge||'');setSeg('gfac',p.gauge_fac||'');f_gn.value=p.gauge_n||'';f_gloc.value=p.gauge_loc||'';gPhotos=gaugePhotos(p).map(x=>({...x}));renderGauge();
+  glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
+}
+/* チェックシートの写真 → 品番・品名・得意先・後処理・支給品を自動入力（Apps Script側で読み取り） */
+/* 写真フォルダのチェックシート写真から品番を探す
+   ① 「CAD用」バーコード（品番がハイフンなしで入っている）を、写真の何か所かを切り出して読む
+   ② 読めなければ文字の読み取り（Apps Script）で品番を探す */
+async function decodeFromImage(file){
+  if(typeof Quagga==='undefined')return '';
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const crops=[[.4,.1,.35,.15],[.35,.05,.45,.25],[.3,.1,.5,.2],[0,0,1,1],[0,0,1,.5],[.45,.12,.25,.06]];
+    for(const [x,y,w,h] of crops){
+      const c=document.createElement('canvas');c.width=Math.round(img.width*w);c.height=Math.round(img.height*h);
+      c.getContext('2d').drawImage(img,img.width*x,img.height*y,img.width*w,img.height*h,0,0,c.width,c.height);
+      const r=await new Promise(res=>Quagga.decodeSingle({src:c.toDataURL('image/jpeg',.9),numOfWorkers:0,locate:true,inputStream:{size:Math.min(1600,c.width)},
+        decoder:{readers:['code_128_reader','code_39_reader','codabar_reader','i2of5_reader','ean_reader']}},res));
+      const code=r&&r.codeResult&&r.codeResult.code;
+      if(code&&!/^Y\d+/i.test(code))return code;   // 受注No.(Y…)は飛ばす
+    }
+  }catch(e){}finally{URL.revokeObjectURL(url)}
+  return '';
+}
+async function readPhoto(input){
+  const f=input.files[0];input.value='';if(!f)return;
+  closeSheet('manualDlg');stopScan();busy(t('reading'));
+  let code=await decodeFromImage(f), fields=null;
+  if(!code&&GAS_URL){try{const sh=await shrink(f);const d=await post({action:'readSheet',mime:'image/jpeg',b64:await toB64(sh.blob)});fields=d.fields||{};code=fields.pn||''}catch(e){}}
+  busy(false);
+  if(!code){toast(t('photo_ng'));openManual();return}
+  if(findP(code)){lookup(code);return}
+  // 未登録 → そのまま登録画面へ。同じ写真から品名なども読み取る
+  lookup(code);openProduct({pn:fmtPn(code)});await readSheetFile(f,fields);
+}
+async function readSheet(input){
+  const f=input.files[0];input.value='';if(!f)return;await readSheetFile(f);
+}
+async function readSheetFile(f,pre){
+  let r=pre||null;
+  if(r){}
+  else if(!GAS_URL){ // デモ：見本の値
+    r={pn:f_pn.value||'710-016-6888-00',name:'シジショフレームホンタイL',cust:'(株)イシダエンジニアリング',post:'溶接部バフ',supply:'無'};toast(t('demo_read'));
+  }else{
+    try{busy(t('reading'));const sh=await shrink(f);const d=await post({action:'readSheet',mime:'image/jpeg',b64:await toB64(sh.blob)});r=d.fields||{};}
+    catch(e){busy(false);toast(t('read_ng')+'：'+e.message);return}
+    busy(false);
+  }
+  const put=(el,v)=>{if(!v)return;el.value=v;el.classList.remove('filled');void el.offsetWidth;el.classList.add('filled')};
+  if(r.pn&&!f_pn.readOnly)put(f_pn,fmtPn(r.pn));
+  if(r.pn&&f_pn.value&&norm(r.pn)!==norm(f_pn.value))toast(t('pn_diff')+' '+r.pn);
+  put(f_name,r.name);put(f_cust,r.cust);put(f_post,r.post);
+  if(r.supply==='有'||r.supply==='無')setSeg('supply',r.supply);
+  if(GAS_URL)toast(Object.values(r).some(Boolean)?t('read_ok'):t('read_ng'));
+}
+/* ===== ゲージ（有無・個数・置き場所・写真） ===== */
+let gPhotos=[];
+/* 工場名：外国語ではローマ字（読み）＋漢字 */
+const FAC_ROMA={下鈎:'Shimomagari',上鈎:'Kamimagari',手原:'Tehara',野尻:'Nojiri',本社:'Honsha'};
+const facName=f=>lang==='ja'?(f==='本社'?'本社':f+'工場'):(f==='本社'?t('fac_hq'):t('fac_pre')+(FAC_ROMA[f]||f))+` (${f})`;
+const gaugePhotos=p=>{try{return JSON.parse(p.gauge_photos||'[]')}catch(e){return []}};
+const gSrc=x=>x.url||x.local||(x.id?`https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w1600`:'');
+function renderGauge(){
+  gaugeBox.classList.toggle('hidden',getSeg('gauge')!=='有');
+  gPrev.innerHTML=gPhotos.map((x,i)=>`<div class="pv"><img src="${esc(gSrc(x))}"><button type="button" onclick="gPhotos.splice(${i},1);renderGauge()">✕</button></div>`).join('');
+}
+async function addGaugePhotos(input){for(const f of input.files){try{const s=await shrink(f);gPhotos.push({_blob:s.blob,url:URL.createObjectURL(s.blob),w:s.w,h:s.h})}catch(e){}}input.value='';renderGauge()}
+async function uploadGauge(pn){
+  const out=[];
+  for(const x of gPhotos){
+    if(!x._blob){out.push({...(x.id?{id:x.id}:{local:x.local}),w:x.w,h:x.h});continue}
+    if(!GAS_URL){out.push({local:x.url,w:x.w,h:x.h});continue}
+    busy(t('uploading'));const d=await post({action:'upload',name:`${fmtPn(pn)}_gauge.jpg`,mime:'image/jpeg',b64:await toB64(x._blob)});out.push({id:d.id,w:x.w,h:x.h});
+  }
+  busy(false);return out;
+}
+function gaugePanel(p){
+  if(p.gauge!=='有'&&p.gauge!=='無')return '';
+  if(p.gauge==='無')return `<div class="panel gauge off"><span class="gk">${esc(t('gauge'))}</span><span class="gv">${esc(tv('無'))}</span></div>`;
+  const ph=gaugePhotos(p);
+  return `<div class="panel gauge on" ${ph.length?`onclick="openGauge('${esc(p.pn)}')"`:''}>
+    <span class="gk">${esc(t('gauge'))}</span><span class="gv">● ${esc(tv('有'))}</span>${p.gauge_n?`<span class="gn">× ${esc(p.gauge_n)}</span>`:''}
+    ${p.gauge_fac?`<span class="gf">🏭 ${esc(facName(p.gauge_fac))}</span>`:''}${p.gauge_loc?`<span class="gl">📍 ${esc(trPlain(p,'gauge_loc'))}</span>`:''}${ph.length?`<span class="gcam">📷 ${ph.length} ›</span>`:''}</div>`;
+}
+function openGauge(pn){
+  const p=findP(pn),ph=gaugePhotos(p);if(!ph.length)return;
+  const info=[p.gauge_n?`× ${p.gauge_n}`:'',p.gauge_fac?`🏭 ${facName(p.gauge_fac)}`:'',p.gauge_loc?`📍 ${trPlain(p,'gauge_loc')}`:''].filter(Boolean).join('　');
+  holo.innerHTML=`<div class="holo-frame" onclick="event.stopPropagation()">
+    <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+    <div class="holo-head"><span class="hn">G</span><span class="ht">${esc(t('gauge'))} / GAUGE</span><span class="hb">${ph.length>1?'1 / '+ph.length:''}</span></div>
+    <div class="holo-img"><img id="gMain" src="${esc(gSrc(ph[0]))}" alt=""></div>
+    ${ph.length>1?`<div class="gthumbs">${ph.map((x,i)=>`<button class="${i?'':'on'}" onclick="gShow(this,${i},${ph.length})"><img src="${esc(gSrc(x))}"></button>`).join('')}</div>`:''}
+    ${info?`<div class="holo-text">${esc(info)}</div>`:''}
+    <div class="holo-foot"><span>SHIJISHO // GAUGE</span><span>${esc(t('tap_close'))}</span></div></div>`;
+  holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');
+}
+function gShow(b,i,n){gMain.src=b.querySelector('img').src;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));holo.querySelector('.hb').textContent=(i+1)+' / '+n}
+async function saveProduct(){
+  const data={pn:fmtPn(f_pn.value),name:f_name.value.trim(),cust:f_cust.value.trim(),tap:getSeg('tap'),hand:getSeg('hand'),
+    welds:JSON.stringify(wForm.filter(w=>w.t).map(w=>{const s=(WSUB[w.t]||[]).includes(w.s)?w.s:'';const o={t:w.t,s,c:(w.c||'').trim()};
+      if(w.t==='ファイバー'&&s==='マイト工業'&&w.m&&Object.values(w.m).some(Boolean))o.m=w.m;return o})),wtype:'',wsub:'',wcur:'',
+    gauge:getSeg('gauge'),gauge_n:getSeg('gauge')==='有'?f_gn.value.trim():'',gauge_loc:getSeg('gauge')==='有'?f_gloc.value.trim():'',gauge_fac:getSeg('gauge')==='有'?getSeg('gfac'):'',
+    post:f_post.value.trim(),atoake:getSeg('atoake'),supply:getSeg('supply'),machining:getSeg('machining'),note:f_note.value.trim(),updated:today(),by:f_by.value.trim()};
+  ls.set('shiji_me',data.by);
+  try{data.gauge_photos=data.gauge==='有'?JSON.stringify(await uploadGauge(data.pn)):'[]'}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
+  if(await send({action:'saveProduct',data})){closeSheet('prodDlg');curPn=data.pn;afterLoad();toast(t('saved'))}
+}
+function openRecord(photoFirst){
+  if(!curProduct())return;
+  pending=[];renderPreviews();const ty=photoFirst?'注意点':'作業';setSeg('rtype',ty);r_work.classList.toggle('hidden',ty!=='作業');
+  r_date.value=today();r_machine.value='';r_cond.value='';r_body.value='';r_by.value=me();
+  openSheet('recDlg');if(photoFirst)document.querySelector('#recDlg input[capture]').click();
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(),'image/jpeg',.82)};img.onerror=rej;img.src=url})}
+async function addFiles(input){
+  const before=pending.length;
+  for(const f of input.files){
+    if(f.type.startsWith('video/')){if(f.size>35*1024*1024){toast(t('too_big'));continue}pending.push({k:'v',blob:f,mime:f.type||'video/mp4',name:f.name,url:URL.createObjectURL(f)})}
+    else{try{const s=await shrink(f);pending.push({k:'p',blob:s.blob,w:s.w,h:s.h,pins:[],strokes:[],mime:'image/jpeg',name:(f.name||'photo').replace(/\.\w+$/,'')+'.jpg',url:URL.createObjectURL(s.blob)})}catch(e){}}
+  }
+  input.value='';renderPreviews();
+  // 写真を1枚撮ったら、そのまま書き込み画面へ
+  if(pending.length===before+1&&pending[before].k==='p')openAnn(before);
+}
+function renderPreviews(){previews.innerHTML=pending.map((m,i)=>`<div class="pv" onclick="${m.k==='p'?`openAnn(${i})`:`editPendingVideo(${i})`}">${m.k==='v'?`<video src="${m.url}" muted playsinline></video>`:`<img src="${m.url}">`}
+  ${m.k==='p'?(m.pins.length?`<span class="cnt">📍${m.pins.length}</span>`:`<span class="ann">${esc(t('tap_ann'))}</span>`):((m.notes||[]).length?`<span class="cnt">💬${m.notes.length}</span>`:`<span class="ann">${esc(t('tap_vnote'))}</span>`)}
+  <button type="button" onclick="event.stopPropagation();pending.splice(${i},1);renderPreviews()">✕</button></div>`).join('')}
+
+/* ===== 書き込み画面 ===== */
+let ann=null,annTool='pin',annHist=[],drawing=null;
+function openAnn(i){
+  const m=pending[i];ann={i,m};annHist=[];
+  openSheet('annDlg');setTool('pin');renderAnn();
+}
+/* 保存済みの写真の ①② を後から編集（文の書き換え・印の追加/削除・線） */
+function editMedia(recId,idx){
+  const r=records.find(x=>x.id===recId);if(!r)return;
+  const orig=parseMedia(r.media)[idx];if(!orig)return;
+  const m=JSON.parse(JSON.stringify(orig));m.pins=m.pins||[];m.strokes=m.strokes||[];m.url=thumb(m,1600);
+  ann={m,ctx:{recId,idx}};annHist=[];closeBubbles();openSheet('annDlg');setTool('pin');renderAnn();
+}
+/* 動画の編集：説明文 ＋ 時間付き脚注（保存済み／これから保存する動画の両方） */
+let ved=null;
+function editVideo(recId,idx){
+  const r=records.find(x=>x.id===recId);if(!r)return;const m=JSON.parse(JSON.stringify(parseMedia(r.media)[idx]||{}));
+  ved={m,ctx:{recId,idx},body:r.body||''};openVed(vidSrc(m),true);
+}
+function editPendingVideo(i){const m=pending[i];m.notes=m.notes||[];ved={m,pi:i};openVed(m.url,false)}
+function openVed(src,withBody){
+  setMode(0);vedV.src=src;vedBodyBox.classList.toggle('hidden',!withBody);vedBody.value=withBody?ved.body:'';
+  ved.m.notes=ved.m.notes||[];ved.m.notes.forEach(n=>{if(n._orig===undefined)n._orig=n.text||''});
+  openSheet('vidDlg');renderVed();vedNow();
+}
+function vedNow(){if(ved)vedAddLbl.textContent=t('vid_add').replace('{t}',fmtT(vedV.currentTime))}
+function renderVed(){
+  const ns=ved.m.notes.sort((a,b)=>a.t-b.t);vedV.dataset.notes=JSON.stringify(ns.map(n=>({t:n.t,text:n.text})));
+  vedList.innerHTML=ns.map((n,i)=>`<div class="ann-item"><span class="n">${i+1}</span>
+    <button type="button" class="tm" onclick="vedV.currentTime=${n.t};vedV.play()">${fmtT(n.t)}</button>
+    <button type="button" class="now" title="${esc(t('vid_setnow'))}" onclick="ved.m.notes[${i}].t=+vedV.currentTime.toFixed(1);renderVed()">⟲</button>
+    <textarea data-i="${i}" placeholder="${esc(t('vid_ph'))}">${esc(n.text||'')}</textarea>
+    <button type="button" class="rm" onclick="ved.m.notes.splice(${i},1);renderVed()">✕</button></div>`).join('');
+  vedList.querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{ved.m.notes[+ta.dataset.i].text=ta.value;vedV.dataset.notes=JSON.stringify(ved.m.notes.map(n=>({t:n.t,text:n.text})))});
+}
+function vedAdd(){vedV.pause();ved.m.notes.push({t:+vedV.currentTime.toFixed(1),text:''});renderVed();
+  const i=ved.m.notes.findIndex(n=>!n.text&&Math.abs(n.t-vedV.currentTime)<.2);const ta=vedList.querySelector(`textarea[data-i="${i}"]`)||[...vedList.querySelectorAll('textarea')].pop();ta&&ta.focus()}
+const cleanNote=n=>{const o={t:n.t,text:(n.text||'').trim()};if(n._orig===o.text)['ja','vi','id'].forEach(l=>{if(n['text_'+l])o['text_'+l]=n['text_'+l]});return o};
+async function vedDone(){
+  const notes=ved.m.notes.filter(n=>(n.text||'').trim()).map(cleanNote);
+  if(ved.pi!==undefined){pending[ved.pi].notes=notes;closeSheet('vidDlg');ved=null;renderPreviews();return}
+  const {recId,idx}=ved.ctx,body=vedBody.value.trim();
+  if(await send({action:'updateVideo',id:recId,index:idx,body,notes})){
+    closeSheet('vidDlg');vedV.pause();ved=null;const keep=Math.round(feed.scrollTop/feed.clientHeight);buildFeed(curPn);feed.scrollTop=keep*feed.clientHeight;toast(t('saved'));
+  }
+}
+function annCancel(){closeSheet('annDlg');ann=null}
+function setTool(tl){annTool=tl;document.querySelectorAll('.ann-bar .tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tl));annHelp.textContent=t(tl==='pin'?'help_pin':'help_pen')}
+document.querySelectorAll('.ann-bar .tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function renderAnn(){
+  const m=ann.m;annStage.innerHTML=annotatedFrame(m,m.url,true);
+  const f=annStage.querySelector('.frame');requestAnimationFrame(()=>fitFrame(f));
+  f.addEventListener('pointerdown',annDown);f.addEventListener('pointermove',annMove);f.addEventListener('pointerup',annUp);f.addEventListener('pointercancel',annUp);
+  annList.innerHTML=m.pins.map((pn,i)=>`<div class="ann-item"><span class="n">${i+1}</span><textarea data-i="${i}" placeholder="${esc(t('pin_ph'))}">${esc(pn.text||'')}</textarea>
+    <label class="ref ${refSrc(pn)?'has':''}" title="${esc(t('ref'))}">${refSrc(pn)?`<img src="${esc(refSrc(pn))}">`:'📷'}<input type="file" accept="image/*" onchange="pickRef(${i},this)"></label>
+    ${refSrc(pn)?`<button class="rm" title="見本写真を外す" onclick="delete ann.m.pins[${i}].ref;delete ann.m.pins[${i}]._refUrl;delete ann.m.pins[${i}]._refFile;renderAnn()">🗑</button>`:''}
+    <button class="rm" onclick="annRemove(${i})">✕</button></div>`).join('')+`<div class="hint" style="margin-top:8px">${esc(t('ref_hint'))}</div>`;
+  m.pins.forEach(p=>{if(p._orig===undefined)p._orig=p.text||''});
+  annList.querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{m.pins[+ta.dataset.i].text=ta.value});
+}
+function relPos(e,f){const r=f.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
+function annDown(e){
+  if(e.target.closest('.pin'))return;
+  const f=e.currentTarget,[x,y]=relPos(e,f);
+  if(annTool==='pin'){
+    e.preventDefault(); // タップ後に入力欄のフォーカスが外れないように
+    ann.m.pins.push({x:+x.toFixed(4),y:+y.toFixed(4),text:''});annHist.push('pin');renderAnn();
+    setTimeout(()=>{const tas=annList.querySelectorAll('textarea');const last=tas[tas.length-1];last&&last.focus();annList.scrollTop=annList.scrollHeight},0);
+  }else{
+    f.setPointerCapture(e.pointerId);drawing=[[+x.toFixed(4),+y.toFixed(4)]];
+    const w=+f.dataset.w,h=+f.dataset.h,svg=f.querySelector('svg');
+    drawing.el=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    Object.entries({fill:'none',stroke:'#ff3b30','stroke-opacity':'.8','stroke-width':(Math.max(w,h)/320).toFixed(1),'stroke-linecap':'round','stroke-linejoin':'round'}).forEach(([k,v])=>drawing.el.setAttribute(k,v));
+    svg.appendChild(drawing.el);drawing.w=w;drawing.h=h;
+  }
+}
+function annMove(e){
+  if(!drawing)return;const [x,y]=relPos(e,e.currentTarget),l=drawing[drawing.length-1];
+  if(Math.hypot(x-l[0],y-l[1])<.004)return;
+  drawing.push([+x.toFixed(4),+y.toFixed(4)]);
+  drawing.el.setAttribute('points',drawing.map(p=>(p[0]*drawing.w).toFixed(1)+','+(p[1]*drawing.h).toFixed(1)).join(' '));
+}
+function annUp(){if(!drawing)return;if(drawing.length>1){ann.m.strokes.push(drawing.slice());annHist.push('stroke')}else drawing.el.remove();drawing=null}
+function annUndo(){const a=annHist.pop();if(a==='pin')ann.m.pins.pop();else if(a==='stroke')ann.m.strokes.pop();else if(ann.m.strokes.length)ann.m.strokes.pop();else ann.m.pins.pop();renderAnn()}
+async function pickRef(i,input){const f=input.files[0];input.value='';if(!f)return;
+  try{const s=await shrink(f);const p=ann.m.pins[i];p._refFile=s.blob;p._refUrl=URL.createObjectURL(s.blob);p._refW=s.w;p._refH=s.h;renderAnn()}catch(e){}}
+/* 見本写真をアップロードして pin.ref にする（デモではこの端末の中だけ） */
+async function uploadRefs(pins,pn){
+  for(const p of pins){if(!p._refFile)continue;
+    if(!GAS_URL){p.ref={local:p._refUrl,w:p._refW,h:p._refH}}
+    else{busy(t('uploading'));const d=await post({action:'upload',name:`${fmtPn(pn)}_${today()}_ref.jpg`,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH}}}
+  busy(false);
+}
+const cleanPin=({_orig,_refFile,_refUrl,_refW,_refH,...p})=>p;
+function annRemove(i){ann.m.pins.splice(i,1);annHist=annHist.filter(()=>true);renderAnn()}
+async function annDone(){
+  ann.m.pins.forEach(p=>{p.text=(p.text||'').trim();['ja','vi','id'].forEach(l=>{if(p['text_'+l]!==undefined&&p._orig!==p.text)delete p['text_'+l]})});
+  if(!ann.ctx){closeSheet('annDlg');ann=null;renderPreviews();return}
+  try{await uploadRefs(ann.m.pins,curPn)}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
+  const {recId,idx}=ann.ctx, data={pins:ann.m.pins.map(cleanPin),strokes:ann.m.strokes};
+  if(await send({action:'updateMedia',id:recId,index:idx,data})){
+    closeSheet('annDlg');ann=null;const keep=Math.round(feed.scrollTop/feed.clientHeight);buildFeed(curPn);feed.scrollTop=keep*feed.clientHeight;toast(t('saved'));
+  }
+}
+const toB64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)});
+async function saveRecord(){
+  const p=curProduct(),type=getSeg('rtype');let media=[];
+  if(pending.length){
+    try{for(const m of pending)if(m.k==='p')await uploadRefs(m.pins,p.pn)}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
+    const extra=m=>m.k==='p'?{w:m.w,h:m.h,...(m.pins.length?{pins:m.pins.map(cleanPin)}:{}),...(m.strokes.length?{strokes:m.strokes}:{})}:((m.notes||[]).length?{notes:m.notes}:{});
+    if(!GAS_URL){media=pending.map(m=>({k:m.k,local:m.url,...extra(m)}));toast(t('demo_media'))}
+    else{try{for(let i=0;i<pending.length;i++){busy(`${t('uploading')} ${i+1}/${pending.length}`);const m=pending[i];
+        const d=await post({action:'upload',name:`${fmtPn(p.pn)}_${today()}_${m.name}`,mime:m.mime,b64:await toB64(m.blob)});media.push({k:m.k,id:d.id,...extra(m)})}}
+      catch(e){busy(false);toast(t('fail')+'：'+e.message);return}busy(false)}
+  }
+  const data={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pn:p.pn,date:r_date.value,type,
+    machine:type==='作業'?r_machine.value.trim():'',cond:type==='作業'?r_cond.value.trim():'',body:r_body.value.trim(),media:media.length?JSON.stringify(media):'',by:r_by.value.trim()};
+  ls.set('shiji_me',data.by);
+  if(await send({action:'addRecord',data})){closeSheet('recDlg');afterLoad();toast(t('saved'))}
+}
+function askDelete(id){openSheet('confirmDlg');confirmNo.onclick=()=>closeSheet('confirmDlg');
+  confirmYes.onclick=async()=>{closeSheet('confirmDlg');if(await send({action:'deleteRecord',id}))afterLoad()}}
+function openList(){
+  const s=[...products].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  listBody.innerHTML=s.map(p=>`<button class="list-item" onclick="closeSheet('listDlg');lookup('${esc(p.pn)}')"><b>${esc(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small></button>`).join('');
+  openSheet('listDlg');
+}
+function openLb(m){
+  lbMedia.innerHTML=m.k==='v'?(m.local?`<video src="${esc(m.local)}" controls autoplay playsinline style="max-width:100%;max-height:90vh"></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(m.id)}/preview" allow="autoplay" allowfullscreen></iframe>`)
+    :`<div class="stage">${annotatedFrame(m,m.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w2400`)}</div>`;
+  lightbox.classList.remove('clean');openSheet('lightbox');fitAll();
+  // 拡大画面：1回目のタップで写真だけ（①②も線も消す）→ 次のタップで閉じて最初の表示に戻る
+  const st=lbMedia.querySelector('.stage');
+  if(st)st.onclick=e=>{if(e.target.closest('.pin'))return;if(lbMedia.querySelector('.pin.open')){closeBubbles();return}
+    if(!lightbox.classList.contains('clean')){lightbox.classList.add('clean');return}closeLb()};
+}
+function closeLb(){lbMedia.innerHTML='';closeSheet('lightbox')}
+
+/* ========= バーコード ========= */
+let scanning=false,hits={};
+function startScan(){
+  if(typeof Quagga==='undefined'){openManual();return}
+  openSheet('scanDlg');hits={};
+  Quagga.init({inputStream:{type:'LiveStream',target:document.getElementById('scanner'),constraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:960}}},
+    locator:{patchSize:'medium',halfSample:true},decoder:{readers:['code_128_reader','code_39_reader','ean_reader','codabar_reader','i2of5_reader']},locate:true},
+    err=>{if(err){closeSheet('scanDlg');openManual();return}Quagga.start();scanning=true});
+  Quagga.offDetected();Quagga.onDetected(res=>{const c=res.codeResult.code;if(!c)return;
+    if(/^Y\d+/i.test(c)){scanHint();return} // 受注No.は無視して、品番(CAD用)を待つ
+    hits[c]=(hits[c]||0)+1;
+    if(hits[c]>=3){stopScan();if(navigator.vibrate)navigator.vibrate(80);lookup(c)}}); // 同じ値を3回読んだら確定
+}
+/* カメラが使えない時：品番を手で入れる（デモでは見本の品番から選べる） */
+function openSearch(){q.value='';openSheet('searchDlg');setTimeout(()=>q.focus(),50)}
+function openManual(){
+  manualList.innerHTML=(DEMO_MEDIA?[...products.map(p=>({pn:p.pn,name:p.name})),{pn:'710-016-9999-00',name:t('demo_new')}]:[])
+    .map(p=>`<button class="list-item" onclick="closeSheet('manualDlg');lookup('${esc(p.pn)}')"><b>${esc(p.pn)}</b>　${esc(p.name)}</button>`).join('');
+  manualIn.value='';openSheet('manualDlg');
+}
+let shT;function scanHint(){const h=document.querySelector('#scanDlg .hint');h.textContent=t('order_no');h.style.color='#fbbf24';clearTimeout(shT);shT=setTimeout(()=>{h.textContent=t('scan_hint');h.style.color=''},2000)}
+function stopScan(){if(scanning){Quagga.stop();scanning=false}closeSheet('scanDlg')}
+
+applyLang();loadAll();
+</script>
+</body>
+</html>
