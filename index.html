@@ -257,6 +257,8 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .langs button.on{background:rgba(255,106,26,.18);color:#ffb08a}
 .list-item{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid #1f2937}
 .list-item small{display:block;opacity:.5}
+.qhits{margin-top:10px}.qhits .list-item b{font-size:20px;letter-spacing:.5px}.qhits mark{background:none;color:var(--accent)}
+.qhits .qcount{font-size:13px;opacity:.55;margin:4px 0}
 
 #scanner{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;margin-top:12px}
 #scanner video,#scanner canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -495,8 +497,9 @@ body.bare .c-media .vsub{opacity:0!important}
 
 <div id="searchDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('searchDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('searchDlg');lookup(q.value)"><div class="grab"></div>
   <h3 data-t="search_t"></h3>
-  <div style="display:flex;gap:10px;margin-top:12px"><input id="q" data-tp="search_ph" autocomplete="off" list="pnList" inputmode="numeric" style="flex:1"><button class="b-main" style="padding:0 22px;border-radius:14px;font-weight:900" data-t="show"></button></div>
+  <div style="display:flex;gap:10px;margin-top:12px"><input id="q" data-tp="search_ph" autocomplete="off" inputmode="numeric" style="flex:1" oninput="searchHits()"><button class="b-main" style="padding:0 22px;border-radius:14px;font-weight:900" data-t="show"></button></div>
   <datalist id="pnList"></datalist>
+  <div id="qHits" class="qhits"></div>
 </form></div>
 <div id="manualDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('manualDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('manualDlg');lookup(manualIn.value)"><div class="grab"></div>
   <h3 data-t="manual_t"></h3><div class="hint" data-t="manual_p"></div>
@@ -1282,7 +1285,18 @@ function startScan(){
     if(hits[c]>=3){stopScan();if(navigator.vibrate)navigator.vibrate(80);lookup(c)}}); // 同じ値を3回読んだら確定
 }
 /* カメラが使えない時：品番を手で入れる（デモでは見本の品番から選べる） */
-function openSearch(){q.value='';openSheet('searchDlg');setTimeout(()=>q.focus(),50)}
+function openSearch(){q.value='';searchHits();openSheet('searchDlg');setTimeout(()=>q.focus(),50)}
+// 入れた数字で始まる品番を全部出す（ハイフンは無視。数字以外を入れたら品名でも探す）
+function searchHits(){
+  const raw=q.value.trim(),k=norm(raw);
+  if(!k){qHits.innerHTML='';return}
+  const byName=/[^0-9\-\s]/.test(raw);
+  const hits=products.filter(p=>norm(p.pn).startsWith(k)||(byName&&String(p.name||'').toUpperCase().includes(raw.toUpperCase())))
+    .sort((a,b)=>norm(a.pn).localeCompare(norm(b.pn)));
+  // 品番の表示で、入れた数字の部分だけ色をつける（ハイフンは数えない）
+  const mark=pn=>{let n=0,out='';for(const ch of String(pn)){const hit=/[0-9A-Z]/i.test(ch)&&n<k.length&&norm(pn).startsWith(k);if(/[0-9A-Z]/i.test(ch))n++;out+=hit?`<mark>${esc(ch)}</mark>`:esc(ch)}return out.replace(/<\/mark>(-?)<mark>/g,'$1')};
+  qHits.innerHTML=`<div class="qcount">${hits.length}件</div>`+hits.slice(0,100).map(p=>`<button type="button" class="list-item" onclick="closeSheet('searchDlg');lookup('${esc(p.pn)}')"><b>${mark(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small></button>`).join('');
+}
 function openManual(){
   manualList.innerHTML=(DEMO_MEDIA?[...products.map(p=>({pn:p.pn,name:p.name})),{pn:'710-016-9999-00',name:t('demo_new')}]:[])
     .map(p=>`<button class="list-item" onclick="closeSheet('manualDlg');lookup('${esc(p.pn)}')"><b>${esc(p.pn)}</b>　${esc(p.name)}</button>`).join('');
