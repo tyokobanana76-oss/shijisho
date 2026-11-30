@@ -209,8 +209,8 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 #dots i.on{background:#fff;height:24px}
 
 /* ===== シート・ダイアログ ===== */
-.overlay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#111827;width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(22px + var(--sb));animation:up .22s ease-out}
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;height:100vh;height:100dvh;padding-top:calc(8px + var(--st))}
+.sheet{background:#111827;width:100%;max-width:680px;max-height:92vh;max-height:calc(100dvh - 16px - var(--st));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:26px 26px 0 0;padding:10px 22px calc(22px + var(--sb));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
 .grab{width:44px;height:5px;border-radius:3px;background:#374151;margin:4px auto 12px}
 .sheet h3{margin:0 0 4px;font-size:22px}
@@ -632,7 +632,8 @@ const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const me=()=>ls.get('shiji_me')||'';
 const parseMedia=m=>{try{return m?JSON.parse(m):[]}catch(e){return []}};
-const thumb=(m,w=1200)=>m.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w${w}`;
+const localById={}; // 今アップした写真：ドライブの準備ができるまで端末の中の画像を使う
+const thumb=(m,w=1200)=>m.local||(m.id&&localById[m.id])||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w${w}`;
 const findP=pn=>products.find(p=>norm(p.pn)===norm(pn));
 const curProduct=()=>findP(curPn);
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
@@ -749,6 +750,12 @@ function finalCard(p){
 }
 /* 写真＋ピン＋ペン線を重ねた枠（座標は写真に対する0〜1の割合で保存しているので、どの大きさでもずれない） */
 const pinText=pn=>pn['text_'+lang]||pn.text||'';
+// ドライブ画像が出ない時の予備：thumbnail → lh3 → uc の順に切り替える
+document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG')return;
+  const src=el.getAttribute('src')||'';const m=src.match(/[?&]id=([^&]+)/)||src.match(/googleusercontent\.com\/d\/([^=?&]+)/);if(!m)return;
+  const id=decodeURIComponent(m[1]),n=+(el.dataset.retry||0);const w=(src.match(/sz=w(\d+)/)||src.match(/=w(\d+)/)||[0,1200])[1];
+  const alts=[`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`,`https://drive.google.com/uc?export=view&id=${encodeURIComponent(id)}`];
+  if(n<alts.length){el.dataset.retry=n+1;el.src=alts[n]}},true);
 const refSrc=pn=>pn._refUrl||(pn.ref&&(pn.ref.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(pn.ref.id)}&sz=w1600`))||'';
 function annotatedFrame(m,src,editable=false){
   const w=m.w||1000,h=m.h||750;
@@ -1235,7 +1242,7 @@ async function saveRecord(){
     const extra=m=>m.k==='p'?{w:m.w,h:m.h,...(m.pins.length?{pins:m.pins.map(cleanPin)}:{}),...(m.strokes.length?{strokes:m.strokes}:{})}:((m.notes||[]).length?{notes:m.notes}:{});
     if(!GAS_URL){media=pending.map(m=>({k:m.k,local:m.url,...extra(m)}));toast(t('demo_media'))}
     else{try{for(let i=0;i<pending.length;i++){busy(`${t('uploading')} ${i+1}/${pending.length}`);const m=pending[i];
-        const d=await post({action:'upload',name:`${fmtPn(p.pn)}_${today()}_${m.name}`,mime:m.mime,b64:await toB64(m.blob)});media.push({k:m.k,id:d.id,...extra(m)})}}
+        const d=await post({action:'upload',name:`${fmtPn(p.pn)}_${today()}_${m.name}`,mime:m.mime,b64:await toB64(m.blob)});if(m.k==='p')localById[d.id]=m.url;media.push({k:m.k,id:d.id,...extra(m)})}}
       catch(e){busy(false);toast(t('fail')+'：'+e.message);return}busy(false)}
   }
   const data={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pn:p.pn,date:r_date.value,type,
@@ -1252,7 +1259,7 @@ function openList(){
 }
 function openLb(m){
   lbMedia.innerHTML=m.k==='v'?(m.local?`<video src="${esc(m.local)}" controls autoplay playsinline style="max-width:100%;max-height:90vh"></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(m.id)}/preview" allow="autoplay" allowfullscreen></iframe>`)
-    :`<div class="stage">${annotatedFrame(m,m.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w2400`)}</div>`;
+    :`<div class="stage">${annotatedFrame(m,thumb(m,2400))}</div>`;
   lightbox.classList.remove('clean');openSheet('lightbox');fitAll();
   // 拡大画面：1回目のタップで写真だけ（①②も線も消す）→ 次のタップで閉じて最初の表示に戻る
   const st=lbMedia.querySelector('.stage');
