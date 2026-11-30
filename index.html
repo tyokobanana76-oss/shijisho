@@ -753,12 +753,17 @@ function finalCard(p){
 }
 /* 写真＋ピン＋ペン線を重ねた枠（座標は写真に対する0〜1の割合で保存しているので、どの大きさでもずれない） */
 const pinText=pn=>pn['text_'+lang]||pn.text||'';
-// ドライブ画像が出ない時の予備：thumbnail → lh3 → uc の順に切り替える
+// ドライブ画像が出ない時の予備：thumbnail → lh3 → Apps Script経由（iPhone/iPadで直接読めない時もこれで出る）
+const gasImgCache={};
+function gasImg(id){if(!GAS_URL)return Promise.reject();
+  return gasImgCache[id]||(gasImgCache[id]=fetch(GAS_URL+'?img='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{
+    if(!d.ok)throw new Error(d.error);const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u],{type:d.mime||'image/jpeg'}))}).catch(e=>{delete gasImgCache[id];throw e}))}
 document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG')return;
   const src=el.getAttribute('src')||'';const m=src.match(/[?&]id=([^&]+)/)||src.match(/googleusercontent\.com\/d\/([^=?&]+)/);if(!m)return;
   const id=decodeURIComponent(m[1]),n=+(el.dataset.retry||0);const w=(src.match(/sz=w(\d+)/)||src.match(/=w(\d+)/)||[0,1200])[1];
-  const alts=[`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`,`https://drive.google.com/uc?export=view&id=${encodeURIComponent(id)}`];
-  if(n<alts.length){el.dataset.retry=n+1;el.src=alts[n]}},true);
+  if(n===0){el.dataset.retry=1;el.src=`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;return}
+  if(n===1){el.dataset.retry=2;gasImg(id).then(u=>{el.src=u}).catch(()=>{})}},true);
 const refSrc=pn=>pn._refUrl||(pn.ref&&(pn.ref.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(pn.ref.id)}&sz=w1600`))||'';
 function annotatedFrame(m,src,editable=false){
   const w=m.w||1000,h=m.h||750;
