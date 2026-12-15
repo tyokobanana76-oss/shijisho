@@ -507,7 +507,9 @@ body.bare .c-media .vsub{opacity:0!important}
   <label class="photo-btn">🖼 <span data-t="from_photo"></span><input type="file" accept="image/*" onchange="readPhoto(this)"></label>
   <div id="manualList" style="margin-top:10px"></div>
 </form></div>
-<div id="listDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('listDlg')"><div class="sheet"><div class="grab"></div><h3 data-t="list"></h3><div id="listBody"></div></div></div>
+<div id="listDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('listDlg')"><div class="sheet"><div class="grab"></div><h3 data-t="list"></h3><div id="listBody"></div>
+  <div style="text-align:center;margin:18px 0 6px"><button class="pill" onclick="impFile.click()" data-t="imp_btn">📥 まとめて取り込み</button></div>
+  <input type="file" id="impFile" accept=".json,application/json" multiple hidden onchange="importFiles(this)"></div></div>
 <div id="confirmDlg" class="overlay hidden"><div class="sheet"><div class="grab"></div><h3 data-t="del_q"></h3><div class="row"><button class="b-sub" id="confirmNo" data-t="cancel"></button><button class="b-danger" id="confirmYes" data-t="delete"></button></div></div></div>
 <div id="lightbox" class="overlay hidden"><button class="x" onclick="closeLb()" style="z-index:9">✕</button><div id="lbMedia" style="width:100%;text-align:center"></div></div>
 
@@ -550,7 +552,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyD
 
 /* ========= 画面の文字 ========= */
 const T = {
-  ja:{lang:'日本語',list:'一覧',search_ph:'品番で探す',scan_s:'スキャン',photo_s:'撮影',rec_s:'記録',edit_s:'編集',
+  ja:{lang:'日本語',list:'一覧',imp_btn:'📥 まとめて取り込み',search_ph:'品番で探す',scan_s:'スキャン',photo_s:'撮影',rec_s:'記録',edit_s:'編集',
     scan_title:'品番の横のバーコードを枠に',scan_hint:'「CAD用」と書かれたバーコード',close:'閉じる',
     f_pn:'品番',f_name:'品名',f_cust:'得意先',tap:'タップ溶接',hand:'勝手',caution:'注意点',by:'記入者',cancel:'キャンセル',save:'保存',delete:'削除',
     kind:'種類',take:'撮影',choose:'アルバム',video_hint:'動画は30秒くらいまで（35MBまで）',date:'日付',machine:'溶接機',cond:'電流・条件',memo:'内容',
@@ -569,7 +571,7 @@ const T = {
     final:'作業前の最終確認',reg_photo:'📷 チェックシートを撮って登録',pn_label:'品番',weld:'溶接機',wcur:'基本電流',wcur_hint:'追記がなければこの電流で溶接。部分的に変える所は図面の溶接記号に書き込む',base_note:'追記がなければこの電流',
     supply:'支給品',machining:'機械加工品',cnt:'件',wsub_スポット:'機種',wsub_半自動:'ワイヤ径',wsub_ファイバー:'メーカー',
     v_スポット:'スポット溶接機',v_TIG:'TIG溶接機',v_半自動:'半自動溶接機',v_ファイバー:'ファイバー溶接機',v_有:'有り',v_無:'無し',prio:'優先',prio_note:'後処理に時間がかかる',edit_ann:'書き込み編集',hint_hide:'タップで図面だけ表示',hint_show:'タップで注意書きを表示'},
-  vi:{lang:'Tiếng Việt',list:'Danh sách',search_ph:'Tìm theo 品番',scan_s:'Quét',photo_s:'Chụp',rec_s:'Ghi',edit_s:'Sửa',
+  vi:{lang:'Tiếng Việt',list:'Danh sách',imp_btn:'📥 Nhập hàng loạt',search_ph:'Tìm theo 品番',scan_s:'Quét',photo_s:'Chụp',rec_s:'Ghi',edit_s:'Sửa',
     scan_title:'Đưa mã vạch cạnh 品番 vào khung',scan_hint:'Mã vạch có chữ「CAD用」',close:'Đóng',
     f_pn:'Mã SP (品番)',f_name:'Tên SP (品名)',f_cust:'Khách hàng',tap:'タップ溶接',hand:'Chiều (勝手)',caution:'Lưu ý',by:'Người ghi',cancel:'Hủy',save:'Lưu',delete:'Xóa',
     kind:'Loại',take:'Chụp',choose:'Album',video_hint:'Video khoảng 30 giây (tối đa 35MB)',date:'Ngày',machine:'Máy hàn',cond:'Dòng điện・Điều kiện',memo:'Nội dung',
@@ -588,7 +590,7 @@ const T = {
     final:'Kiểm tra cuối trước khi làm',reg_photo:'📷 Chụp phiếu để đăng ký',pn_label:'Mã SP (品番)',weld:'Máy hàn',wcur:'Dòng điện cơ bản',wcur_hint:'Nếu không ghi thêm thì hàn bằng dòng này. Chỗ đổi dòng thì ghi vào ký hiệu hàn trên bản vẽ',base_note:'Không ghi thêm thì dùng dòng này',
     supply:'Hàng cấp (支給品)',machining:'Gia công cơ khí',cnt:'lần',wsub_スポット:'Loại máy',wsub_半自動:'Đường kính dây',wsub_ファイバー:'Hãng',
     v_スポット:'Máy hàn điểm (スポット)',v_TIG:'Máy hàn TIG',v_半自動:'Máy hàn bán tự động (半自動)',v_ファイバー:'Máy hàn laser fiber',v_テーブルスポット:'Hàn điểm để bàn',v_有:'Có',v_無:'Không',prio:'Ưu tiên',prio_note:'Xử lý sau mất thời gian',edit_ann:'Sửa ghi chú',hint_hide:'Chạm để chỉ xem bản vẽ',hint_show:'Chạm để hiện ghi chú'},
-  id:{lang:'Indonesia',list:'Daftar',search_ph:'Cari 品番',scan_s:'Scan',photo_s:'Foto',rec_s:'Catat',edit_s:'Ubah',
+  id:{lang:'Indonesia',list:'Daftar',imp_btn:'📥 Impor sekaligus',search_ph:'Cari 品番',scan_s:'Scan',photo_s:'Foto',rec_s:'Catat',edit_s:'Ubah',
     scan_title:'Arahkan barcode di samping 品番 ke kotak',scan_hint:'Barcode bertulisan「CAD用」',close:'Tutup',
     f_pn:'No. part (品番)',f_name:'Nama part (品名)',f_cust:'Pelanggan',tap:'タップ溶接',hand:'Arah (勝手)',caution:'Perhatian',by:'Penulis',cancel:'Batal',save:'Simpan',delete:'Hapus',
     kind:'Jenis',take:'Foto',choose:'Album',video_hint:'Video sekitar 30 detik (maks. 35MB)',date:'Tanggal',machine:'Mesin las',cond:'Arus・Kondisi',memo:'Isi',
@@ -1264,6 +1266,55 @@ function openList(){
   const s=[...products].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
   listBody.innerHTML=s.map(p=>`<button class="list-item" onclick="closeSheet('listDlg');lookup('${esc(p.pn)}')"><b>${esc(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small></button>`).join('');
   openSheet('listDlg');
+}
+/* ========= まとめて取り込み =========
+   手順書から作った取り込みファイル（.json）を読み、品番と注意点（写真付き）をまとめて登録する。
+   ・すでにある品番は上書きしない（飛ばす）
+   ・前回の取り込みが途中で止まった品番は、まだ入っていない記録だけ続きから入れる */
+async function importFiles(input){
+  const files=[...input.files];input.value='';if(!files.length)return;
+  if(!GAS_URL){toast('取り込みはデータの保存先につながっている時だけ使えます');return}
+  let ps=[],rs=[],by='';
+  try{for(const f of files){const d=JSON.parse(await f.text());
+      if(d.format!=='shijisho-import')throw new Error(f.name+' は取り込み用のファイルではありません');
+      by=by||d.by||'';ps.push(...(d.products||[]));rs.push(...(d.records||[]).map(r=>({...r,by:r.by||d.by||''})))}}
+  catch(e){toast('読み込めません：'+e.message);return}
+  const recsFor=pn=>rs.filter(r=>norm(r.pn)===norm(pn));
+  const key=r=>norm(r.pn)+'|'+String(r.body||'').trim();
+  const have=new Set(records.map(key));
+  const plan=[],skip=[];
+  for(const p of ps){if(!p.pn)continue;const ex=findP(p.pn);
+    if(!ex)plan.push({p,isNew:true});
+    else if(by&&ex.by===by)plan.push({p,isNew:false}); // 前回の取り込みの続き
+    else skip.push(p)}
+  plan.forEach(x=>x.recs=recsFor(x.p.pn).filter(r=>!have.has(key(r))));
+  const todo=plan.filter(x=>x.isNew||x.recs.length);
+  const list=a=>a.map(p=>'・'+fmtPn(p.pn)+' '+(p.name||'')).join('\n');
+  if(!todo.length){alert('取り込む内容はありませんでした。'+(skip.length?'\n\n登録済みのため飛ばした品番（上書きしません）：\n'+list(skip):''));return}
+  const nRec=todo.reduce((a,x)=>a+x.recs.length,0),nPh=todo.reduce((a,x)=>a+x.recs.reduce((b,r)=>b+(r.photos||[]).length,0),0);
+  if(!confirm(`${todo.length}品番を登録します（注意点${nRec}件・写真${nPh}枚）。\n\n${list(todo.map(x=>x.p))}`
+    +(skip.length?`\n\n登録済みのため飛ばす品番（上書きしません）：\n${list(skip)}`:'')
+    +'\n\n終わるまで画面を開いたままにしてください。途中で止まったら、同じファイルをもう一度選ぶと続きから入ります。'))return;
+  closeSheet('listDlg');
+  let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  const total=todo.reduce((a,x)=>a+(x.isNew?1:0)+x.recs.length,0),base=Date.now(),fails=[];let last=null,done=0;
+  for(const x of todo){const p=x.p,pn=fmtPn(p.pn);
+    try{
+      if(x.isNew){busy(`取り込み中 ${++done}/${total}`);
+        const data={...p,pn,updated:today(),by:p.by||by};delete data.photos;
+        last=await post({action:'saveProduct',data})}
+      for(let i=0;i<x.recs.length;i++){const r=x.recs[i];busy(`取り込み中 ${++done}/${total}`);
+        const media=[];
+        for(const ph of (r.photos||[])){const d=await post({action:'upload',name:`${pn}_${r.date||today()}_import.jpg`,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,w:ph.w,h:ph.h})}
+        // 新しい順に並ぶので、手順の1番目ほど大きいidにして上に出す
+        const id=(base+x.recs.length-i).toString(36)+'i'+norm(pn).slice(-4).toLowerCase();
+        last=await post({action:'addRecord',data:{id,pn,date:r.date||today(),type:r.type||'注意点',machine:r.machine||'',cond:r.cond||'',body:r.body||'',media:media.length?JSON.stringify(media):'',by:r.by||by}})}
+    }catch(e){fails.push(pn+' '+(p.name||'')+'：'+e.message)}
+  }
+  busy(false);try{lock&&lock.release()}catch(e){}
+  if(last){products=last.products;records=last.records;ls.set('shiji_cache',last);afterLoad()}
+  alert(fails.length?`途中で止まった品番があります。同じファイルをもう一度選ぶと続きから入ります。\n\n${fails.join('\n')}`
+    :`${todo.length}品番の取り込みが終わりました。`+(skip.length?`\n\n飛ばした品番（登録済み）：\n${list(skip)}`:''));
 }
 function openLb(m){
   lbMedia.innerHTML=m.k==='v'?(m.local?`<video src="${esc(m.local)}" controls autoplay playsinline style="max-width:100%;max-height:90vh"></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(m.id)}/preview" allow="autoplay" allowfullscreen></iframe>`)
