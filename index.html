@@ -10,6 +10,19 @@
 <title>簡易指図書 | 下鈎工場 溶接</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap">
+<script>
+/* 読み込みの状態・失敗の理由を画面に残す（古いSafariでも動くよう昔の書き方） */
+function loadNote(kind,msg,why){var b=document.getElementById('loadNote');
+  if(!kind){if(b)b.parentNode.removeChild(b);return}
+  if(!b){b=document.createElement('div');b.id='loadNote';(document.body||document.documentElement).appendChild(b)}
+  b.className='loadnote '+kind;b.textContent='';
+  var d=document.createElement('div');d.textContent=msg;b.appendChild(d);
+  if(why){var w=document.createElement('div');w.className='why';w.textContent=why;b.appendChild(w)}
+  if(kind==='err'){var k=document.createElement('button');k.className='pill';
+    k.textContent=(typeof t==='function'?t('retry'):'もう一度読み込む');k.onclick=function(){location.reload()};b.appendChild(k)}}
+window.onerror=function(m,src,line){if(window.__loaded)return;
+  loadNote('err','アプリでエラーが出ました',m+' ('+String(src||'').split('/').pop()+':'+line+')')};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
 <style>
 :root{
@@ -383,6 +396,10 @@ body.bare .c-media .vsub{opacity:0!important}
 #lightbox .stage{position:relative;width:100vw;height:88vh}
 
 .toast{position:fixed;left:50%;top:calc(80px + var(--st));transform:translateX(-50%);background:rgba(17,24,39,.95);padding:12px 22px;border-radius:99px;z-index:40;font-weight:700;max-width:88vw;text-align:center}
+.loadnote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;background:#991b1b;color:#fff;padding:12px 18px;border-radius:14px;max-width:92vw;font-weight:700;text-align:center;line-height:1.5}
+.loadnote.wait{background:rgba(17,24,39,.95);font-weight:600;font-size:13px;padding:8px 16px;border-radius:99px}
+.loadnote .why{font-size:12px;font-weight:400;opacity:.9;word-break:break-all;margin-top:4px}
+.loadnote button{margin-top:10px}
 .busy{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;font-weight:900;font-size:20px}
 
 @media (max-width:600px){
@@ -562,7 +579,7 @@ const T = {
     nf_t:'まだ登録されていません',nf_btn:'＋ 登録する',end_t:'確認完了',end_p:'注意点を全部見ました。作業を始めよう',next_btn:'▦ 次のチェックシート',swipe_n:'上にスワイプ ・ 確認 {n}件',
     last:'前回の作業',last_photo:'前回の仕上がり',bad:'不良',bad_hist:'不良履歴',hist:'記録',none:'なし',swipe:'上にスワイプ',
     v_可:'可',v_一部可:'一部可',v_不可:'不可',v_未確認:'未確認',v_本図通り:'本図通り',v_勝手反対:'勝手反対',v_両方あり:'両方あり',v_注意点:'注意点',v_作業:'作業',v_不良:'不良',v_メモ:'メモ',
-    saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
+    saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',loading:'データを読み込み中…',load_fail:'データを読み込めませんでした',retry:'もう一度読み込む',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
     cam_ng:'カメラを使えません。設定で許可してください',too_big:'動画が大きすぎます（35MBまで）',demo_media:'デモでは写真は保存されません',updated:'更新',
     t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',edit_vid:'説明・脚注を編集',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
     vid_hint:'再生して止めた場面で「＋」を押すと、その時間に脚注が付きます。再生するとその時間に字幕のように出ます',tap_vnote:'タップで脚注',read_panel:'溶接機の画面を撮って読み取る',mf_wire:'ワイヤ送り速度',mf_power:'レーザ出力',mf_wobf:'ウォブル周波数',mf_wobw:'ウォブル幅',mf_pulse:'パルス幅',mf_wob:'ウォブル',mf_wt:'ワイヤ（材質・径）',mf_wt_s:'ワイヤ',
@@ -581,7 +598,7 @@ const T = {
     nf_t:'Chưa được đăng ký',nf_btn:'＋ Đăng ký',end_t:'Đã xác nhận xong',end_p:'Đã xem hết lưu ý. Bắt đầu làm việc nhé',next_btn:'▦ Phiếu tiếp theo',swipe_n:'Vuốt lên ・ {n} mục cần xem',
     last:'Lần làm trước',last_photo:'Kết quả lần trước',bad:'Lỗi (不良)',bad_hist:'Lịch sử lỗi',hist:'Ghi chép',none:'Không có',swipe:'Vuốt lên',
     v_可:'Được (可)',v_一部可:'Một phần (一部可)',v_不可:'Không (不可)',v_未確認:'Chưa rõ',v_本図通り:'Theo bản vẽ (本図通り)',v_勝手反対:'Ngược chiều (勝手反対)',v_両方あり:'Cả hai (両方あり)',v_注意点:'Lưu ý',v_作業:'Công việc',v_不良:'Lỗi',v_メモ:'Ghi chú',
-    saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
+    saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',loading:'Đang tải dữ liệu…',load_fail:'Không tải được dữ liệu',retry:'Tải lại',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
     cam_ng:'Không dùng được camera. Hãy cho phép trong Cài đặt',too_big:'Video quá lớn (tối đa 35MB)',demo_media:'Bản demo không lưu ảnh',updated:'Cập nhật',
     t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
     vid_hint:'Dừng video ở cảnh cần rồi bấm「＋」. Khi phát, chú thích hiện như phụ đề',tap_vnote:'Chạm để chú thích',read_panel:'Chụp màn hình máy hàn để đọc',mf_wire:'Tốc độ cấp dây',mf_power:'Công suất laser',mf_wobf:'Tần số wobble',mf_wobw:'Biên độ wobble',mf_pulse:'Độ rộng xung',mf_wob:'Wobble',mf_wt:'Dây hàn (vật liệu・đường kính)',mf_wt_s:'Dây',
@@ -600,7 +617,7 @@ const T = {
     nf_t:'Belum terdaftar',nf_btn:'＋ Daftarkan',end_t:'Selesai dicek',end_p:'Semua perhatian sudah dilihat. Ayo mulai kerja',next_btn:'▦ Lembar berikutnya',swipe_n:'Geser ke atas ・ {n} hal dicek',
     last:'Pekerjaan sebelumnya',last_photo:'Hasil sebelumnya',bad:'Cacat (不良)',bad_hist:'Riwayat cacat',hist:'Catatan',none:'Tidak ada',swipe:'Geser ke atas',
     v_可:'Boleh (可)',v_一部可:'Sebagian (一部可)',v_不可:'Tidak (不可)',v_未確認:'Belum dicek',v_本図通り:'Sesuai gambar (本図通り)',v_勝手反対:'Kebalikan (勝手反対)',v_両方あり:'Keduanya (両方あり)',v_注意点:'Perhatian',v_作業:'Kerja',v_不良:'Cacat',v_メモ:'Catatan',
-    saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
+    saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',loading:'Memuat data…',load_fail:'Data tidak dapat dimuat',retry:'Muat ulang',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
     cam_ng:'Kamera tidak bisa dipakai. Izinkan di Pengaturan',too_big:'Video terlalu besar (maks. 35MB)',demo_media:'Mode demo tidak menyimpan foto',updated:'Diperbarui',
     t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
     vid_hint:'Hentikan video di adegan lalu tekan「＋」. Saat diputar, catatan muncul seperti subtitle',tap_vnote:'Ketuk untuk catatan',read_panel:'Foto layar mesin las untuk dibaca',mf_wire:'Kecepatan kawat',mf_power:'Daya laser',mf_wobf:'Frekuensi wobble',mf_wobw:'Lebar wobble',mf_pulse:'Lebar pulsa',mf_wob:'Wobble',mf_wt:'Kawat (bahan・diameter)',mf_wt_s:'Kawat',
@@ -651,8 +668,15 @@ async function loadAll(){
   if(!GAS_URL){const d=ls.get('shiji_demo')||SEED;products=d.products;records=d.records;afterLoad();return}
   mode.classList.add('live');
   const c=ls.get('shiji_cache');if(c){products=c.products;records=c.records;afterLoad()}
-  try{const d=await(await fetch(GAS_URL)).json();products=d.products;records=d.records;ls.set('shiji_cache',d);afterLoad()}
-  catch(e){toast(t('offline'))}
+  loadNote('wait',t('loading'));
+  let r=null,txt='';
+  try{r=await fetch(GAS_URL);txt=await r.text();const d=JSON.parse(txt);
+    if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
+    products=d.products;records=d.records||[];ls.set('shiji_cache',d);afterLoad();window.__loaded=true;loadNote()}
+  catch(e){mode.classList.remove('live');
+    // 理由を画面に残す（通信の失敗・ログイン画面が返ってきた・形が違う など）
+    const body=txt&&!/^\s*\{/.test(txt)?' / '+txt.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,120):'';
+    loadNote('err',t(c?'offline':'load_fail'),(r?'HTTP '+r.status+' ':'')+(e&&e.name?e.name+': ':'')+((e&&e.message)||e)+body)}
 }
 function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn)}
 async function post(payload){const d=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();if(!d.ok)throw new Error(d.error);return d}
