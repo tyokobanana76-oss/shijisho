@@ -20,6 +20,8 @@ function loadNote(kind,msg,why){var b=document.getElementById('loadNote');
   if(why){var w=document.createElement('div');w.className='why';w.textContent=why;b.appendChild(w)}
   if(kind==='err'){var k=document.createElement('button');k.className='pill';
     k.textContent=(typeof t==='function'?t('retry'):'もう一度読み込む');k.onclick=function(){location.reload()};b.appendChild(k)}}
+window.addEventListener('unhandledrejection',function(ev){if(window.__loaded)return;var r=ev.reason;
+  loadNote('err','アプリでエラーが出ました',String(r&&r.message||r))});
 window.onerror=function(m,src,line){if(window.__loaded)return;
   loadNote('err','アプリでエラーが出ました',m+' ('+String(src||'').split('/').pop()+':'+line+')')};
 </script>
@@ -666,14 +668,14 @@ function trPlain(o,f){return o[f+'_'+lang]||o[f]||''}
 /* ========= 通信 ========= */
 async function loadAll(){
   if(!GAS_URL){const d=ls.get('shiji_demo')||SEED;products=d.products;records=d.records;afterLoad();return}
-  mode.classList.add('live');
+  document.getElementById('mode').classList.add('live');
   const c=ls.get('shiji_cache');if(c){products=c.products;records=c.records;afterLoad()}
   loadNote('wait',t('loading'));
   let r=null,txt='';
   try{r=await fetch(GAS_URL);txt=await r.text();const d=JSON.parse(txt);
     if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
     products=d.products;records=d.records||[];ls.set('shiji_cache',d);afterLoad();window.__loaded=true;loadNote()}
-  catch(e){mode.classList.remove('live');
+  catch(e){document.getElementById('mode').classList.remove('live');
     // 理由を画面に残す（通信の失敗・ログイン画面が返ってきた・形が違う など）
     const body=txt&&!/^\s*\{/.test(txt)?' / '+txt.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,120):'';
     loadNote('err',t(c?'offline':'load_fail'),(r?'HTTP '+r.status+' ':'')+(e&&e.name?e.name+': ':'')+((e&&e.message)||e)+body)}
