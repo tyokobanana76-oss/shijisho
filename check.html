@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡易指図書 通信チェック</title>
+<style>body{font-family:-apple-system,"Hiragino Sans",sans-serif;background:#0b1220;color:#e5e7eb;margin:0;padding:20px;line-height:1.6;font-size:16px}
+h1{font-size:20px;margin:0 0 12px}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #334155;padding:8px 6px;vertical-align:top;word-break:break-all}
+td:first-child{white-space:nowrap;color:#94a3b8;width:9em}.ok{color:#4ade80;font-weight:700}.ng{color:#f87171;font-weight:700}
+button{font-size:16px;padding:10px 18px;border-radius:99px;border:0;background:#2563eb;color:#fff;margin-top:14px}</style></head>
+<body>
+<h1>簡易指図書 通信チェック</h1>
+<p>この画面のスクリーンショットを撮って送ってください。</p>
+<table id="tb"></table>
+<button onclick="location.reload()">もう一度チェック</button>
+<script>
+/* 古いSafariでも動くように昔の書き方。アプリ本体と同じ保存先に読みに行き、結果をそのまま表示する */
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+function row(k, v, cls) { var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
+  a.textContent = k; b.textContent = v; if (cls) b.className = cls; tr.appendChild(a); tr.appendChild(b); document.getElementById('tb').appendChild(tr); return b; }
+row('チェック日時', new Date().toLocaleString('ja-JP'));
+row('端末', navigator.userAgent);
+row('画面', screen.width + '×' + screen.height + ' / ' + window.innerWidth + '×' + window.innerHeight);
+var ls = '使える'; try { localStorage.setItem('shiji_check', '1'); localStorage.removeItem('shiji_check'); } catch (e) { ls = '使えない：' + e; }
+row('端末の保存', ls);
+try { var c = JSON.parse(localStorage.getItem('shiji_cache') || 'null'); row('前回のデータ', c ? ('品番 ' + ((c.products || []).length) + '件・記録 ' + ((c.records || []).length) + '件') : 'なし'); } catch (e) { row('前回のデータ', '読めない：' + e); }
+var st = row('読み込み', '読み込み中…'), t0 = Date.now();
+var x = new XMLHttpRequest();
+x.open('GET', GAS_URL, true);
+x.timeout = 60000;
+x.onload = function () {
+  var sec = ((Date.now() - t0) / 1000).toFixed(1) + '秒', txt = x.responseText || '';
+  row('状態番号', String(x.status));
+  row('返事の場所', (x.responseURL || '(不明)').split('?')[0]);
+  row('返事の大きさ', txt.length + '文字');
+  try { var d = JSON.parse(txt);
+    var np = (d.products || []).length, nr = (d.records || []).length;
+    st.textContent = (np ? 'できた' : 'できたが品番が0件') + '（' + sec + '）'; st.className = np ? 'ok' : 'ng';
+    row('品番', np + '件', np ? 'ok' : 'ng'); row('記録', nr + '件');
+    if (d.error) row('エラー', String(d.error), 'ng');
+    if (np) row('最初の品番', (d.products[0].pn || '') + ' ' + (d.products[0].name || ''));
+  } catch (e) {
+    st.textContent = 'データの形で返ってこなかった（' + sec + '）'; st.className = 'ng';
+    row('返事の中身', txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300), 'ng');
+  }
+};
+x.onerror = function () { st.textContent = 'つながらなかった（' + ((Date.now() - t0) / 1000).toFixed(1) + '秒）'; st.className = 'ng'; row('状態番号', String(x.status)); };
+x.ontimeout = function () { st.textContent = '60秒たっても返事がない'; st.className = 'ng'; };
+x.send();
+</script>
+</body></html>
