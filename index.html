@@ -360,6 +360,10 @@ body.clean .c-media .card-btns{opacity:0;pointer-events:none}
 .ann-item .ref.has{border:2px solid #00e5ff;box-shadow:0 0 10px rgba(0,229,255,.5)}
 .ann-item .ref input{display:none}
 #annDlg .pin{pointer-events:none} #annDlg .pin .hit{display:none} #annDlg .pin .num{opacity:1}
+#annDlg .pin .ring,#annDlg .pin .num{pointer-events:auto;cursor:grab;touch-action:none} #annDlg .pin.moving .ring{transform:scale(1.4)}
+.ann-item .pos{display:flex;gap:6px;align-items:center;font-size:13px;color:#9ca3af;margin-top:6px}
+.ann-item .pos input{width:64px;font:inherit;font-size:15px;padding:6px 6px;border-radius:8px;border:2px solid #1f2937;background:#111827;color:#fff}
+.ann-item .txt{flex:1;display:flex;flex-direction:column}
 .pin-notes{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .pin-notes div{font-size:16px} .pin-notes b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);font-size:12px;margin-right:6px}
 .pv .cnt{position:absolute;left:4px;bottom:4px;background:var(--accent);border-radius:99px;font-size:11px;font-weight:900;padding:2px 7px}
@@ -583,7 +587,7 @@ const T = {
     v_可:'可',v_一部可:'一部可',v_不可:'不可',v_未確認:'未確認',v_本図通り:'本図通り',v_勝手反対:'勝手反対',v_両方あり:'両方あり',v_注意点:'注意点',v_作業:'作業',v_不良:'不良',v_メモ:'メモ',
     saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',loading:'データを読み込み中…',load_fail:'データを読み込めませんでした',retry:'もう一度読み込む',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
     cam_ng:'カメラを使えません。設定で許可してください',too_big:'動画が大きすぎます（35MBまで）',demo_media:'デモでは写真は保存されません',updated:'更新',
-    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',edit_vid:'説明・脚注を編集',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
+    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ（置いた印は押したまま動かせます）',pos_x:'横',pos_y:'縦',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',edit_vid:'説明・脚注を編集',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
     vid_hint:'再生して止めた場面で「＋」を押すと、その時間に脚注が付きます。再生するとその時間に字幕のように出ます',tap_vnote:'タップで脚注',read_panel:'溶接機の画面を撮って読み取る',mf_wire:'ワイヤ送り速度',mf_power:'レーザ出力',mf_wobf:'ウォブル周波数',mf_wobw:'ウォブル幅',mf_pulse:'パルス幅',mf_wob:'ウォブル',mf_wt:'ワイヤ（材質・径）',mf_wt_s:'ワイヤ',
     'v_SUS1.0':'ステンレス 1.0mm','v_SUS1.2':'ステンレス 1.2mm','v_鉄1.0':'鉄 1.0mm','v_鉄1.2':'鉄 1.2mm','v_鉄1.6':'鉄 1.6mm',v_なめ付け:'なめ付け（ワイヤ無し）',from_photo:'写真フォルダから読み取る',photo_ng:'写真から品番を読み取れませんでした。品番を入力してください',show:'表示',manual_t:'カメラを使えません',manual_p:'品番を入力してください（設定でカメラを許可すると読み取れます）',demo_new:'← 未登録の品番（新規登録を試す）',ref:'見本',tap_close:'タップで閉じる',ref_hint:'📷 を押すと、その番号に見本写真を付けられます（例：仕上がりの見本）',hint_next:'タップするたびに表示が切り替わります',post:'後処理',atoake:'あと開け',add_weld:'＋ 溶接機を追加',read_sheet:'チェックシートから読み取る',read_hint:'チェックシートを撮ると、品番・品名・得意先・後処理・支給品を自動で入れます。確認してから保存',
     reading:'読み取り中…',read_ok:'読み取りました。内容を確認してください',read_ng:'読み取れませんでした',demo_read:'デモ：見本の値を入れました',pn_diff:'写真の品番が違います：',
@@ -602,7 +606,7 @@ const T = {
     v_可:'Được (可)',v_一部可:'Một phần (一部可)',v_不可:'Không (不可)',v_未確認:'Chưa rõ',v_本図通り:'Theo bản vẽ (本図通り)',v_勝手反対:'Ngược chiều (勝手反対)',v_両方あり:'Cả hai (両方あり)',v_注意点:'Lưu ý',v_作業:'Công việc',v_不良:'Lỗi',v_メモ:'Ghi chú',
     saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',loading:'Đang tải dữ liệu…',load_fail:'Không tải được dữ liệu',retry:'Tải lại',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
     cam_ng:'Không dùng được camera. Hãy cho phép trong Cài đặt',too_big:'Video quá lớn (tối đa 35MB)',demo_media:'Bản demo không lưu ảnh',updated:'Cập nhật',
-    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
+    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú (giữ và kéo để di chuyển ghim)',pos_x:'Ngang',pos_y:'Dọc',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
     vid_hint:'Dừng video ở cảnh cần rồi bấm「＋」. Khi phát, chú thích hiện như phụ đề',tap_vnote:'Chạm để chú thích',read_panel:'Chụp màn hình máy hàn để đọc',mf_wire:'Tốc độ cấp dây',mf_power:'Công suất laser',mf_wobf:'Tần số wobble',mf_wobw:'Biên độ wobble',mf_pulse:'Độ rộng xung',mf_wob:'Wobble',mf_wt:'Dây hàn (vật liệu・đường kính)',mf_wt_s:'Dây',
     'v_SUS1.0':'Inox 1.0mm','v_SUS1.2':'Inox 1.2mm','v_鉄1.0':'Sắt 1.0mm','v_鉄1.2':'Sắt 1.2mm','v_鉄1.6':'Sắt 1.6mm',v_なめ付け:'Hàn không dây (なめ付け)',from_photo:'Đọc từ ảnh trong album',photo_ng:'Không đọc được 品番 từ ảnh. Hãy nhập 品番',show:'Xem',manual_t:'Không dùng được camera',manual_p:'Hãy nhập 品番 (cho phép camera trong Cài đặt để quét)',demo_new:'← Mã chưa đăng ký (thử đăng ký mới)',ref:'Mẫu',tap_close:'Chạm để đóng',ref_hint:'Bấm 📷 để gắn ảnh mẫu cho số này',hint_next:'Mỗi lần chạm sẽ đổi cách hiển thị',post:'Xử lý sau (後処理)',atoake:'Khoan sau hàn (あと開け)',add_weld:'＋ Thêm máy hàn',read_sheet:'Đọc từ phiếu kiểm tra',read_hint:'Chụp phiếu kiểm tra để tự điền 品番・品名・khách hàng・後処理・支給品. Kiểm tra rồi lưu',
     reading:'Đang đọc…',read_ok:'Đã đọc. Hãy kiểm tra nội dung',read_ng:'Không đọc được',demo_read:'Demo: đã điền giá trị mẫu',pn_diff:'品番 trong ảnh khác:',
@@ -621,7 +625,7 @@ const T = {
     v_可:'Boleh (可)',v_一部可:'Sebagian (一部可)',v_不可:'Tidak (不可)',v_未確認:'Belum dicek',v_本図通り:'Sesuai gambar (本図通り)',v_勝手反対:'Kebalikan (勝手反対)',v_両方あり:'Keduanya (両方あり)',v_注意点:'Perhatian',v_作業:'Kerja',v_不良:'Cacat',v_メモ:'Catatan',
     saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',loading:'Memuat data…',load_fail:'Data tidak dapat dimuat',retry:'Muat ulang',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
     cam_ng:'Kamera tidak bisa dipakai. Izinkan di Pengaturan',too_big:'Video terlalu besar (maks. 35MB)',demo_media:'Mode demo tidak menyimpan foto',updated:'Diperbarui',
-    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
+    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat (tahan dan geser untuk memindah pin)',pos_x:'Horizontal',pos_y:'Vertikal',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
     vid_hint:'Hentikan video di adegan lalu tekan「＋」. Saat diputar, catatan muncul seperti subtitle',tap_vnote:'Ketuk untuk catatan',read_panel:'Foto layar mesin las untuk dibaca',mf_wire:'Kecepatan kawat',mf_power:'Daya laser',mf_wobf:'Frekuensi wobble',mf_wobw:'Lebar wobble',mf_pulse:'Lebar pulsa',mf_wob:'Wobble',mf_wt:'Kawat (bahan・diameter)',mf_wt_s:'Kawat',
     'v_SUS1.0':'Stainless 1.0mm','v_SUS1.2':'Stainless 1.2mm','v_鉄1.0':'Besi 1.0mm','v_鉄1.2':'Besi 1.2mm','v_鉄1.6':'Besi 1.6mm',v_なめ付け:'Las tanpa kawat (なめ付け)',from_photo:'Baca dari foto di album',photo_ng:'品番 tidak terbaca dari foto. Masukkan 品番',show:'Lihat',manual_t:'Kamera tidak bisa dipakai',manual_p:'Masukkan 品番 (izinkan kamera di Pengaturan untuk scan)',demo_new:'← Nomor belum terdaftar (coba daftar baru)',ref:'Contoh',tap_close:'Ketuk untuk tutup',ref_hint:'Tekan 📷 untuk menambah foto contoh pada nomor ini',hint_next:'Setiap ketuk, tampilan berganti',post:'Proses akhir (後処理)',atoake:'Bor setelah las (あと開け)',add_weld:'＋ Tambah mesin las',read_sheet:'Baca dari lembar cek',read_hint:'Foto lembar cek untuk isi otomatis 品番・品名・pelanggan・後処理・支給品. Cek lalu simpan',
     reading:'Membaca…',read_ok:'Sudah dibaca. Cek isinya',read_ng:'Tidak bisa dibaca',demo_read:'Demo: diisi nilai contoh',pn_diff:'品番 di foto berbeda:',
@@ -1215,20 +1219,30 @@ async function vedDone(){
 function annCancel(){closeSheet('annDlg');ann=null}
 function setTool(tl){annTool=tl;document.querySelectorAll('.ann-bar .tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tl));annHelp.textContent=t(tl==='pin'?'help_pin':'help_pen')}
 document.querySelectorAll('.ann-bar .tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-function renderAnn(){
+function renderAnnStage(){
   const m=ann.m;annStage.innerHTML=annotatedFrame(m,m.url,true);
   const f=annStage.querySelector('.frame');requestAnimationFrame(()=>fitFrame(f));
   f.addEventListener('pointerdown',annDown);f.addEventListener('pointermove',annMove);f.addEventListener('pointerup',annUp);f.addEventListener('pointercancel',annUp);
-  annList.innerHTML=m.pins.map((pn,i)=>`<div class="ann-item"><span class="n">${i+1}</span><textarea data-i="${i}" placeholder="${esc(t('pin_ph'))}">${esc(pn.text||'')}</textarea>
+}
+function renderAnn(){
+  const m=ann.m;renderAnnStage();
+  annList.innerHTML=m.pins.map((pn,i)=>`<div class="ann-item"><span class="n">${i+1}</span><div class="txt"><textarea data-i="${i}" placeholder="${esc(t('pin_ph'))}">${esc(pn.text||'')}</textarea>
+    <div class="pos">${esc(t('pos_x'))}<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="${i}" data-ax="x" value="${+(pn.x*100).toFixed(1)}">%　${esc(t('pos_y'))}<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="${i}" data-ax="y" value="${+(pn.y*100).toFixed(1)}">%</div></div>
     <label class="ref ${refSrc(pn)?'has':''}" title="${esc(t('ref'))}">${refSrc(pn)?`<img src="${esc(refSrc(pn))}">`:'📷'}<input type="file" accept="image/*" onchange="pickRef(${i},this)"></label>
     ${refSrc(pn)?`<button class="rm" title="見本写真を外す" onclick="delete ann.m.pins[${i}].ref;delete ann.m.pins[${i}]._refUrl;delete ann.m.pins[${i}]._refFile;renderAnn()">🗑</button>`:''}
     <button class="rm" onclick="annRemove(${i})">✕</button></div>`).join('')+`<div class="hint" style="margin-top:8px">${esc(t('ref_hint'))}</div>`;
   m.pins.forEach(p=>{if(p._orig===undefined)p._orig=p.text||''});
   annList.querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{m.pins[+ta.dataset.i].text=ta.value});
+  annList.querySelectorAll('.pos input').forEach(inp=>inp.onchange=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;
+    const c=Math.min(100,Math.max(0,v));inp.value=+c.toFixed(1);m.pins[+inp.dataset.i][inp.dataset.ax]=+(c/100).toFixed(4);renderAnnStage()});
 }
+/* 置いた印を指でずらす（📍の丸か番号を押したまま動かす） */
+let pinMove=null;
+function syncPos(i){const p=ann.m.pins[i];annList.querySelectorAll(`.pos input[data-i="${i}"]`).forEach(inp=>inp.value=+(p[inp.dataset.ax]*100).toFixed(1))}
 function relPos(e,f){const r=f.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
 function annDown(e){
-  if(e.target.closest('.pin'))return;
+  const pe=e.target.closest('.pin');
+  if(pe){e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);pinMove={i:+pe.dataset.i,el:pe};pe.classList.add('moving');return}
   const f=e.currentTarget,[x,y]=relPos(e,f);
   if(annTool==='pin'){
     e.preventDefault(); // タップ後に入力欄のフォーカスが外れないように
@@ -1243,12 +1257,14 @@ function annDown(e){
   }
 }
 function annMove(e){
+  if(pinMove){const [x,y]=relPos(e,e.currentTarget),p=ann.m.pins[pinMove.i];p.x=+x.toFixed(4);p.y=+y.toFixed(4);
+    pinMove.el.style.left=x*100+'%';pinMove.el.style.top=y*100+'%';syncPos(pinMove.i);return}
   if(!drawing)return;const [x,y]=relPos(e,e.currentTarget),l=drawing[drawing.length-1];
   if(Math.hypot(x-l[0],y-l[1])<.004)return;
   drawing.push([+x.toFixed(4),+y.toFixed(4)]);
   drawing.el.setAttribute('points',drawing.map(p=>(p[0]*drawing.w).toFixed(1)+','+(p[1]*drawing.h).toFixed(1)).join(' '));
 }
-function annUp(){if(!drawing)return;if(drawing.length>1){ann.m.strokes.push(drawing.slice());annHist.push('stroke')}else drawing.el.remove();drawing=null}
+function annUp(){if(pinMove){pinMove=null;renderAnnStage();return}if(!drawing)return;if(drawing.length>1){ann.m.strokes.push(drawing.slice());annHist.push('stroke')}else drawing.el.remove();drawing=null}
 function annUndo(){const a=annHist.pop();if(a==='pin')ann.m.pins.pop();else if(a==='stroke')ann.m.strokes.pop();else if(ann.m.strokes.length)ann.m.strokes.pop();else ann.m.pins.pop();renderAnn()}
 async function pickRef(i,input){const f=input.files[0];input.value='';if(!f)return;
   try{const s=await shrink(f);const p=ann.m.pins[i];p._refFile=s.blob;p._refUrl=URL.createObjectURL(s.blob);p._refW=s.w;p._refH=s.h;renderAnn()}catch(e){}}
