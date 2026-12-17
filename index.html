@@ -271,6 +271,26 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .row{display:flex;gap:10px;margin-top:22px}
 .row button{flex:1;padding:17px;border-radius:16px;font-weight:900;font-size:18px}
 .b-main{background:var(--accent);color:#fff} .b-sub{background:#1f2937} .b-danger{background:rgba(239,68,68,.2);color:#f87171}
+.ord-open{display:block;width:100%;margin:10px 0 4px;padding:14px;border-radius:14px;background:rgba(59,130,246,.15);border:2px solid rgba(59,130,246,.45);color:#bfdbfe;font-weight:900;font-size:17px}
+.ord-open.hidden{display:none}
+.ord-pill{align-self:center;margin-top:12px;font-size:13px;opacity:.85}
+.ord-pn{font-size:14px;opacity:.7;margin-bottom:6px}
+.ord-fixed{margin:10px 0;padding:10px 14px;border-radius:12px;border:2px dashed #374151;font-size:14px;font-weight:700;opacity:.55}
+#ordList{display:flex;flex-direction:column;gap:8px}
+.ord-row{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 4px;border-radius:14px;background:#1f2937;position:relative;user-select:none;-webkit-user-select:none}
+.ord-row.drag{z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#273449;outline:2px solid var(--accent)}
+.ord-row.moved{animation:ordflash .6s}
+@keyframes ordflash{from{background:rgba(255,106,26,.35)}to{background:#1f2937}}
+.ord-h{flex:none;width:44px;height:56px;display:grid;place-items:center;font-size:26px;opacity:.6;touch-action:none;cursor:grab}
+.ord-no{flex:none;width:26px;text-align:center;font-weight:900;font-size:16px;opacity:.7}
+.ord-th{flex:none;width:72px;height:56px;border-radius:10px;overflow:hidden;background:#0b0f1a;display:grid;place-items:center;font-size:26px}
+.ord-th img{width:100%;height:100%;object-fit:cover}
+.ord-x{flex:1;min-width:0;font-size:15px}
+.ord-x .s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:3px;overflow:hidden;opacity:.85;line-height:1.35;word-break:break-all}
+.ord-x .d{display:block;font-size:12px;opacity:.5;margin-top:2px}
+.ord-b{flex:none;width:52px;height:52px;border-radius:12px;background:#111827;font-size:22px;font-weight:900}
+.ord-b:disabled{opacity:.2}
+@media (max-width:600px){.ord-th{width:56px;height:48px}.ord-b{width:44px;height:48px}.ord-h{width:34px}.ord-no{display:none}}
 .pick{display:flex;gap:10px}
 .pick label.btn{flex:1;margin:0;opacity:1;background:#1f2937;border-radius:14px;padding:16px;text-align:center;font-size:17px;font-weight:700;cursor:pointer}
 .pick input{display:none}
@@ -487,6 +507,7 @@ body.bare .c-media .vsub{opacity:0!important}
 <!-- 製品編集 -->
 <div id="prodDlg" class="overlay hidden"><form class="sheet" onsubmit="event.preventDefault();saveProduct()"><div class="grab"></div>
   <h3 id="prodTitle"></h3>
+  <button type="button" id="ordOpen" class="ord-open hidden" onclick="openOrd()" data-t="ord_btn"></button>
   <label class="read-btn">📷 <span data-t="read_sheet"></span><input type="file" accept="image/*" capture="environment" onchange="readSheet(this)"></label>
   <div class="hint" data-t="read_hint"></div>
   <label data-t="f_pn"></label><input id="f_pn" required>
@@ -530,6 +551,15 @@ body.bare .c-media .vsub{opacity:0!important}
   <label data-t="by"></label><input id="f_by" list="staffList" required>
   <div class="row"><button type="button" class="b-sub" onclick="closeSheet('prodDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
 </form></div>
+
+<!-- スワイプの順番 -->
+<div id="ordDlg" class="overlay hidden"><div class="sheet"><div class="grab"></div>
+  <h3 data-t="ord_t"></h3><div class="ord-pn" id="ordPn"></div><div class="hint" data-t="ord_hint" style="font-size:13px;opacity:.65"></div>
+  <div class="ord-fixed">⤒ <span data-t="ord_first"></span></div>
+  <div id="ordList"></div>
+  <div class="ord-fixed">⤓ <span data-t="ord_last"></span></div>
+  <div class="row"><button type="button" class="b-sub" onclick="ordReset()" data-t="ord_reset"></button><button type="button" class="b-sub" onclick="closeSheet('ordDlg')" data-t="cancel"></button><button type="button" class="b-main" onclick="saveOrd()" data-t="save"></button></div>
+</div></div>
 
 <!-- 立体図を大きく見る -->
 <div id="m3Dlg" class="hidden"><div class="m3-head"><b id="m3Title"></b><button type="button" onclick="reset3d()" aria-label="向きを戻す">⟲</button><button type="button" onclick="close3d()">✕</button></div>
@@ -677,6 +707,13 @@ Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図�
   m3d_hint:'1本指で回す・2本指で拡大',m3d_loading:'立体図を読み込み中…',m3d_fail:'立体図を読み込めませんでした',v_立体図:'立体図',
   m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
   m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る'});
+Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
+  ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
+  ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
+Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi vuốt',ord_hint:'Bấm ▲▼ hoặc giữ ≡ kéo lên xuống, rồi bấm Lưu. Thứ tự được lưu theo từng 品番',
+  ord_first:'Trang đầu (luôn đầu tiên)',ord_last:'Đã xác nhận (luôn cuối)',ord_reset:'Thứ tự ban đầu',ord_saved:'Đã lưu thứ tự',ord_none:'Không có trang để đổi',ord_note:'Lưu ý (dài)',ord_photos:'{n} ảnh',ord_hist:'Danh sách ghi chép ({n})'});
+Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Urutan disimpan per 品番',
+  ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto',ord_hist:'Daftar catatan ({n})'});
 Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
   m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn'});
 Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana buatan AI, hanya untuk memahami bentuk. Ukuran dan bentuk belum tentu benar. Jangan dipercaya begitu saja, selalu periksa gambar teknik.',
@@ -753,28 +790,42 @@ async function send(payload){
    バーコードを読んだ製品だけを、上にスワイプして1枚ずつ確認する
    [トップ → 注意点（写真・動画）→ 不良 → 前回の仕上がり・前回の作業 → 記録 → 確認完了] */
 let io;
-function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+const ORDER_TYPE='並び順'; // 記録の種類「並び順」の写真欄に {k:'order',keys:[...]} を入れて、品番ごとのスワイプの順番を残す（Apps Scriptは変更不要）
+function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type!==ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+function orderRecs(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+function orderKeysOf(pn){for(const r of orderRecs(pn)){const m=parseMedia(r.media).find(x=>x.k==='order');if(m&&Array.isArray(m.keys))return m.keys}return null}
 const tagHtml=(type,extra='')=>`<span class="tag t-${esc(type)}">${type==='注意点'?'⚠ ':type==='不良'?'✕ ':''}${esc(tv(type))}</span>${extra}`;
-function cardsFor(p){
-  const recs=recsOf(p.pn), cards=[];
+/* トップと確認完了のあいだのページ。key は品番の中で変わらない名前（記録のid＋写真の番号など） */
+function pagesFor(p){
+  const recs=recsOf(p.pn), items=[];
   const cautions=recs.filter(r=>r.type==='注意点');
-  const cMedia=cautions.flatMap(r=>parseMedia(r.media).map(m=>({r,m})));
   const cText=cautions.filter(r=>!parseMedia(r.media).length&&r.body);
   const bad=recs.filter(r=>r.type==='不良'), last=recs.find(r=>r.type==='作業');
   const noteTxt=trPlain(p,'note'); const longNote=!!noteTxt&&(innerWidth<600||noteTxt.length>60||noteTxt.split('\n').length>2); // スマホではトップに入りきらないので別カード
-  const nCheck=cMedia.length+cText.length+bad.length;
-  cards.push(heroCard(p,bad.length,longNote,nCheck));
-  if(longNote)cards.push(textCard(p,'注意点',tr(p,'note')));
+  if(longNote)items.push({key:'note',kind:'note',text:noteTxt,html:()=>textCard(p,'注意点',tr(p,'note'))});
   // 注意点（写真・動画）が主役
-  cMedia.forEach((x,i)=>cards.push(mediaCard(p,x.r,x.m,tagHtml('注意点',` <span style="opacity:.7">${i+1} / ${cMedia.length}</span>`))));
-  cText.forEach(r=>cards.push(textCard(p,'注意点',tr(r,'body'),r)));
+  cautions.forEach(r=>parseMedia(r.media).forEach((m,ix)=>items.push({key:r.id+'#'+ix,kind:'cm',r,m,html:(i,n)=>mediaCard(p,r,m,tagHtml('注意点',` <span style="opacity:.7">${i} / ${n}</span>`))})));
+  cText.forEach(r=>items.push({key:r.id,kind:'ct',r,html:()=>textCard(p,'注意点',tr(r,'body'),r)}));
   // 不良：写真があれば全画面で
-  bad.forEach(r=>{const ms=parseMedia(r.media);ms.length?ms.forEach(m=>cards.push(mediaCard(p,r,m,tagHtml('不良')))):cards.push(textCard(p,'不良',tr(r,'body')||'—',r))});
-  // 前回の仕上がり・前回の作業
-  if(last){parseMedia(last.media).forEach(m=>cards.push(mediaCard(p,last,m,`<span class="tag t-作業">${esc(t('last_photo'))}</span>`)));cards.push(workCard(p,last))}
-  if(recs.length)cards.push(histCard(p,recs));
-  cards.push(finalCard(p));
-  return cards;
+  bad.forEach(r=>{const ms=parseMedia(r.media);ms.length?ms.forEach((m,ix)=>items.push({key:r.id+'#'+ix,kind:'bm',r,m,html:()=>mediaCard(p,r,m,tagHtml('不良'))}))
+    :items.push({key:r.id,kind:'bt',r,html:()=>textCard(p,'不良',tr(r,'body')||'—',r)})});
+  // 前回の仕上がり・前回の作業（新しい作業記録に入れ替わるので、まとめて1つとして動かす）
+  if(last)items.push({key:'last',kind:'last',r:last,html:()=>parseMedia(last.media).map(m=>mediaCard(p,last,m,`<span class="tag t-作業">${esc(t('last_photo'))}</span>`)).join('')+workCard(p,last)});
+  if(recs.length)items.push({key:'hist',kind:'hist',n:recs.length,html:()=>histCard(p,recs)});
+  const nCheck=items.filter(x=>x.kind==='cm'||x.kind==='ct').length+bad.length;
+  return {items,badN:bad.length,longNote,nCheck};
+}
+/* 保存した順番に並べる。保存の後で増えたページは、元の並びで1つ前にあるページのすぐ後ろに入れる */
+function applyOrder(items,keys){
+  if(!keys||!keys.length)return items.slice();
+  const pos=new Map(keys.map((k,i)=>[k,i])), out=items.filter(x=>pos.has(x.key)).sort((a,b)=>pos.get(a.key)-pos.get(b.key));
+  items.forEach((x,i)=>{if(pos.has(x.key))return;const prev=i>0?out.indexOf(items[i-1]):-1;out.splice(prev+1,0,x)});
+  return out;
+}
+function cardsFor(p){
+  const {items,badN,longNote,nCheck}=pagesFor(p), list=applyOrder(items,orderKeysOf(p.pn));
+  const nCm=list.filter(x=>x.kind==='cm').length;let iCm=0;
+  return [heroCard(p,badN,longNote,nCheck),...list.map(x=>x.html(x.kind==='cm'?++iCm:0,nCm)),finalCard(p)];
 }
 function textCard(p,type,html,r){
   const cls=type==='不良'?'c-bad':'c-caution', ic=type==='不良'?'<span class="ic" style="background:var(--ng)">✕</span>':'<span class="ic" style="background:var(--warn);color:#000">!</span>';
@@ -830,7 +881,8 @@ function finalCard(p){
       ${row(t('supply'),esc(tv(p.supply||'未確認')),p.supply==='有'?'on':'')}
       ${row(t('machining'),esc(tv(p.machining||'未確認')),p.machining==='有'?'on':'')}
     </div>
-    <button class="cta" style="align-self:center;margin-top:8px" onclick="startScan()">${esc(t('next_btn'))}</button></div></section>`;
+    <button class="cta" style="align-self:center;margin-top:8px" onclick="startScan()">${esc(t('next_btn'))}</button>
+    <button class="pill ord-pill" onclick="openOrd()">${esc(t('ord_btn'))}</button></div></section>`;
 }
 /* 写真＋ピン＋ペン線を重ねた枠（座標は写真に対する0〜1の割合で保存しているので、どの大きさでもずれない） */
 const pinText=pn=>pn['text_'+lang]||pn.text||'';
@@ -1108,6 +1160,69 @@ async function apply3d(pn,by){ // 新しい立体図を足してから、古い�
   m3Pending=null;return true;
 }
 
+/* ========= スワイプの順番を入れ替える =========
+   品番ごとに、トップと確認完了のあいだのページの順番を「並び順」の記録として保存する（どの端末でも同じ順番になる） */
+let ordItems=[],ordKeys=[],ordDefault=[];
+function openOrd(){
+  const p=curProduct();if(!p)return;
+  const {items}=pagesFor(p);ordItems=items;ordDefault=items.map(x=>x.key);ordKeys=applyOrder(items,orderKeysOf(p.pn)).map(x=>x.key);
+  ordPn.textContent=p.pn+'　'+(p.name||'');renderOrd();
+  document.querySelector('#ordDlg .sheet').scrollTop=0;openSheet('ordDlg');
+}
+function ordInfo(x){
+  const r=x.r||{}, snip=s=>String(s||'').replace(/\s+/g,' ').trim();
+  const pinTxt=m=>m&&Array.isArray(m.pins)?m.pins.map(pinText).filter(Boolean).join(' / '):'';
+  const vth=m=>m.k==='v'?(m.id?`<img src="${esc(thumb(m,200))}" alt="">`:'🎬'):`<img src="${esc(thumb(m,200))}" alt="">`;
+  if(x.kind==='note')return {th:'⚠',tag:tagHtml('注意点'),s:t('ord_note')+'：'+snip(x.text)};
+  if(x.kind==='cm')return {th:vth(x.m),tag:tagHtml('注意点'),s:snip(trPlain(r,'body'))||pinTxt(x.m),d:r.date};
+  if(x.kind==='ct')return {th:'⚠',tag:tagHtml('注意点'),s:snip(trPlain(r,'body')),d:r.date};
+  if(x.kind==='bm')return {th:vth(x.m),tag:tagHtml('不良'),s:snip(trPlain(r,'body'))||pinTxt(x.m),d:r.date};
+  if(x.kind==='bt')return {th:'✕',tag:tagHtml('不良'),s:snip(trPlain(r,'body')),d:r.date};
+  if(x.kind==='last'){const ms=parseMedia(r.media);return {th:ms.length?vth(ms[0]):'⚙',tag:`<span class="tag t-作業">⚙ ${esc(t('last'))}</span>`,
+    s:[r.cond,r.machine,trPlain(r,'body')].map(snip).filter(Boolean).join(' · ')+(ms.length?'（'+t('ord_photos').replace('{n}',ms.length)+'）':''),d:r.date}}
+  return {th:'≡',tag:`<span class="tag t-記録">≡ ${esc(t('hist'))}</span>`,s:t('ord_hist').replace('{n}',x.n||0)};
+}
+function renderOrd(moved){
+  const by=new Map(ordItems.map(x=>[x.key,x])), n=ordKeys.length;
+  ordList.innerHTML=n?ordKeys.map((k,i)=>{const x=by.get(k),f=ordInfo(x);
+    return `<div class="ord-row${k===moved?' moved':''}" data-k="${esc(k)}"><span class="ord-h" aria-label="つかんで動かす">≡</span><span class="ord-no">${i+1}</span>
+      <span class="ord-th">${f.th}</span><div class="ord-x">${f.tag}<span class="s">${esc(f.s||'—')}</span>${f.d?`<span class="d">${esc(f.d)}</span>`:''}</div>
+      <button type="button" class="ord-b" ${i?'':'disabled'} onclick="ordMove(${i},-1)" aria-label="上へ">▲</button><button type="button" class="ord-b" ${i<n-1?'':'disabled'} onclick="ordMove(${i},1)" aria-label="下へ">▼</button></div>`}).join('')
+    :`<div class="hint" style="padding:12px 4px">${esc(t('ord_none'))}</div>`;
+}
+function ordMove(i,d){const j=i+d;if(j<0||j>=ordKeys.length)return;const k=ordKeys[i];[ordKeys[i],ordKeys[j]]=[ordKeys[j],ordKeys[i]];renderOrd(k)}
+function ordReset(){ordKeys=ordDefault.slice();renderOrd()}
+/* ≡ をつかんで上下に動かす（指でもマウスでも） */
+ordList.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.ord-h');if(!h)return;e.preventDefault();
+  const row=h.closest('.ord-row'),sheet=ordList.closest('.sheet');row.classList.add('drag');
+  try{h.setPointerCapture(e.pointerId)}catch(_){}
+  let y0=e.clientY,sc=sheet.scrollTop,lastY=e.clientY,timer=null;
+  const place=()=>{
+    for(let g=0;g<20;g++){const dy=lastY-y0+(sheet.scrollTop-sc),prev=row.previousElementSibling,next=row.nextElementSibling,top0=row.offsetTop;
+      if(dy<0&&prev&&-dy>prev.offsetHeight/2)ordList.insertBefore(row,prev);
+      else if(dy>0&&next&&dy>next.offsetHeight/2)ordList.insertBefore(next,row);
+      else break;
+      y0+=row.offsetTop-top0}
+    row.style.transform=`translateY(${lastY-y0+(sheet.scrollTop-sc)}px)`};
+  const edge=()=>{const b=sheet.getBoundingClientRect();const v=lastY<b.top+70?-12:lastY>b.bottom-70?12:0;if(v){sheet.scrollTop+=v;place()}};
+  const mv=ev=>{lastY=ev.clientY;place()};
+  const up=()=>{clearInterval(timer);h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+    row.style.transform='';row.classList.remove('drag');ordKeys=[...ordList.querySelectorAll('.ord-row')].map(r=>r.dataset.k);renderOrd(row.dataset.k)};
+  timer=setInterval(edge,30);
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+});
+// ≡ を下に動かしても、シートが閉じないようにする
+['touchstart','touchmove'].forEach(ev=>ordList.addEventListener(ev,e=>{if(e.target.closest('.ord-h'))e.stopPropagation()},{passive:true}));
+async function saveOrd(){
+  const p=curProduct();if(!p){closeSheet('ordDlg');return}
+  const old=orderRecs(p.pn).map(r=>r.id), isDefault=ordKeys.join('\n')===ordDefault.join('\n');
+  if(!isDefault){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:ORDER_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([{k:'order',keys:ordKeys}]),by:me()}})))return}
+  for(const id of old)if(!(await send({action:'deleteRecord',id})))break; // 消せなくても、新しい方が使われる
+  closeSheet('ordDlg');curPn=p.pn;afterLoad();toast(t('ord_saved'));
+}
+
 /* ========= 検索・言語 ========= */
 function lookup(raw){
   const n=norm(raw);if(!n)return;q.value='';q.blur();
@@ -1199,7 +1314,7 @@ function openProduct(p){
   wForm=JSON.parse(JSON.stringify(weldsOf(p)));renderWelds();
   setSeg('gauge',p.gauge||'');setSeg('gfac',p.gauge_fac||'');f_gn.value=p.gauge_n||'';f_gloc.value=p.gauge_loc||'';gPhotos=gaugePhotos(p).map(x=>({...x}));renderGauge();
   glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
-  m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();
+  m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();ordOpen.classList.toggle('hidden',!(p.pn&&findP(p.pn)));
   document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
 }
 /* チェックシートの写真 → 品番・品名・得意先・後処理・支給品を自動入力（Apps Script側で読み取り） */
@@ -1484,7 +1599,7 @@ async function importFiles(input){
       by=by||d.by||'';ps.push(...(d.products||[]));rs.push(...(d.records||[]).map(r=>({...r,by:r.by||d.by||''})))}}
   catch(e){toast('読み込めません：'+e.message);return}
   const recsFor=pn=>rs.filter(r=>norm(r.pn)===norm(pn));
-  const key=r=>norm(r.pn)+'|'+(r.type===M3D_TYPE?'#3d':String(r.body||'').trim());
+  const key=r=>norm(r.pn)+'|'+(r.type===M3D_TYPE?'#3d':r.type===ORDER_TYPE?'#order':String(r.body||'').trim());
   const have=new Set(records.map(key));
   const plan=[],skip=[];
   for(const p of ps){if(!p.pn)continue;const ex=findP(p.pn);
