@@ -140,6 +140,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .m3-wrap{flex:none;width:min(42%,320px);display:flex;flex-direction:column;gap:6px}
 .m3-box{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1c2535,#0d121b);border:1px solid rgba(255,255,255,.12);touch-action:none}
 .m3-box canvas{display:block;touch-action:none}
+.m3-why{display:block;margin-top:4px;font-size:11px;opacity:.6}
 .m3-msg{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;opacity:.6;text-align:center;padding:8px;pointer-events:none}
 .m3-tools{position:absolute;right:6px;top:6px;display:flex;gap:6px;z-index:2}
 .m3-tools button{width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,.45);font-size:17px;font-weight:900;display:grid;place-items:center}
@@ -1022,7 +1023,7 @@ function loadModel(m){
   return m3Data[id]=(async()=>{
     const ck='shiji_3d_'+id;let txt=null;try{txt=localStorage.getItem(ck)}catch(e){}
     if(!txt){if(!GAS_URL)throw new Error('no data');
-      const d=await(await fetch(GAS_URL+'?img='+encodeURIComponent(id))).json();if(!d.ok)throw new Error(d.error);
+      const d=await(await fetch(GAS_URL+'?img='+encodeURIComponent(id))).json();if(!d.ok)throw new Error(d.error);if(!d.b64)throw new Error('file');
       const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
       txt=new TextDecoder().decode(u);try{if(txt.length<2e6)localStorage.setItem(ck,txt)}catch(e){}}
     const data=JSON.parse(txt);if(!isModel(data))throw new Error(t('m3d_bad'));return data;
@@ -1060,7 +1061,8 @@ async function mount3d(box,m){
     const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();render()};
     const ro=new ResizeObserver(size);ro.observe(box);
     v3={box,m,scene,cam,ren,ctl,ro,home:()=>{home();render()}};size();v3.home();
-  }catch(e){if(box.isConnected&&box.dataset.tok===token){msg.style.display='';msg.textContent=t('m3d_fail')}}
+  }catch(e){if(box.isConnected&&box.dataset.tok===token){msg.style.display='';msg.textContent=t('m3d_fail');
+    const why=document.createElement('small');why.className='m3-why';why.textContent=String(e&&e.message||e).slice(0,80);msg.appendChild(why)}}
 }
 function setup3d(){ // トップのカードの小窓（見えている時だけ）
   if(!m3Dlg.classList.contains('hidden'))return;
@@ -1076,6 +1078,7 @@ function open3d(pn){const p=findP(pn),m3=p&&model3dOf(p.pn);if(!m3)return;
 function close3d(){m3Dlg.classList.add('hidden');dispose3d();m3Big.querySelectorAll('canvas').forEach(c=>c.remove());setup3d()}
 /* 編集画面：立体図のファイルを付ける・外す（保存した時に反映） */
 let m3Pending=null;
+const M3D_INLINE=44000;
 function renderM3Edit(){const p=findP(fmtPn(f_pn.value)),has=!!(p&&model3dOf(p.pn));
   m3State.textContent=m3Pending&&m3Pending.data?`${m3Pending.name}（${t('m3d_willadd')}）`:m3Pending&&m3Pending.remove?(has?`${t('m3d_nofile')}（${t('m3d_willrm')}）`:t('m3d_nofile')):has?'🧊 '+t('m3d_has'):t('m3d_nofile');
   m3Rm.classList.toggle('hidden',!((has&&!(m3Pending&&m3Pending.remove))||(m3Pending&&m3Pending.data)))}
@@ -1083,7 +1086,8 @@ async function pick3d(input){const f=input.files[0];input.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!isModel(d))throw 0;m3Pending={data:d,name:f.name};renderM3Edit()}catch(e){toast(t('m3d_bad'))}}
 async function upload3d(pn,data){
   const name=`${fmtPn(pn)}_立体図_${today()}.json`;
-  if(!GAS_URL)return {k:'3d',id:'local'+Date.now().toString(36),name,data};
+  // 小さい立体図は記録の中にそのまま入れる（シートの1マスは5万文字まで。ファイル経由だと今のApps Scriptでは読み出せない）
+  if(!GAS_URL||JSON.stringify(data).length<=M3D_INLINE)return {k:'3d',id:'in'+Date.now().toString(36),name,data};
   const u=new TextEncoder().encode(JSON.stringify(data));let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
   const d=await post({action:'upload',name,mime:'application/json',b64:btoa(bin)});return {k:'3d',id:d.id,name};
 }
