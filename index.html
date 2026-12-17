@@ -707,13 +707,13 @@ Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図�
   m3d_hint:'1本指で回す・2本指で拡大',m3d_loading:'立体図を読み込み中…',m3d_fail:'立体図を読み込めませんでした',v_立体図:'立体図',
   m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
   m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る'});
-Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、どのiPadでも同じになります',
+Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
-  ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',v_並び順:'並び順'});
+  ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
 Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi vuốt',ord_hint:'Bấm ▲▼ hoặc giữ ≡ kéo lên xuống, rồi bấm Lưu. Thứ tự được lưu theo từng 品番',
-  ord_first:'Trang đầu (luôn đầu tiên)',ord_last:'Đã xác nhận (luôn cuối)',ord_reset:'Thứ tự ban đầu',ord_saved:'Đã lưu thứ tự',ord_none:'Không có trang để đổi',ord_note:'Lưu ý (dài)',ord_photos:'{n} ảnh'});
+  ord_first:'Trang đầu (luôn đầu tiên)',ord_last:'Đã xác nhận (luôn cuối)',ord_reset:'Thứ tự ban đầu',ord_saved:'Đã lưu thứ tự',ord_none:'Không có trang để đổi',ord_note:'Lưu ý (dài)',ord_photos:'{n} ảnh',ord_hist:'Danh sách ghi chép ({n})'});
 Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Urutan disimpan per 品番',
-  ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto'});
+  ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto',ord_hist:'Daftar catatan ({n})'});
 Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
   m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn'});
 Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana buatan AI, hanya untuk memahami bentuk. Ukuran dan bentuk belum tentu benar. Jangan dipercaya begitu saja, selalu periksa gambar teknik.',
@@ -811,7 +811,7 @@ function pagesFor(p){
     :items.push({key:r.id,kind:'bt',r,html:()=>textCard(p,'不良',tr(r,'body')||'—',r)})});
   // 前回の仕上がり・前回の作業（新しい作業記録に入れ替わるので、まとめて1つとして動かす）
   if(last)items.push({key:'last',kind:'last',r:last,html:()=>parseMedia(last.media).map(m=>mediaCard(p,last,m,`<span class="tag t-作業">${esc(t('last_photo'))}</span>`)).join('')+workCard(p,last)});
-  if(recs.length)items.push({key:'hist',kind:'hist',html:()=>histCard(p,recs)});
+  if(recs.length)items.push({key:'hist',kind:'hist',n:recs.length,html:()=>histCard(p,recs)});
   const nCheck=items.filter(x=>x.kind==='cm'||x.kind==='ct').length+bad.length;
   return {items,badN:bad.length,longNote,nCheck};
 }
@@ -1180,7 +1180,7 @@ function ordInfo(x){
   if(x.kind==='bt')return {th:'✕',tag:tagHtml('不良'),s:snip(trPlain(r,'body')),d:r.date};
   if(x.kind==='last'){const ms=parseMedia(r.media);return {th:ms.length?vth(ms[0]):'⚙',tag:`<span class="tag t-作業">⚙ ${esc(t('last'))}</span>`,
     s:[r.cond,r.machine,trPlain(r,'body')].map(snip).filter(Boolean).join(' · ')+(ms.length?'（'+t('ord_photos').replace('{n}',ms.length)+'）':''),d:r.date}}
-  return {th:'≡',tag:`<span class="tag t-記録">≡ ${esc(t('hist'))}</span>`,s:''};
+  return {th:'≡',tag:`<span class="tag t-記録">≡ ${esc(t('hist'))}</span>`,s:t('ord_hist').replace('{n}',x.n||0)};
 }
 function renderOrd(moved){
   const by=new Map(ordItems.map(x=>[x.key,x])), n=ordKeys.length;
