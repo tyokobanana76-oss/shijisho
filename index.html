@@ -135,6 +135,36 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .chip.ok .v{color:#4ade80} .chip.warn .v{color:var(--warn)}
 .chip.ng{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5)} .chip.ng .v{color:#f87171}
 .chip .v.dim{opacity:.35;font-weight:700}
+.hero-top{display:flex;gap:16px;align-items:flex-start}.hero-id{flex:1;min-width:0}
+/* 立体図（AIの参考図）：トップのカードで指で回せる */
+.m3-wrap{flex:none;width:min(42%,320px);display:flex;flex-direction:column;gap:6px}
+.m3-box{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1c2535,#0d121b);border:1px solid rgba(255,255,255,.12);touch-action:none}
+.m3-box canvas{display:block;touch-action:none}
+.m3-msg{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;opacity:.6;text-align:center;padding:8px;pointer-events:none}
+.m3-tools{position:absolute;right:6px;top:6px;display:flex;gap:6px;z-index:2}
+.m3-tools button{width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,.45);font-size:17px;font-weight:900;display:grid;place-items:center}
+.m3-cap{position:absolute;left:8px;top:7px;font-size:12px;font-weight:900;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:99px;pointer-events:none}
+.m3-hint{position:absolute;left:8px;bottom:6px;font-size:11px;opacity:.6;pointer-events:none}
+.m3-note{font-size:11.5px;line-height:1.4;color:#fde68a;font-weight:700}
+.m3-btn{display:none;align-items:center;gap:6px;background:#1c2535;border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:12px;font-size:15px;font-weight:900;white-space:nowrap}
+.c-hero.has3d .pn{font-size:clamp(30px,4.4vw,46px)}
+@media (max-width:600px){.c-hero .m3-wrap{position:absolute;right:calc(12px + var(--sr));top:calc(62px + var(--st));width:auto}.m3-box,.m3-note{display:none}.m3-btn{display:inline-flex}.c-hero.has3d .pn{font-size:30px}}
+/* iPadを横にした時は、右の空いている所に大きく出す */
+@media (min-width:1130px) and (orientation:landscape){
+  .c-hero.has3d .pn{font-size:clamp(36px,7.4vw,68px)}
+  .c-hero .m3-wrap{position:absolute;top:calc(76px + var(--st));bottom:calc(64px + var(--sb));right:calc(110px + var(--sr));width:auto;left:calc(28px + var(--sl) + 784px)}
+  .c-hero .m3-box{flex:1;height:auto}
+  .m3-note{font-size:13px}
+}
+#m3Dlg{position:fixed;inset:0;z-index:35;background:#05080d;display:flex;flex-direction:column}
+#m3Dlg .m3-head{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--st)) calc(14px + var(--sr)) 10px calc(14px + var(--sl))}
+#m3Dlg .m3-head b{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#m3Dlg .m3-head button{min-width:44px;height:44px;border-radius:12px;background:#1c2535;font-size:18px;font-weight:900;padding:0 12px}
+#m3Dlg .m3-box{flex:1;height:auto;border-radius:0;border:0}
+#m3Dlg .m3-note{font-size:14px;padding:10px calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl));background:#2a2206;border-top:2px solid var(--warn)}
+.m3-edit{display:flex;align-items:center;gap:10px;background:#0b0f1a;border:1px solid #1f2937;border-radius:12px;padding:10px 12px;font-weight:700}
+.m3-edit span{flex:1;min-width:0}
+.m3-edit button{background:#3f1d1d;color:#fca5a5;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:900}
 .hero-caution{border-left:5px solid var(--warn);padding:4px 0 4px 16px;font-size:clamp(18px,2.8vw,22px);font-weight:700;white-space:pre-wrap}
 @media (max-width:600px){.chips{grid-template-columns:repeat(3,1fr)} .chip{padding:9px 10px} .chip .k{font-size:11px} .c-hero .inner{gap:10px} .welds .weld{padding:10px 14px} .weld{gap:12px} .weld .ic{width:40px;height:40px;font-size:20px;border-radius:12px} .weld .wt{font-size:17px} .weld .ws{font-size:13px} .weld .cur .v{font-size:30px} .weld .cur .k{font-size:10px;margin-bottom:2px} .mline{padding-left:52px;font-size:12px} .mline b{font-size:14px} .pn{font-size:30px} .pname{font-size:16px} .hand{font-size:22px;padding:12px 16px} .gauge{padding:10px 16px;gap:8px} .wnote{display:none} .c-hero .corner{display:none} .c-hero .swipe-hint{bottom:calc(6px + var(--sb))} .gauge .gcam{font-size:13px;padding:5px 10px} .postrow{padding:10px 16px} .postrow .ppv{font-size:17px} .postrow.prio .hk{display:none} .postrow.prio{gap:10px} .hero-caution{font-size:16px} .c-hero{padding-top:calc(60px + var(--st))}}
 .swipe-hint{position:absolute;left:0;right:0;bottom:calc(44px + var(--sb));text-align:center;font-size:13px;opacity:.6;animation:bob 1.8s infinite}
@@ -157,7 +187,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .media-cap .txt{font-size:18px;margin-top:4px;white-space:pre-wrap}
 .media-cap .meta{font-size:12px;opacity:.6;margin-top:6px}
 .tag{display:inline-block;font-size:13px;font-weight:900;padding:3px 10px;border-radius:8px;margin-right:6px;vertical-align:middle}
-.t-注意点{background:var(--warn);color:#000} .t-作業{background:var(--blue)} .t-不良{background:var(--ng)} .t-メモ{background:#475569}
+.t-注意点{background:var(--warn);color:#000} .t-作業{background:var(--blue)} .t-不良{background:var(--ng)} .t-メモ{background:#475569} .t-立体図{background:#0e7490}
 
 /* カード：前回の作業 */
 .c-work{background:radial-gradient(100% 70% at 100% 0%,#0c2a52 0%,#050b16 70%)}
@@ -488,6 +518,10 @@ body.bare .c-media .vsub{opacity:0!important}
   </div>
   <label data-t="tap"></label>
   <div class="seg" data-field="tap"><button type="button" data-v="可"></button><button type="button" data-v="一部可"></button><button type="button" data-v="不可"></button><button type="button" data-v="未確認"></button></div>
+  <div id="m3Field" class="hidden"><label data-t="m3d_field"></label>
+    <div class="m3-edit"><span id="m3State"></span><button type="button" id="m3Rm" onclick="m3Pending={remove:true};renderM3Edit()" data-t="m3d_remove"></button></div>
+    <label class="photo-btn" style="margin-top:8px!important">🧊 <span data-t="m3d_add"></span><input type="file" accept=".json,application/json" onchange="pick3d(this)"></label>
+    <div class="hint" data-t="m3d_hint2"></div></div>
   <label data-t="caution"></label><textarea id="f_note"></textarea>
   <div class="hint" data-t="lang_hint"></div>
   <label data-t="f_cust"></label><input id="f_cust" list="custList">
@@ -495,6 +529,11 @@ body.bare .c-media .vsub{opacity:0!important}
   <label data-t="by"></label><input id="f_by" list="staffList" required>
   <div class="row"><button type="button" class="b-sub" onclick="closeSheet('prodDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
 </form></div>
+
+<!-- 立体図を大きく見る -->
+<div id="m3Dlg" class="hidden"><div class="m3-head"><b id="m3Title"></b><button type="button" onclick="reset3d()" aria-label="向きを戻す">⟲</button><button type="button" onclick="close3d()">✕</button></div>
+  <div class="m3-box" id="m3Big"><div class="m3-msg"></div><div class="m3-hint" data-t="m3d_hint"></div></div>
+  <div class="m3-note">⚠ <span data-t="m3d_note"></span></div></div>
 
 <!-- 記録 -->
 <div id="recDlg" class="overlay hidden"><form class="sheet" onsubmit="event.preventDefault();saveRecord()"><div class="grab"></div>
@@ -633,6 +672,14 @@ const T = {
     supply:'Barang pelanggan (支給品)',machining:'Part permesinan',cnt:'kali',wsub_スポット:'Tipe mesin',wsub_半自動:'Diameter kawat',wsub_ファイバー:'Merek',
     v_スポット:'Las titik (スポット)',v_TIG:'Las TIG',v_半自動:'Las semi-otomatis (半自動)',v_ファイバー:'Las laser fiber',v_テーブルスポット:'Las titik meja',v_有:'Ada',v_無:'Tidak',prio:'Prioritas',prio_note:'Proses akhir butuh waktu lama',edit_ann:'Ubah catatan',hint_hide:'Ketuk untuk lihat gambar saja',hint_show:'Ketuk untuk tampilkan catatan'}
 };
+Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図です。どんな形かをつかむためのもので、寸法や形が正しいとは限りません。信用せず、必ず図面で確認してください。',
+  m3d_hint:'1本指で回す・2本指で拡大',m3d_loading:'立体図を読み込み中…',m3d_fail:'立体図を読み込めませんでした',v_立体図:'立体図',
+  m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
+  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_big:'大きく見る'});
+Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
+  m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn'});
+Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana buatan AI, hanya untuk memahami bentuk. Ukuran dan bentuk belum tentu benar. Jangan dipercaya begitu saja, selalu periksa gambar teknik.',
+  m3d_hint:'1 jari: putar・2 jari: perbesar',m3d_loading:'Memuat gambar 3D…',m3d_fail:'Gambar 3D tidak bisa dimuat',v_立体図:'Gambar 3D (立体図)',m3d_big:'Lihat besar'});
 
 /* ========= データ ========= */
 let products=[],records=[],pending=[],curPn=null;
@@ -751,8 +798,9 @@ function weldPanel(p){
 function heroCard(p,badN,longNote,nCheck){
   const hand=p.hand||'未確認';
   const tapC={可:'ok',一部可:'warn',不可:'ng'}[p.tap]||'';
-  return `<section class="card c-hero" data-pn="${esc(p.pn)}"><div class="inner">
-    <div>${isPrio(p.post)?`<span class="prio-ribbon">⏱ ${esc(t('prio'))}：${esc(trPlain(p,'post'))}</span>`:''}<div class="h-label">${esc(t('pn_label'))}</div><div class="pn">${esc(p.pn)}</div><div class="pname">${esc(p.name)}</div></div>
+  const m3=model3dOf(p.pn);
+  return `<section class="card c-hero${m3?' has3d':''}" data-pn="${esc(p.pn)}"><div class="inner">
+    <div class="hero-top"><div class="hero-id">${isPrio(p.post)?`<span class="prio-ribbon">⏱ ${esc(t('prio'))}：${esc(trPlain(p,'post'))}</span>`:''}<div class="h-label">${esc(t('pn_label'))}</div><div class="pn">${esc(p.pn)}</div><div class="pname">${esc(p.name)}</div></div>${m3?m3dBox(p,m3):''}</div>
     ${gaugePanel(p)}
     <div class="panel hand h-${esc(hand)}"><span class="hk">${esc(t('hand'))}</span>${hand==='勝手反対'?'⚠ ':''}${esc(tv(hand))}</div>
     ${weldPanel(p)}
@@ -893,7 +941,7 @@ function histCard(p,recs){
   return `<section class="card c-hist" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
     <div class="big-label" style="font-size:24px">≡ ${esc(t('hist'))}</div>
     ${recs.slice(0,7).map(r=>`<div class="hist-row"><span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>
-      <div style="flex:1;min-width:0"><div>${esc([r.cond,r.machine].filter(Boolean).join(' · '))} ${esc(trPlain(r,'body'))}</div><div class="d">${esc(r.date)} · ${esc(r.by)}${parseMedia(r.media).length?' · 📷'+parseMedia(r.media).length:''}</div></div>
+      <div style="flex:1;min-width:0"><div>${esc([r.cond,r.machine].filter(Boolean).join(' · '))} ${esc(trPlain(r,'body'))}</div><div class="d">${esc(r.date)} · ${esc(r.by)}${r.type===M3D_TYPE?' · 🧊':parseMedia(r.media).length?' · 📷'+parseMedia(r.media).length:''}</div></div>
       <button class="x" onclick="event.stopPropagation();askDelete('${esc(r.id)}')">${esc(t('delete'))}</button></div>`).join('')}
     </div></section>`;
 }
@@ -929,7 +977,7 @@ function buildFeed(pn,notFoundPn){
     .replace('</div></section>',`<button class="pill" style="margin-top:14px" onclick="openProduct({pn:'${esc(notFoundPn)}'})">${esc(t('nf_btn'))}</button></div></section>`);
   else if(p) feed.innerHTML=cardsFor(p).join('');
   else feed.innerHTML=homeCard();
-  curPn=p?p.pn:(notFoundPn?null:null);feed.scrollTop=0;requestAnimationFrame(fitAll);observe();
+  curPn=p?p.pn:(notFoundPn?null:null);feed.scrollTop=0;requestAnimationFrame(()=>{fitAll();setup3d()});observe();
   document.querySelectorAll('#rail .pa').forEach(b=>b.classList.toggle('dis',!curProduct()));
 }
 /* 動画は見えている時だけ再生・位置インジケータ */
@@ -947,6 +995,106 @@ function updateDots(card){
   if(!card.dataset.pn||same.length<2){dots.classList.remove('show');return}
   dots.innerHTML=same.map(c=>`<i class="${c===card?'on':''}"></i>`).join('');dots.classList.add('show');
   clearTimeout(dotsTimer);dotsTimer=setTimeout(()=>dots.classList.remove('show'),1800);
+}
+
+/* ========= 立体図（AIの参考図） =========
+   記録の種類「立体図」の写真欄に {k:'3d',id} を入れ、中身（three.js の JSON、format:'shijisho-3d'）はドライブの写真フォルダに置く。
+   立体図がある品番だけ、トップのカードに指で回せる立体図を出す。three.js は立体図がある時だけ読み込む */
+const M3D_TYPE='立体図';
+function model3dOf(pn){for(const r of recsOf(pn)){if(r.type!==M3D_TYPE)continue;const m=parseMedia(r.media).find(x=>x.k==='3d');if(m)return {r,m}}return null}
+function m3dBox(p,m3){const id=esc(m3.m.id||'');
+  return `<div class="m3-wrap"><div class="m3-box" data-id="${id}"><div class="m3-msg">${esc(t('m3d_loading'))}</div><span class="m3-cap">🧊 ${esc(t('m3d'))}</span>
+    <div class="m3-tools"><button type="button" onclick="reset3d()" aria-label="向きを戻す">⟲</button><button type="button" onclick="open3d('${esc(p.pn)}')" aria-label="${esc(t('m3d_big'))}">⤢</button></div>
+    <div class="m3-hint">${esc(t('m3d_hint'))}</div></div>
+    <button type="button" class="m3-btn" onclick="open3d('${esc(p.pn)}')">🧊 ${esc(t('m3d'))}</button>
+    <div class="m3-note">⚠ ${esc(t('m3d_note'))}</div></div>`}
+const isModel=d=>!!d&&d.format==='shijisho-3d'&&!!d.object;
+let threeP=null;
+function loadThree(){return threeP||(threeP=(async()=>{
+  const add=src=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ng(new Error('読み込めません '+src));document.head.appendChild(s)});
+  if(!window.THREE)await add('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+  if(!THREE.OrbitControls)await add('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
+})().catch(e=>{threeP=null;throw e}))}
+const m3Data={};
+function loadModel(m){
+  if(m.data)return Promise.resolve(m.data); // デモ・保存前
+  const id=m.id;if(m3Data[id])return m3Data[id];
+  return m3Data[id]=(async()=>{
+    const ck='shiji_3d_'+id;let txt=null;try{txt=localStorage.getItem(ck)}catch(e){}
+    if(!txt){if(!GAS_URL)throw new Error('no data');
+      const d=await(await fetch(GAS_URL+'?img='+encodeURIComponent(id))).json();if(!d.ok)throw new Error(d.error);
+      const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      txt=new TextDecoder().decode(u);try{if(txt.length<2e6)localStorage.setItem(ck,txt)}catch(e){}}
+    const data=JSON.parse(txt);if(!isModel(data))throw new Error(t('m3d_bad'));return data;
+  })().catch(e=>{delete m3Data[id];throw e});
+}
+let v3=null; // 表示中の立体図（WebGLは数に限りがあるので、いつも1つだけ。使い終わったら捨てる）
+function dispose3d(){if(!v3)return;const v=v3;v3=null;
+  try{v.ro.disconnect();v.ctl.dispose();v.scene.traverse(o=>{o.geometry&&o.geometry.dispose();[].concat(o.material||[]).forEach(m=>m.dispose())});
+    v.ren.dispose();v.ren.forceContextLoss&&v.ren.forceContextLoss();v.ren.domElement.remove()}catch(e){}}
+async function mount3d(box,m){
+  dispose3d();const msg=box.querySelector('.m3-msg');msg.textContent=t('m3d_loading');msg.style.display='';
+  const token=box.dataset.tok=String(Math.random());
+  try{
+    const [,data]=await Promise.all([loadThree(),loadModel(m)]);
+    if(!box.isConnected||box.dataset.tok!==token)return;
+    dispose3d();
+    const obj=new THREE.ObjectLoader().parse(data.object);
+    const meshes=[];obj.traverse(o=>{if(o.isMesh)meshes.push(o)});
+    const edgeM=new THREE.LineBasicMaterial({color:0x1f2633});
+    for(const o of meshes){[].concat(o.material).forEach(mt=>{mt.side=THREE.DoubleSide});
+      if(!(o.userData&&o.userData.noEdges))o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),edgeM))}
+    const scene=new THREE.Scene(),root=new THREE.Group();root.add(obj);scene.add(root);
+    obj.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(obj),c=bb.getCenter(new THREE.Vector3()),r=Math.max(1,bb.getBoundingSphere(new THREE.Sphere()).radius);
+    obj.position.sub(c);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8090a0,0.8));
+    const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(1.5,2.5,2).multiplyScalar(r);scene.add(sun);
+    const sun2=new THREE.DirectionalLight(0xffffff,0.25);sun2.position.set(-2,-.8,-1.5).multiplyScalar(r);scene.add(sun2);
+    const cam=new THREE.PerspectiveCamera(35,1,r/100,r*40);
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    box.prepend(ren.domElement);msg.style.display='none';
+    const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.minDistance=r*.6;ctl.maxDistance=r*12;ctl.rotateSpeed=.8;
+    const home=()=>{const v=THREE.MathUtils.degToRad(cam.fov),h=2*Math.atan(Math.tan(v/2)*cam.aspect);
+      cam.position.set(1,.62,1.15).normalize().multiplyScalar(r/Math.sin(Math.min(v,h)/2)*1.05);ctl.target.set(0,0,0);ctl.update()};
+    const render=()=>ren.render(scene,cam);ctl.addEventListener('change',render);
+    const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();render()};
+    const ro=new ResizeObserver(size);ro.observe(box);
+    v3={box,m,scene,cam,ren,ctl,ro,home:()=>{home();render()}};size();v3.home();
+  }catch(e){if(box.isConnected&&box.dataset.tok===token){msg.style.display='';msg.textContent=t('m3d_fail')}}
+}
+function setup3d(){ // トップのカードの小窓（見えている時だけ）
+  if(!m3Dlg.classList.contains('hidden'))return;
+  const box=feed.querySelector('.c-hero .m3-box');
+  if(!box||!box.offsetWidth){if(v3&&!v3.box.isConnected||v3&&!v3.box.offsetWidth)dispose3d();return}
+  if(v3&&v3.box===box)return;
+  const p=findP(feed.querySelector('.c-hero').dataset.pn),m3=p&&model3dOf(p.pn);if(m3)mount3d(box,m3.m);
+}
+let m3T;addEventListener('resize',()=>{clearTimeout(m3T);m3T=setTimeout(setup3d,250)});
+function reset3d(){v3&&v3.home()}
+function open3d(pn){const p=findP(pn),m3=p&&model3dOf(p.pn);if(!m3)return;
+  m3Title.textContent=`🧊 ${t('m3d')}　${p.pn}　${p.name||''}`;m3Dlg.classList.remove('hidden');mount3d(m3Big,m3.m)}
+function close3d(){m3Dlg.classList.add('hidden');dispose3d();m3Big.querySelectorAll('canvas').forEach(c=>c.remove());setup3d()}
+/* 編集画面：立体図のファイルを付ける・外す（保存した時に反映） */
+let m3Pending=null;
+function renderM3Edit(){const p=findP(fmtPn(f_pn.value)),has=!!(p&&model3dOf(p.pn));
+  m3State.textContent=m3Pending&&m3Pending.data?`${m3Pending.name}（${t('m3d_willadd')}）`:m3Pending&&m3Pending.remove?(has?`${t('m3d_nofile')}（${t('m3d_willrm')}）`:t('m3d_nofile')):has?'🧊 '+t('m3d_has'):t('m3d_nofile');
+  m3Rm.classList.toggle('hidden',!((has&&!(m3Pending&&m3Pending.remove))||(m3Pending&&m3Pending.data)))}
+async function pick3d(input){const f=input.files[0];input.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!isModel(d))throw 0;m3Pending={data:d,name:f.name};renderM3Edit()}catch(e){toast(t('m3d_bad'))}}
+async function upload3d(pn,data){
+  const name=`${fmtPn(pn)}_立体図_${today()}.json`;
+  if(!GAS_URL)return {k:'3d',id:'local'+Date.now().toString(36),name,data};
+  const u=new TextEncoder().encode(JSON.stringify(data));let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  const d=await post({action:'upload',name,mime:'application/json',b64:btoa(bin)});return {k:'3d',id:d.id,name};
+}
+async function apply3d(pn,by){ // 新しい立体図を足してから、古い立体図の記録を消す
+  const old=recsOf(pn).filter(r=>r.type===M3D_TYPE).map(r=>r.id);
+  try{if(m3Pending.data){busy(t('uploading'));const m=await upload3d(pn,m3Pending.data);busy(false);
+      const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      if(!(await send({action:'addRecord',data:{id,pn:fmtPn(pn),date:today(),type:M3D_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([m]),by}})))return false}
+    for(const id of old)if(!(await send({action:'deleteRecord',id})))return false;
+  }catch(e){busy(false);toast(t('fail')+'：'+e.message);return false}
+  m3Pending=null;return true;
 }
 
 /* ========= 検索・言語 ========= */
@@ -1040,6 +1188,7 @@ function openProduct(p){
   wForm=JSON.parse(JSON.stringify(weldsOf(p)));renderWelds();
   setSeg('gauge',p.gauge||'');setSeg('gfac',p.gauge_fac||'');f_gn.value=p.gauge_n||'';f_gloc.value=p.gauge_loc||'';gPhotos=gaugePhotos(p).map(x=>({...x}));renderGauge();
   glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();
   document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
 }
 /* チェックシートの写真 → 品番・品名・得意先・後処理・支給品を自動入力（Apps Script側で読み取り） */
@@ -1145,7 +1294,9 @@ async function saveProduct(){
     post:f_post.value.trim(),atoake:getSeg('atoake'),supply:getSeg('supply'),machining:getSeg('machining'),note:f_note.value.trim(),updated:today(),by:f_by.value.trim()};
   ls.set('shiji_me',data.by);
   try{data.gauge_photos=data.gauge==='有'?JSON.stringify(await uploadGauge(data.pn)):'[]'}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
-  if(await send({action:'saveProduct',data})){closeSheet('prodDlg');curPn=data.pn;afterLoad();toast(t('saved'))}
+  if(await send({action:'saveProduct',data})){
+    if(m3Pending&&!(await apply3d(data.pn,data.by)))return;
+    closeSheet('prodDlg');curPn=data.pn;afterLoad();toast(t('saved'))}
 }
 function openRecord(photoFirst){
   if(!curProduct())return;
@@ -1322,7 +1473,7 @@ async function importFiles(input){
       by=by||d.by||'';ps.push(...(d.products||[]));rs.push(...(d.records||[]).map(r=>({...r,by:r.by||d.by||''})))}}
   catch(e){toast('読み込めません：'+e.message);return}
   const recsFor=pn=>rs.filter(r=>norm(r.pn)===norm(pn));
-  const key=r=>norm(r.pn)+'|'+String(r.body||'').trim();
+  const key=r=>norm(r.pn)+'|'+(r.type===M3D_TYPE?'#3d':String(r.body||'').trim());
   const have=new Set(records.map(key));
   const plan=[],skip=[];
   for(const p of ps){if(!p.pn)continue;const ex=findP(p.pn);
@@ -1348,6 +1499,7 @@ async function importFiles(input){
       for(let i=0;i<x.recs.length;i++){const r=x.recs[i];busy(`取り込み中 ${++done}/${total}`);
         const media=[];
         for(const ph of (r.photos||[])){const d=await post({action:'upload',name:`${pn}_${r.date||today()}_import.jpg`,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,w:ph.w,h:ph.h})}
+        if(r.model){if(!isModel(r.model))throw new Error(t('m3d_bad'));media.push(await upload3d(pn,r.model))}
         // 新しい順に並ぶので、手順の1番目ほど大きいidにして上に出す
         const id=(base+x.recs.length-i).toString(36)+'i'+norm(pn).slice(-4).toLowerCase();
         last=await post({action:'addRecord',data:{id,pn,date:r.date||today(),type:r.type||'注意点',machine:r.machine||'',cond:r.cond||'',body:r.body||'',media:media.length?JSON.stringify(media):'',by:r.by||by}})}
