@@ -265,6 +265,9 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .sheet input:focus,.sheet textarea:focus{outline:none;border-color:var(--blue)}
 .sheet textarea{min-height:100px;resize:vertical}
 .hint{font-size:12px;opacity:.5;margin-top:4px}
+.tr2{margin-top:6px}.tr2>summary,.trp>summary{font-size:13px;color:#93c5fd;cursor:pointer;padding:6px 0;list-style:none}.tr2>summary::-webkit-details-marker,.trp>summary::-webkit-details-marker{display:none}
+.tr2 .trl{font-size:12px;opacity:.7;margin-top:6px}.sheet textarea.trt{min-height:56px;font-size:16px}
+.trp textarea{min-height:40px!important;font-size:14px!important;margin-top:4px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{flex:1;padding:13px 6px;border-radius:14px;background:#1f2937;font-weight:700;font-size:16px;border:2px solid transparent}
 .seg button.on{border-color:var(--accent);background:rgba(255,106,26,.15);color:#ffb08a}
@@ -521,7 +524,7 @@ body.bare .c-media .vsub{opacity:0!important}
     <div class="seg" data-field="gfac"><button type="button" data-v="下鈎"></button><button type="button" data-v="上鈎"></button><button type="button" data-v="手原"></button><button type="button" data-v="野尻"></button><button type="button" data-v="本社"></button></div>
     <div style="display:grid;grid-template-columns:110px 1fr;gap:10px">
       <div><label data-t="g_n"></label><input id="f_gn" inputmode="numeric" placeholder="1"></div>
-      <div><label data-t="g_loc"></label><input id="f_gloc" list="glocList"><datalist id="glocList"></datalist></div>
+      <div><label data-t="g_loc"></label><input id="f_gloc" list="glocList"><datalist id="glocList"></datalist><details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="f_gloc_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="f_gloc_id" class="trt"></textarea></details></div>
     </div>
     <label data-t="g_photo"></label>
     <label class="photo-btn" style="margin-top:0!important">📷 <span data-t="g_add"></span><input type="file" accept="image/*" multiple onchange="addGaugePhotos(this)"></label>
@@ -532,6 +535,7 @@ body.bare .c-media .vsub{opacity:0!important}
   <button type="button" class="add-weld" onclick="wForm.push({t:'',s:'',c:''});renderWelds()" data-t="add_weld"></button>
   <div class="hint" data-t="wcur_hint"></div>
   <label data-t="post"></label><input id="f_post" list="postList">
+  <details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="f_post_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="f_post_id" class="trt"></textarea></details>
   <datalist id="postList"><option value="溶接部焼跡消去"><option value="溶接部バフ"><option value="ブラスト"><option value="メッキ"><option value="ヌリ"><option value="なし"></datalist>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
     <div><label data-t="atoake"></label><div class="seg" data-field="atoake"><button type="button" data-v="有"></button><button type="button" data-v="無"></button></div></div>
@@ -545,6 +549,7 @@ body.bare .c-media .vsub{opacity:0!important}
     <label class="photo-btn" style="margin-top:8px!important">🧊 <span data-t="m3d_add"></span><input type="file" accept=".json,application/json" onchange="pick3d(this)"></label>
     <div class="hint" data-t="m3d_hint2"></div></div>
   <label data-t="caution"></label><textarea id="f_note"></textarea>
+  <details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="f_note_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="f_note_id" class="trt"></textarea></details>
   <div class="hint" data-t="lang_hint"></div>
   <label data-t="f_cust"></label><input id="f_cust" list="custList">
   <datalist id="custList"><option value="株式会社 イシダ滋賀"><option value="(株)イシダエンジニアリング"></datalist>
@@ -582,6 +587,7 @@ body.bare .c-media .vsub{opacity:0!important}
     <label data-t="machine"></label><input id="r_machine" placeholder="下鈎_FLW / TIG 2号機">
   </div>
   <label data-t="memo"></label><textarea id="r_body"></textarea>
+  <details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="r_body_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="r_body_id" class="trt"></textarea></details>
   <div class="hint" data-t="lang_hint"></div>
   <label data-t="by"></label><input id="r_by" list="staffList" required>
   <label data-t="date"></label><input id="r_date" type="date" required>
@@ -612,7 +618,7 @@ body.bare .c-media .vsub{opacity:0!important}
     <button class="tool" onclick="closeSheet('vidDlg');ved=null" data-t="cancel"></button><button class="done" onclick="vedDone()" data-t="t_done"></button></div>
   <div class="vid-area"><video id="vedV" controls playsinline ontimeupdate="vidTick(this);vedNow()"></video><div class="vsub"></div></div>
   <div class="ann-list">
-    <div id="vedBodyBox"><label class="vlbl" data-t="vid_body"></label><textarea id="vedBody" class="vtxt"></textarea></div>
+    <div id="vedBodyBox"><label class="vlbl" data-t="vid_body"></label><textarea id="vedBody" class="vtxt"></textarea><details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="vedBody_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="vedBody_id" class="trt"></textarea></details></div>
     <button type="button" class="vadd" onclick="vedAdd()">＋ <span id="vedAddLbl"></span></button>
     <div id="vedList"></div>
     <div class="hint" style="margin-top:8px" data-t="vid_hint"></div>
@@ -649,7 +655,7 @@ const T = {
     scan_title:'品番の横のバーコードを枠に',scan_hint:'「CAD用」と書かれたバーコード',close:'閉じる',
     f_pn:'品番',f_name:'品名',f_cust:'得意先',tap:'タップ溶接',hand:'勝手',caution:'注意点',by:'記入者',cancel:'キャンセル',save:'保存',delete:'削除',
     kind:'種類',take:'撮影',choose:'アルバム',video_hint:'動画は30秒くらいまで（35MBまで）',date:'日付',machine:'溶接機',cond:'電流・条件',memo:'内容',
-    lang_hint:'何語で書いても日本語・ベトナム語・インドネシア語に自動翻訳',del_q:'この記録を削除しますか？',
+    lang_hint:'自動翻訳はしません。ベトナム語・インドネシア語は下の🌐の欄に書けます（書かなければ日本語だけ出ます）',tr_add:'ベトナム語・インドネシア語も書く',tr_short:'訳',del_q:'この記録を削除しますか？',
     add_rec:'記録を追加',new_title:'新しく登録',edit_title:'基本情報を編集',
     home_t:'作業を始める前に',home_p:'チェックシートの「CAD用」バーコードをスキャン',home_btn:'スキャンする',search_t:'品番で探す',
     nf_t:'まだ登録されていません',nf_btn:'＋ 登録する',end_t:'確認完了',end_p:'注意点を全部見ました。作業を始めよう',next_btn:'▦ 次のチェックシート',swipe_n:'上にスワイプ ・ 確認 {n}件',
@@ -668,7 +674,7 @@ const T = {
     scan_title:'Đưa mã vạch cạnh 品番 vào khung',scan_hint:'Mã vạch có chữ「CAD用」',close:'Đóng',
     f_pn:'Mã SP (品番)',f_name:'Tên SP (品名)',f_cust:'Khách hàng',tap:'タップ溶接',hand:'Chiều (勝手)',caution:'Lưu ý',by:'Người ghi',cancel:'Hủy',save:'Lưu',delete:'Xóa',
     kind:'Loại',take:'Chụp',choose:'Album',video_hint:'Video khoảng 30 giây (tối đa 35MB)',date:'Ngày',machine:'Máy hàn',cond:'Dòng điện・Điều kiện',memo:'Nội dung',
-    lang_hint:'Viết tiếng nào cũng được, tự động dịch sang Nhật・Việt・Indonesia',del_q:'Xóa ghi chép này?',
+    lang_hint:'Không tự động dịch. Có thể viết tiếng Việt・tiếng Indonesia ở ô 🌐 bên dưới (nếu không viết thì chỉ hiện tiếng Nhật)',tr_add:'Viết thêm tiếng Việt・tiếng Indonesia',tr_short:'Bản dịch',del_q:'Xóa ghi chép này?',
     add_rec:'Thêm ghi chép',new_title:'Đăng ký mới',edit_title:'Sửa thông tin',
     home_t:'Trước khi bắt đầu',home_p:'Quét mã vạch「CAD用」trên phiếu kiểm tra',home_btn:'Quét',search_t:'Tìm theo 品番',
     nf_t:'Chưa được đăng ký',nf_btn:'＋ Đăng ký',end_t:'Đã xác nhận xong',end_p:'Đã xem hết lưu ý. Bắt đầu làm việc nhé',next_btn:'▦ Phiếu tiếp theo',swipe_n:'Vuốt lên ・ {n} mục cần xem',
@@ -687,7 +693,7 @@ const T = {
     scan_title:'Arahkan barcode di samping 品番 ke kotak',scan_hint:'Barcode bertulisan「CAD用」',close:'Tutup',
     f_pn:'No. part (品番)',f_name:'Nama part (品名)',f_cust:'Pelanggan',tap:'タップ溶接',hand:'Arah (勝手)',caution:'Perhatian',by:'Penulis',cancel:'Batal',save:'Simpan',delete:'Hapus',
     kind:'Jenis',take:'Foto',choose:'Album',video_hint:'Video sekitar 30 detik (maks. 35MB)',date:'Tanggal',machine:'Mesin las',cond:'Arus・Kondisi',memo:'Isi',
-    lang_hint:'Tulis dalam bahasa apa saja, otomatis diterjemahkan ke Jepang・Vietnam・Indonesia',del_q:'Hapus catatan ini?',
+    lang_hint:'Tidak diterjemahkan otomatis. Bahasa Vietnam・Indonesia bisa ditulis di kolom 🌐 di bawah (jika tidak ditulis, hanya bahasa Jepang yang tampil)',tr_add:'Tulis juga bahasa Vietnam・Indonesia',tr_short:'Terjemahan',del_q:'Hapus catatan ini?',
     add_rec:'Tambah catatan',new_title:'Daftar baru',edit_title:'Ubah info',
     home_t:'Sebelum mulai kerja',home_p:'Scan barcode「CAD用」di lembar cek',home_btn:'Scan',search_t:'Cari 品番',
     nf_t:'Belum terdaftar',nf_btn:'＋ Daftarkan',end_t:'Selesai dicek',end_p:'Semua perhatian sudah dilihat. Ayo mulai kerja',next_btn:'▦ Lembar berikutnya',swipe_n:'Geser ke atas ・ {n} hal dicek',
@@ -753,6 +759,19 @@ function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 function busy(m){let b=document.getElementById('busy');if(m===false){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='busy';b.className='busy';document.body.appendChild(b)}b.textContent=m}
 function tr(o,f){const orig=o[f]||'';if(!orig)return '';const x=o[f+'_'+lang];return (x&&x.trim()!==orig.trim())?`${esc(x)}<div class="orig">${esc(orig)}</div>`:esc(orig)}
 function trPlain(o,f){return o[f+'_'+lang]||o[f]||''}
+/* 訳の欄（自動翻訳はしない。書いた訳だけ保存する）
+   日本語を書き換えたのに訳の欄を触っていなければ、古い訳は消す（違う内容の訳が残らないように） */
+function setTr(idp,o,f){let has=false;['vi','id'].forEach(l=>{const el=document.getElementById(idp+'_'+l);el.value=(o&&o[f+'_'+l])||'';el.dataset.orig=el.value;if(el.value)has=true});
+  document.getElementById(idp+'_vi').closest('details').open=has}
+function getTr(idp,f,ja,jaOrig){const out={[f+'_ja']:ja};['vi','id'].forEach(l=>{const el=document.getElementById(idp+'_'+l);let v=el.value.trim();
+  if(ja!==(jaOrig||'')&&v===(el.dataset.orig||'').trim())v='';out[f+'_'+l]=ja?v:''});return out}
+/* ピン・動画の脚注の訳：文を変えたのに訳を触っていなければ消す */
+function keepOrig(x){if(x._orig===undefined){x._orig=x.text||'';x._ovi=x.text_vi||'';x._oid=x.text_id||''}}
+function fixTr(x){const txt=(x.text||'').trim(),changed=x._orig!==undefined&&x._orig!==txt;x.text=txt;
+  ['vi','id'].forEach(l=>{let v=(x['text_'+l]||'').trim();if(changed&&v===(x['_o'+l]||'').trim())v='';if(txt&&v)x['text_'+l]=v;else delete x['text_'+l]});
+  if(txt)x.text_ja=txt;else delete x.text_ja;return x}
+const trInputs=(o,i)=>`<details class="trp" ${o.text_vi||o.text_id?'open':''}><summary>🌐 ${esc(t('tr_short'))}</summary>`+
+  `<textarea data-i="${i}" data-l="vi" placeholder="Tiếng Việt">${esc(o.text_vi||'')}</textarea><textarea data-i="${i}" data-l="id" placeholder="Bahasa Indonesia">${esc(o.text_id||'')}</textarea></details>`;
 
 /* ========= 通信 ========= */
 async function loadAll(){
@@ -777,7 +796,7 @@ async function send(payload){
     if(payload.action==='addRecord')records.push(payload.data);
     if(payload.action==='deleteRecord')records=records.filter(r=>r.id!==payload.id);
     if(payload.action==='updateVideo'){const r=records.find(x=>x.id===payload.id);
-      if((r.body||'')!==payload.body){r.body=payload.body;['ja','vi','id'].forEach(l=>delete r['body_'+l])}
+      r.body=payload.body;['ja','vi','id'].forEach(l=>{r['body_'+l]=payload['body_'+l]||''});
       const ms=parseMedia(r.media);ms[payload.index].notes=payload.notes;r.media=JSON.stringify(ms)}
     if(payload.action==='updateMedia'){const r=records.find(x=>x.id===payload.id);const ms=parseMedia(r.media);Object.assign(ms[payload.index],payload.data);r.media=JSON.stringify(ms)}
     ls.set('shiji_demo',{products,records:records.map(r=>({...r,media:parseMedia(r.media).some(m=>String(m.local||'').startsWith('blob:'))?'':r.media}))});return true;
@@ -1307,6 +1326,7 @@ function renderWelds(){
     ${isMight(w)?mightFields(w,i):`<input placeholder="${esc(t('wcur'))}${WPH[w.t]?'（例 '+WPH[w.t]+'）':''}" value="${esc(w.c)}" oninput="wForm[${i}].c=this.value">`}
   </div>`}).join('');
 }
+let prodOrig={};
 function openProduct(p){
   p=p||{};prodTitle.textContent=t(p.name?'edit_title':'new_title');
   f_pn.value=p.pn||'';f_pn.readOnly=!!p.name;f_name.value=p.name||'';f_cust.value=p.cust||'';f_note.value=p.note||'';f_by.value=me();f_post.value=p.post||'';
@@ -1314,6 +1334,7 @@ function openProduct(p){
   wForm=JSON.parse(JSON.stringify(weldsOf(p)));renderWelds();
   setSeg('gauge',p.gauge||'');setSeg('gfac',p.gauge_fac||'');f_gn.value=p.gauge_n||'';f_gloc.value=p.gauge_loc||'';gPhotos=gaugePhotos(p).map(x=>({...x}));renderGauge();
   glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  prodOrig={note:p.note||'',post:p.post||'',gauge_loc:p.gauge_loc||''};setTr('f_note',p,'note');setTr('f_post',p,'post');setTr('f_gloc',p,'gauge_loc');
   m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();ordOpen.classList.toggle('hidden',!(p.pn&&findP(p.pn)));
   document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
 }
@@ -1418,6 +1439,7 @@ async function saveProduct(){
       if(w.t==='ファイバー'&&s==='マイト工業'&&w.m&&Object.values(w.m).some(Boolean))o.m=w.m;return o})),wtype:'',wsub:'',wcur:'',
     gauge:getSeg('gauge'),gauge_n:getSeg('gauge')==='有'?f_gn.value.trim():'',gauge_loc:getSeg('gauge')==='有'?f_gloc.value.trim():'',gauge_fac:getSeg('gauge')==='有'?getSeg('gfac'):'',
     post:f_post.value.trim(),atoake:getSeg('atoake'),supply:getSeg('supply'),machining:getSeg('machining'),note:f_note.value.trim(),updated:today(),by:f_by.value.trim()};
+  Object.assign(data,getTr('f_note','note',data.note,prodOrig.note),getTr('f_post','post',data.post,prodOrig.post),getTr('f_gloc','gauge_loc',data.gauge_loc,prodOrig.gauge_loc));
   ls.set('shiji_me',data.by);
   try{data.gauge_photos=data.gauge==='有'?JSON.stringify(await uploadGauge(data.pn)):'[]'}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
   if(await send({action:'saveProduct',data})){
@@ -1427,7 +1449,7 @@ async function saveProduct(){
 function openRecord(photoFirst){
   if(!curProduct())return;
   pending=[];renderPreviews();const ty=photoFirst?'注意点':'作業';setSeg('rtype',ty);r_work.classList.toggle('hidden',ty!=='作業');
-  r_date.value=today();r_machine.value='';r_cond.value='';r_body.value='';r_by.value=me();
+  r_date.value=today();r_machine.value='';r_cond.value='';r_body.value='';setTr('r_body',null,'body');r_by.value=me();
   openSheet('recDlg');if(photoFirst)document.querySelector('#recDlg input[capture]').click();
 }
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
@@ -1464,12 +1486,12 @@ function editMedia(recId,idx){
 let ved=null;
 function editVideo(recId,idx){
   const r=records.find(x=>x.id===recId);if(!r)return;const m=JSON.parse(JSON.stringify(parseMedia(r.media)[idx]||{}));
-  ved={m,ctx:{recId,idx},body:r.body||''};openVed(vidSrc(m),true);
+  ved={m,ctx:{recId,idx},body:r.body||''};setTr('vedBody',r,'body');openVed(vidSrc(m),true);
 }
 function editPendingVideo(i){const m=pending[i];m.notes=m.notes||[];ved={m,pi:i};openVed(m.url,false)}
 function openVed(src,withBody){
   setMode(0);vedV.src=src;vedBodyBox.classList.toggle('hidden',!withBody);vedBody.value=withBody?ved.body:'';
-  ved.m.notes=ved.m.notes||[];ved.m.notes.forEach(n=>{if(n._orig===undefined)n._orig=n.text||''});
+  ved.m.notes=ved.m.notes||[];ved.m.notes.forEach(keepOrig);
   openSheet('vidDlg');renderVed();vedNow();
 }
 function vedNow(){if(ved)vedAddLbl.textContent=t('vid_add').replace('{t}',fmtT(vedV.currentTime))}
@@ -1478,18 +1500,19 @@ function renderVed(){
   vedList.innerHTML=ns.map((n,i)=>`<div class="ann-item"><span class="n">${i+1}</span>
     <button type="button" class="tm" onclick="vedV.currentTime=${n.t};vedV.play()">${fmtT(n.t)}</button>
     <button type="button" class="now" title="${esc(t('vid_setnow'))}" onclick="ved.m.notes[${i}].t=+vedV.currentTime.toFixed(1);renderVed()">⟲</button>
-    <textarea data-i="${i}" placeholder="${esc(t('vid_ph'))}">${esc(n.text||'')}</textarea>
+    <div class="txt"><textarea data-i="${i}" placeholder="${esc(t('vid_ph'))}">${esc(n.text||'')}</textarea>${trInputs(n,i)}</div>
     <button type="button" class="rm" onclick="ved.m.notes.splice(${i},1);renderVed()">✕</button></div>`).join('');
-  vedList.querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{ved.m.notes[+ta.dataset.i].text=ta.value;vedV.dataset.notes=JSON.stringify(ved.m.notes.map(n=>({t:n.t,text:n.text})))});
+  vedList.querySelectorAll('textarea[data-l]').forEach(ta=>ta.oninput=()=>{ved.m.notes[+ta.dataset.i]['text_'+ta.dataset.l]=ta.value});
+  vedList.querySelectorAll('textarea:not([data-l])').forEach(ta=>ta.oninput=()=>{ved.m.notes[+ta.dataset.i].text=ta.value;vedV.dataset.notes=JSON.stringify(ved.m.notes.map(n=>({t:n.t,text:n.text})))});
 }
 function vedAdd(){vedV.pause();ved.m.notes.push({t:+vedV.currentTime.toFixed(1),text:''});renderVed();
-  const i=ved.m.notes.findIndex(n=>!n.text&&Math.abs(n.t-vedV.currentTime)<.2);const ta=vedList.querySelector(`textarea[data-i="${i}"]`)||[...vedList.querySelectorAll('textarea')].pop();ta&&ta.focus()}
-const cleanNote=n=>{const o={t:n.t,text:(n.text||'').trim()};if(n._orig===o.text)['ja','vi','id'].forEach(l=>{if(n['text_'+l])o['text_'+l]=n['text_'+l]});return o};
+  const i=ved.m.notes.findIndex(n=>!n.text&&Math.abs(n.t-vedV.currentTime)<.2);const ta=vedList.querySelector(`textarea[data-i="${i}"]:not([data-l])`)||[...vedList.querySelectorAll('textarea:not([data-l])')].pop();ta&&ta.focus()}
+const cleanNote=n=>{const x=fixTr({...n}),o={t:x.t,text:x.text};['ja','vi','id'].forEach(l=>{if(x['text_'+l])o['text_'+l]=x['text_'+l]});return o};
 async function vedDone(){
   const notes=ved.m.notes.filter(n=>(n.text||'').trim()).map(cleanNote);
   if(ved.pi!==undefined){pending[ved.pi].notes=notes;closeSheet('vidDlg');ved=null;renderPreviews();return}
   const {recId,idx}=ved.ctx,body=vedBody.value.trim();
-  if(await send({action:'updateVideo',id:recId,index:idx,body,notes})){
+  if(await send({action:'updateVideo',id:recId,index:idx,body,notes,...getTr('vedBody','body',body,ved.body)})){
     closeSheet('vidDlg');vedV.pause();ved=null;const keep=Math.round(feed.scrollTop/feed.clientHeight);buildFeed(curPn);feed.scrollTop=keep*feed.clientHeight;toast(t('saved'));
   }
 }
@@ -1503,13 +1526,14 @@ function renderAnnStage(){
 }
 function renderAnn(){
   const m=ann.m;renderAnnStage();
-  annList.innerHTML=m.pins.map((pn,i)=>`<div class="ann-item"><span class="n">${i+1}</span><div class="txt"><textarea data-i="${i}" placeholder="${esc(t('pin_ph'))}">${esc(pn.text||'')}</textarea>
+  annList.innerHTML=m.pins.map((pn,i)=>`<div class="ann-item"><span class="n">${i+1}</span><div class="txt"><textarea data-i="${i}" placeholder="${esc(t('pin_ph'))}">${esc(pn.text||'')}</textarea>${trInputs(pn,i)}
     <div class="pos">${esc(t('pos_x'))}<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="${i}" data-ax="x" value="${+(pn.x*100).toFixed(1)}">%　${esc(t('pos_y'))}<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="${i}" data-ax="y" value="${+(pn.y*100).toFixed(1)}">%</div></div>
     <label class="ref ${refSrc(pn)?'has':''}" title="${esc(t('ref'))}">${refSrc(pn)?`<img src="${esc(refSrc(pn))}">`:'📷'}<input type="file" accept="image/*" onchange="pickRef(${i},this)"></label>
     ${refSrc(pn)?`<button class="rm" title="見本写真を外す" onclick="delete ann.m.pins[${i}].ref;delete ann.m.pins[${i}]._refUrl;delete ann.m.pins[${i}]._refFile;renderAnn()">🗑</button>`:''}
     <button class="rm" onclick="annRemove(${i})">✕</button></div>`).join('')+`<div class="hint" style="margin-top:8px">${esc(t('ref_hint'))}</div>`;
-  m.pins.forEach(p=>{if(p._orig===undefined)p._orig=p.text||''});
-  annList.querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{m.pins[+ta.dataset.i].text=ta.value});
+  m.pins.forEach(keepOrig);
+  annList.querySelectorAll('textarea[data-l]').forEach(ta=>ta.oninput=()=>{m.pins[+ta.dataset.i]['text_'+ta.dataset.l]=ta.value});
+  annList.querySelectorAll('textarea:not([data-l])').forEach(ta=>ta.oninput=()=>{m.pins[+ta.dataset.i].text=ta.value});
   annList.querySelectorAll('.pos input').forEach(inp=>inp.onchange=()=>{const v=parseFloat(inp.value);if(isNaN(v))return;
     const c=Math.min(100,Math.max(0,v));inp.value=+c.toFixed(1);m.pins[+inp.dataset.i][inp.dataset.ax]=+(c/100).toFixed(4);renderAnnStage()});
 }
@@ -1524,7 +1548,7 @@ function annDown(e){
   if(annTool==='pin'){
     e.preventDefault(); // タップ後に入力欄のフォーカスが外れないように
     ann.m.pins.push({x:+x.toFixed(4),y:+y.toFixed(4),text:''});annHist.push('pin');renderAnn();
-    setTimeout(()=>{const tas=annList.querySelectorAll('textarea');const last=tas[tas.length-1];last&&last.focus();annList.scrollTop=annList.scrollHeight},0);
+    setTimeout(()=>{const tas=annList.querySelectorAll('textarea:not([data-l])');const last=tas[tas.length-1];last&&last.focus();annList.scrollTop=annList.scrollHeight},0);
   }else{
     f.setPointerCapture(e.pointerId);drawing=[[+x.toFixed(4),+y.toFixed(4)]];
     const w=+f.dataset.w,h=+f.dataset.h,svg=f.querySelector('svg');
@@ -1552,10 +1576,10 @@ async function uploadRefs(pins,pn){
     else{busy(t('uploading'));const d=await post({action:'upload',name:`${fmtPn(pn)}_${today()}_ref.jpg`,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH}}}
   busy(false);
 }
-const cleanPin=({_orig,_refFile,_refUrl,_refW,_refH,...p})=>p;
+const cleanPin=({_orig,_ovi,_oid,_refFile,_refUrl,_refW,_refH,...p})=>p;
 function annRemove(i){ann.m.pins.splice(i,1);annHist=annHist.filter(()=>true);renderAnn()}
 async function annDone(){
-  ann.m.pins.forEach(p=>{p.text=(p.text||'').trim();['ja','vi','id'].forEach(l=>{if(p['text_'+l]!==undefined&&p._orig!==p.text)delete p['text_'+l]})});
+  ann.m.pins.forEach(fixTr);
   if(!ann.ctx){closeSheet('annDlg');ann=null;renderPreviews();return}
   try{await uploadRefs(ann.m.pins,curPn)}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
   const {recId,idx}=ann.ctx, data={pins:ann.m.pins.map(cleanPin),strokes:ann.m.strokes};
@@ -1576,6 +1600,7 @@ async function saveRecord(){
   }
   const data={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pn:p.pn,date:r_date.value,type,
     machine:type==='作業'?r_machine.value.trim():'',cond:type==='作業'?r_cond.value.trim():'',body:r_body.value.trim(),media:media.length?JSON.stringify(media):'',by:r_by.value.trim()};
+  Object.assign(data,getTr('r_body','body',data.body,''));
   ls.set('shiji_me',data.by);
   if(await send({action:'addRecord',data})){closeSheet('recDlg');afterLoad();toast(t('saved'))}
 }
@@ -1624,11 +1649,11 @@ async function importFiles(input){
         last=await post({action:'saveProduct',data})}
       for(let i=0;i<x.recs.length;i++){const r=x.recs[i];busy(`取り込み中 ${++done}/${total}`);
         const media=[];
-        for(const ph of (r.photos||[])){const d=await post({action:'upload',name:`${pn}_${r.date||today()}_import.jpg`,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,w:ph.w,h:ph.h})}
+        for(const ph of (r.photos||[])){const d=await post({action:'upload',name:`${pn}_${r.date||today()}_import.jpg`,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,w:ph.w,h:ph.h,...(Array.isArray(ph.pins)&&ph.pins.length?{pins:ph.pins.map(x=>fixTr({...x}))}:{})})}
         if(r.model){if(!isModel(r.model))throw new Error(t('m3d_bad'));media.push(await upload3d(pn,r.model))}
         // 新しい順に並ぶので、手順の1番目ほど大きいidにして上に出す
         const id=(base+x.recs.length-i).toString(36)+'i'+norm(pn).slice(-4).toLowerCase();
-        last=await post({action:'addRecord',data:{id,pn,date:r.date||today(),type:r.type||'注意点',machine:r.machine||'',cond:r.cond||'',body:r.body||'',media:media.length?JSON.stringify(media):'',by:r.by||by}})}
+        last=await post({action:'addRecord',data:{id,pn,date:r.date||today(),type:r.type||'注意点',machine:r.machine||'',cond:r.cond||'',body:r.body||'',body_ja:r.body||'',body_vi:r.body?(r.body_vi||''):'',body_id:r.body?(r.body_id||''):'',media:media.length?JSON.stringify(media):'',by:r.by||by}})}
     }catch(e){fails.push(pn+' '+(p.name||'')+'：'+e.message)}
   }
   busy(false);try{lock&&lock.release()}catch(e){}
