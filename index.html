@@ -676,7 +676,7 @@ const T = {
 Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図です。どんな形かをつかむためのもので、寸法や形が正しいとは限りません。信用せず、必ず図面で確認してください。',
   m3d_hint:'1本指で回す・2本指で拡大',m3d_loading:'立体図を読み込み中…',m3d_fail:'立体図を読み込めませんでした',v_立体図:'立体図',
   m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
-  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_big:'大きく見る'});
+  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る'});
 Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
   m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn'});
 Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana buatan AI, hanya untuk memahami bentuk. Ukuran dan bentuk belum tentu benar. Jangan dipercaya begitu saja, selalu periksa gambar teknik.',
@@ -1084,11 +1084,18 @@ function renderM3Edit(){const p=findP(fmtPn(f_pn.value)),has=!!(p&&model3dOf(p.p
   m3Rm.classList.toggle('hidden',!((has&&!(m3Pending&&m3Pending.remove))||(m3Pending&&m3Pending.data)))}
 async function pick3d(input){const f=input.files[0];input.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!isModel(d))throw 0;m3Pending={data:d,name:f.name};renderM3Edit()}catch(e){toast(t('m3d_bad'))}}
+// Apps Scriptがドライブのファイルを返せるか（?img=__ping__ に {ok:true,img:true} と返す版か）を1回だけ確かめる
+let gasFilesP=null;
+function gasFiles(){if(!GAS_URL)return Promise.resolve(false);
+  return gasFilesP||(gasFilesP=fetch(GAS_URL+'?img=__ping__').then(r=>r.json()).then(d=>!!(d&&d.ok&&d.img===true)).catch(()=>{gasFilesP=null;return false}))}
 async function upload3d(pn,data){
-  const name=`${fmtPn(pn)}_立体図_${today()}.json`;
-  // 小さい立体図は記録の中にそのまま入れる（シートの1マスは5万文字まで。ファイル経由だと今のApps Scriptでは読み出せない）
-  if(!GAS_URL||JSON.stringify(data).length<=M3D_INLINE)return {k:'3d',id:'in'+Date.now().toString(36),name,data};
-  const u=new TextEncoder().encode(JSON.stringify(data));let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  const name=`${fmtPn(pn)}_立体図_${today()}.json`,json=JSON.stringify(data);
+  // ふだんは立体図をドライブの写真フォルダに置き、品番を開いた時だけ読む（立体図が増えてもアプリを開くのは重くならない）
+  // Apps Scriptがまだファイルを返せない版の時だけ、小さい立体図を記録の中にそのまま入れる（シートの1マスは5万文字まで）
+  if(!GAS_URL||!(await gasFiles())){
+    if(!GAS_URL||json.length<=M3D_INLINE)return {k:'3d',id:'in'+Date.now().toString(36),name,data};
+    throw new Error(t('m3d_needgas'))}
+  const u=new TextEncoder().encode(json);let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
   const d=await post({action:'upload',name,mime:'application/json',b64:btoa(bin)});return {k:'3d',id:d.id,name};
 }
 async function apply3d(pn,by){ // 新しい立体図を足してから、古い立体図の記録を消す
