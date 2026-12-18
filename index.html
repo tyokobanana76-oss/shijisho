@@ -1806,6 +1806,16 @@ function tapOpen3d(box){
     if(!pts.size)multi=false;
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now});if(pts.size>1)multi=true},true);
   box.addEventListener('pointerup',end,true);box.addEventListener('pointercancel',end,true);
+  // iPadでは回す仕組みがタッチを先に受け取るので、タッチの知らせでも同じように見る（2回開くことはない）
+  let ts=null;
+  box.addEventListener('touchstart',e=>{const c=e.touches[0];
+    ts=(e.touches.length===1&&!e.target.closest('button'))?{x:c.clientX,y:c.clientY,t:performance.now()}:null},{capture:true,passive:true});
+  box.addEventListener('touchmove',e=>{if(!ts)return;const c=e.touches[0];
+    if(e.touches.length>1||Math.hypot(c.clientX-ts.x,c.clientY-ts.y)>=10)ts=null},{capture:true,passive:true});
+  box.addEventListener('touchend',e=>{const s=ts;ts=null;if(!s||e.touches.length)return;const c=e.changedTouches[0];
+    if(Math.hypot(c.clientX-s.x,c.clientY-s.y)<10&&performance.now()-s.t<500){
+      const h=box.closest('.c-hero');if(h&&m3Dlg.classList.contains('hidden'))open3d(h.dataset.pn)}},{capture:true,passive:true});
+  box.addEventListener('touchcancel',()=>{ts=null},{capture:true,passive:true});
 }
 function setup3d(){ // トップのカードの小窓（見えている時だけ）
   if(!m3Dlg.classList.contains('hidden'))return;
