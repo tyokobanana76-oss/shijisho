@@ -1045,16 +1045,42 @@ function rySound(){
   if(a.state!=='running'){const t0=Date.now();a.resume().then(()=>{if(Date.now()-t0<500)ryPlaySE(a)}).catch(()=>{});return} // 画面にまだ触れていないときは鳴らない
   ryPlaySE(a);
 }
+/* ファンファーレ（自作のメロディ）。n=音の高さ(MIDI番号)、d=長さ(秒) */
+function ryHz(n){return 440*Math.pow(2,(n-69)/12)}
+function ryRev(a){ // 少し響かせる（その場で作った残響）
+  if(a._rev)return a._rev;const len=Math.floor(a.sampleRate*1.4),b=a.createBuffer(2,len,a.sampleRate);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  const cv=a.createConvolver();cv.buffer=b;const g=a.createGain();g.gain.value=.22;cv.connect(g);g.connect(a._out);a._rev=cv;return cv;
+}
+function ryLead(a,t,n,d,o){ // 矩形波2つを少しずらして太い音に
+  o=o||{};const vol=o.vol||.13,type=o.type||'square',f=ryHz(n),g=a.createGain(),lp=a.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.setValueAtTime(o.cut||5200,t);lp.Q.value=.7;
+  const rel=Math.min(.12,d*.5),hold=Math.max(.01,d-rel);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.setValueAtTime(vol*(o.sus||.75),t+Math.min(.06,hold));
+  g.gain.setValueAtTime(vol*(o.sus||.75),t+hold);g.gain.exponentialRampToValueAtTime(.0001,t+d+rel);
+  [-7,7].forEach(det=>{const os=a.createOscillator();os.type=type;os.frequency.value=f;os.detune.value=det+(o.det||0);
+    if(o.vib){const lf=a.createOscillator(),lg=a.createGain();lf.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(o.vib,t+d*.6);lf.connect(lg);lg.connect(os.detune);lf.start(t);lf.stop(t+d+rel+.05)}
+    os.connect(lp);os.start(t);os.stop(t+d+rel+.05)});
+  lp.connect(g);g.connect(a._out);g.connect(ryRev(a));
+}
+function ryChord(a,t,ns,d,o){ns.forEach(n=>ryLead(a,t,n,d,o))}
+function ryHit(a,t,vol){ // ドン（低い音）＋シャン（ノイズ）
+  const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.8,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(a._out);o.start(t);o.stop(t+.4);
+  const s=ryNoise(a,.5),hp=a.createBiquadFilter(),ng=a.createGain();hp.type='highpass';hp.frequency.value=6000;
+  ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.18,t+.005);ng.gain.exponentialRampToValueAtTime(.0001,t+.45);s.connect(hp);hp.connect(ng);ng.connect(a._out);ng.connect(ryRev(a));s.start(t);s.stop(t+.5);
+}
+function ryBass(a,t,n,d){ryLead(a,t,n,d,{type:'sawtooth',vol:.09,cut:900,sus:.9})}
+// B 勢い：てっ・てー → タタタ タタタ タタタ（連打で上がる）→ ジャジャーン
+function ryFanfare(a,t){const s=.075;
+    ryChord(a,t,[69,74],s,{vol:.1});ryChord(a,t+s*1.4,[74,78,81],s*3,{vol:.085});ryBass(a,t,50,s*4.4);
+    const rep=[78,78,78,79,79,79,81,81,81];rep.forEach((n,i)=>ryLead(a,t+s*5+i*s*.62,n,s*.5,{vol:.11,sus:.6}));
+    const e=t+s*5+rep.length*s*.62;ryChord(a,e,[76,79,83],s*1.2,{vol:.08});ryHit(a,e+s*1.5,.75);
+    ryChord(a,e+s*1.5,[74,78,81,86,90],1.1,{vol:.075,vib:16});ryBass(a,e+s*1.5,38,1.1)}
 function ryPlaySE(a){
-  try{
-    const t=a.currentTime+.03;
-    ryWhoosh(a,t,.5,350,4200,.9);                       // 帯がシャーッと入る
-    ryTone(a,t+.34,170,.35,'sine',.9,45);                // ドン（文字が出る）
-    ryWhoosh(a,t+.34,.12,1800,600,.35);
-    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{       // レベルアップのタラララン
-      ryTone(a,t+.42+i*.07,f,.22,'square',.10);ryTone(a,t+.42+i*.07,f*2,.18,'triangle',.08)});
-    [1046.5,1318.5,1568].forEach(f=>ryTone(a,t+.72,f,1.0,'triangle',.14)); // キラーン（和音）
-    for(let i=0;i<7;i++)ryTone(a,t+.6+i*.06,2400+((i*733)%1800),.25,'sine',.05); // 星のキラキラ
+  try{const t=a.currentTime+.03;
+    ryWhoosh(a,t,.5,350,4200,.9); // 帯がシャーッと入る
+    ryFanfare(a,t+.34);           // てっ・てー → タタタ連打 → ジャジャーン
   }catch(e){}
 }
 function rySoundOut(){const a=ryCtx();if(!a||a.state!=='running')return;try{ryWhoosh(a,a.currentTime+.01,.35,3000,500,.35)}catch(e){}}
