@@ -516,6 +516,11 @@ body.bare .c-media .vsub{opacity:0!important}
   .ra .o{width:52px;height:52px;font-size:22px} .ra.scan .o{width:62px;height:62px}
   .pill.hide-sm{display:none}
   .llong{display:none} .lshort{display:inline!important}
+  /* iPhoneの幅（390pxくらい）だと上の列が入りきらず☰一覧が右に押し出されるので、
+     スキャンは右の列と画面の大きいボタンに任せ、ホームは🏠だけにする */
+  #top .topscan{display:none}
+  #homeBtn span{display:none}
+  .home-sp{width:46px}
 }
 </style>
 </head>
