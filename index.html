@@ -1498,6 +1498,8 @@ function placeBubble(pin){
 const pinNotes=m=>(m.pins||[]).some(pinText)?`<div class="pin-notes">${m.pins.map((pn,i)=>pinText(pn)?`<div><b>${i+1}</b>${esc(pinText(pn))}${pn.ref?' <span class="hasref">📷 '+esc(t('ref'))+'</span>':''}</div>`:'').join('')}</div>`:'';
 /* 見本写真：SF風のホログラムパネルで出す */
 let holoEdit=null; // 写真の窓の「✎ 説明を書く」：その写真の書き込み編集を開いて、そのピンの説明欄へ
+function holoNoteEdit(){const h=holoEdit;if(!h)return;closeHolo();h.eb.click();
+  setTimeout(()=>{const ta=annList.querySelector(`textarea.rn[data-i="${h.i}"]:not([data-l])`);if(ta){ta.scrollIntoView({block:'center'});ta.focus()}},60)}
 function openHolo(n,text,src,note){
   holo.innerHTML=`<div class="holo-frame" onclick="event.stopPropagation()">
     <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
@@ -1509,8 +1511,6 @@ function openHolo(n,text,src,note){
   holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');uiSE('hyuin');
 }
 function closeHolo(){holo.classList.add('hidden');holo.innerHTML=''}
-function holoNoteEdit(){const h=holoEdit;if(!h)return;closeHolo();h.eb.click();
-  setTimeout(()=>{const ta=annList.querySelector(`textarea.rn[data-i="${h.i}"]:not([data-l])`);if(ta){ta.scrollIntoView({block:'center'});ta.focus()}},60)}
 
 /* ===== 動画：時間付きの脚注 ===== */
 const vidSrc=m=>m.local||m.url||(m.id?`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.id)}`:'');
