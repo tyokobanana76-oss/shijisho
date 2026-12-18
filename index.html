@@ -361,9 +361,12 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .pin.open .num,.pin:active .num{opacity:1;transform:scale(1.15)}
 .pin.open{z-index:5}
 .pin .bubble{display:none;position:absolute;left:0;bottom:56px;transform:translateX(-50%);background:rgba(255,255,255,.96);color:#111;font-size:17px;font-weight:700;
-  padding:10px 14px;border-radius:14px;width:max-content;max-width:min(70vw,360px);white-space:pre-wrap;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45;pointer-events:none}
+  padding:10px 14px;border-radius:14px;width:max-content;max-width:min(80vw,420px);white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.5);line-height:1.45;pointer-events:none}
 .pin.d .bubble{bottom:auto;top:56px}
 .pin.open .bubble{display:block}
+/* 吹き出しが画面の端や右のボタン列に隠れないよう、開いたときにJSで内側へずらす（placeBubble） */
+.pin .bubble.dn{bottom:auto;top:56px}
+.pin .bubble.up{top:auto;bottom:56px}
 
 /* 表示切替：写真をタップすると印・線・説明・ボタンを全部隠して図面だけにする */
 body.clean #top,body.clean #rail,body.clean #dots,body.clean .c-media .media-cap,body.clean .c-media .chip-pn{opacity:0;pointer-events:none}
@@ -926,7 +929,7 @@ function annotatedFrame(m,src,editable=false){
 function frameLoaded(img){const f=img.parentElement;if(!f.dataset.real){f.dataset.real=1;if(img.naturalWidth){const r=img.naturalHeight/img.naturalWidth,h0=+f.dataset.h/+f.dataset.w;if(Math.abs(r-h0)>.02){f.dataset.h=Math.round(+f.dataset.w*r);f.querySelector('svg').setAttribute('viewBox',`0 0 ${f.dataset.w} ${f.dataset.h}`)}}}fitFrame(f)}
 function fitFrame(f){const p=f.parentElement;if(!p)return;const W=p.clientWidth,H=p.clientHeight;if(!W||!H)return;const w=+f.dataset.w,h=+f.dataset.h,s=Math.min(W/w,H/h);f.style.width=w*s+'px';f.style.height=h*s+'px'}
 function fitAll(){document.querySelectorAll('.frame').forEach(fitFrame)}
-addEventListener('resize',fitAll);
+addEventListener('resize',()=>{fitAll();document.querySelectorAll('.pin.open').forEach(placeBubble)});
 function closeBubbles(){document.querySelectorAll('.pin.open').forEach(x=>x.classList.remove('open'))}
 /* 写真をタップ：吹き出しが開いていれば閉じるだけ。開いていなければ 印・説明 の表示/非表示を切り替え */
 /* タップするたびに：①注意書きあり → ②写真と印だけ → ③拡大 → ④拡大で写真だけ → ①に戻る */
@@ -943,7 +946,24 @@ function eyeHint(){const h=document.getElementById('eyeHint');h.textContent=t('h
 function togglePin(b){
   if(b.closest('#annDlg'))return;
   if(b.dataset.ref){closeBubbles();openHolo(+b.dataset.i+1,b.dataset.text,b.dataset.ref);return}
-  const o=b.classList.contains('open');b.closest('.frame').querySelectorAll('.pin.open').forEach(x=>x.classList.remove('open'));if(!o&&b.querySelector('.bubble'))b.classList.add('open')}
+  const o=b.classList.contains('open');b.closest('.frame').querySelectorAll('.pin.open').forEach(x=>x.classList.remove('open'));if(!o&&b.querySelector('.bubble')){b.classList.add('open');placeBubble(b)}}
+// 吹き出しを見える範囲に収める：左右は画面の端から12px、右のボタン列（#rail）に重なるならその手前まで。上下ははみ出す側の反対へ返す
+function placeBubble(pin){
+  const bb=pin.querySelector('.bubble');if(!bb)return;
+  bb.classList.remove('dn','up');bb.style.transform='';bb.style.maxWidth='';
+  const M=12,VW=innerWidth,VH=innerHeight;
+  const top=document.getElementById('top'),tb=top&&!document.body.classList.contains('clean')?top.getBoundingClientRect().bottom:0;
+  let r=bb.getBoundingClientRect();
+  if(r.top<Math.max(M,tb+4))bb.classList.add('dn');
+  else if(r.bottom>VH-M)bb.classList.add('up');
+  r=bb.getBoundingClientRect();
+  if(r.bottom>VH-M&&bb.classList.contains('dn')){bb.classList.remove('dn');r=bb.getBoundingClientRect()}
+  let R=VW-M;const rail=document.getElementById('rail');
+  if(rail&&!pin.closest('#lightbox')&&!document.body.classList.contains('clean')){const q=rail.getBoundingClientRect();if(q.width&&r.bottom>q.top&&r.top<q.bottom)R=Math.min(R,q.left-8)}
+  const room=R-M;if(r.width>room){bb.style.maxWidth=room+'px';r=bb.getBoundingClientRect()}
+  let dx=0;if(r.left<M)dx=M-r.left;else if(r.right>R)dx=R-r.right;
+  if(dx)bb.style.transform=`translateX(calc(-50% + ${Math.round(dx)}px))`;
+}
 const pinNotes=m=>(m.pins||[]).some(pinText)?`<div class="pin-notes">${m.pins.map((pn,i)=>pinText(pn)?`<div><b>${i+1}</b>${esc(pinText(pn))}${pn.ref?' <span class="hasref">📷 '+esc(t('ref'))+'</span>':''}</div>`:'').join('')}</div>`:'';
 /* 見本写真：SF風のホログラムパネルで出す */
 function openHolo(n,text,src){
