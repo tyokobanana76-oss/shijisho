@@ -241,6 +241,39 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 @media (max-width:600px){.ryfx .ry-gph{width:min(72vw,360px)}.ryfx .ry-sc{gap:12px}}
 @media (prefers-reduced-motion:reduce){.ryfx .ry-band{transform:skewY(-4deg);opacity:0;animation:ryFade .3s forwards}.ryfx .ry-burst,.ryfx .ry-shine{display:none}.ryfx.out .ry-band{animation:ryFadeOut .3s forwards}.ry-badge::after{display:none}}
 @media (max-width:600px){.ry-badge{padding:6px 12px}.ryfx .ry-band{padding:16px 0 14px}.ryfx .ry-sub span{display:block}.ryfx .ry-sub .sep{display:none}}
+/* ===== スワイプ中も分かる「お客様了承済み」の印（ページごと）=====
+   了承済みの内容のページは、金色の枠で囲み、上に印（日本語・インドネシア語・ベトナム語、了承日・設計者）を出す。
+   タップで表示を切り替えて説明を隠しても、印と枠は残る（写真だけのモードでは印を隠し、枠だけ残す） */
+.card.ry-on::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:6px solid #f5c542;
+  box-shadow:inset 0 0 0 2px #fff3b8,inset 0 0 36px rgba(245,197,66,.55)}
+.ry-stamp{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%) rotate(-1.5deg);z-index:5;pointer-events:none;
+  width:max-content;max-width:min(560px,calc(100% - 360px - var(--sl) - var(--sr)));text-align:center;padding:9px 20px 10px;border-radius:16px;border:2px solid #fff3b8;
+  background:linear-gradient(135deg,#8a5a00,#f5c542 42%,#fff1b8 52%,#d99b10);color:#2a1a00;line-height:1.25;
+  box-shadow:0 0 0 3px rgba(245,197,66,.35),0 8px 26px rgba(0,0,0,.55),0 0 30px rgba(245,190,40,.45)}
+.ry-stamp .rs-m{font-size:clamp(22px,3vw,30px);font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.ry-stamp .rs-l{font-size:clamp(13px,1.7vw,16px);font-weight:800;margin-top:2px}
+.ry-stamp .rs-l span{white-space:nowrap}
+.ry-stamp .rs-s{font-size:clamp(14px,1.9vw,18px);font-weight:900;margin-top:4px;padding-top:4px;border-top:1px solid rgba(42,26,0,.35)}
+.ry-stamp .rs-s span{white-space:nowrap}
+body.bare .ry-stamp{opacity:0}
+.ry-stamp{transition:opacity .2s}
+.card.ry-on .snd{top:calc(176px + var(--st))}
+.card.c-caution.ry-on{padding-top:calc(160px + var(--st))}
+#dots i.ry{background:#f5c542}#dots i.ry.on{background:#ffe08a;box-shadow:0 0 6px #f5c542}
+@media (max-width:820px){.card.c-caution.ry-on{padding-top:calc(210px + var(--st))}.ry-stamp{top:calc(110px + var(--st));max-width:calc(100% - 28px - var(--sl) - var(--sr))}.card.ry-on .snd{top:calc(234px + var(--st))}}
+@media (max-width:600px){.ry-stamp{padding:7px 12px 8px}.ry-stamp .rs-m{font-size:21px}.ry-stamp .rs-l{font-size:12px}.ry-stamp .rs-s{font-size:14px}.card.ry-on::after{border-width:4px}}
+/* 記録を手で入れる時の「お客様了承済み」の欄 */
+.rybox{margin-top:14px;padding:12px 14px;border-radius:14px;border:2px solid #5c4410;background:rgba(245,197,66,.08)}
+.rybox.on{border-color:#f5c542;background:rgba(245,197,66,.16)}
+.rybox .ry-chk{display:flex!important;align-items:center;gap:10px;margin:0!important;opacity:1!important;font-size:18px!important;font-weight:900!important;color:#ffe08a;cursor:pointer}
+.rybox .ry-chk input{width:26px;height:26px;flex:none;accent-color:#f5c542;margin:0}
+.rybox .ry-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.rybox .ry-f label{display:block;font-size:13px;font-weight:700;opacity:.7;margin:0 0 4px}
+.rybox input[type=date],.rybox input[type=text]{width:100%;font:inherit;font-size:18px;padding:11px 12px;border-radius:12px;border:2px solid #1f2937;background:#0b0f1a;color:#fff}
+.rybox .hint{opacity:.7}
+@media (max-width:600px){.rybox .ry-f{grid-template-columns:1fr}}
+.ry-what{font-size:15px;opacity:.75;white-space:pre-wrap;max-height:7.5em;overflow:hidden;margin-top:6px;padding:10px 12px;border-radius:12px;background:#0b0f1a}
+.hist-row .ryb{flex:none;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:900;background:#3a2a06;border:1px solid #f5c542;color:#ffe08a;margin-right:6px}
 /* 立体図（AIの参考図）：トップのカードで指で回せる */
 .m3-wrap{flex:none;width:min(42%,320px);display:flex;flex-direction:column;gap:6px}
 .m3-box{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1c2535,#0d121b);border:1px solid rgba(255,255,255,.12);touch-action:none}
@@ -693,6 +726,7 @@ body.bare .c-media .vsub{opacity:0!important}
   <label data-t="caution"></label><textarea id="f_note"></textarea>
   <details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="f_note_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="f_note_id" class="trt"></textarea></details>
   <div class="hint" data-t="lang_hint"></div>
+  <div data-rybox="f"></div>
   <label data-t="f_cust"></label><input id="f_cust" list="custList">
   <datalist id="custList"><option value="株式会社 イシダ滋賀"><option value="(株)イシダエンジニアリング"></datalist>
   <label data-t="by"></label><input id="f_by" list="staffList" required>
@@ -732,9 +766,18 @@ body.bare .c-media .vsub{opacity:0!important}
   <label data-t="memo"></label><textarea id="r_body"></textarea>
   <details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="r_body_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="r_body_id" class="trt"></textarea></details>
   <div class="hint" data-t="lang_hint"></div>
+  <div data-rybox="r"></div>
   <label data-t="by"></label><input id="r_by" list="staffList" required>
   <label data-t="date"></label><input id="r_date" type="date" required>
   <div class="row"><button type="button" class="b-sub" onclick="closeSheet('recDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
+</form></div>
+
+<!-- お客様了承済みにする（保存済みの記録） -->
+<div id="ryDlg" class="overlay hidden"><form class="sheet" onsubmit="event.preventDefault();ryDlgSave()"><div class="grab"></div>
+  <h3>🏅 <span data-t="ry_edit_t"></span></h3>
+  <div class="ry-what" id="ryWhat"></div>
+  <div data-rybox="rd"></div>
+  <div class="row"><button type="button" class="b-sub" onclick="closeSheet('ryDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
 </form></div>
 
 <div id="searchDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('searchDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('searchDlg');lookup(q.value)"><div class="grab"></div>
@@ -761,7 +804,7 @@ body.bare .c-media .vsub{opacity:0!important}
     <button class="tool" onclick="closeSheet('vidDlg');ved=null" data-t="cancel"></button><button class="done" onclick="vedDone()" data-t="t_done"></button></div>
   <div class="vid-area"><video id="vedV" controls playsinline ontimeupdate="vidTick(this);vedNow()"></video><div class="vsub"></div></div>
   <div class="ann-list">
-    <div id="vedBodyBox"><label class="vlbl" data-t="vid_body"></label><textarea id="vedBody" class="vtxt"></textarea><details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="vedBody_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="vedBody_id" class="trt"></textarea></details></div>
+    <div id="vedBodyBox"><label class="vlbl" data-t="vid_body"></label><textarea id="vedBody" class="vtxt"></textarea><details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="vedBody_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="vedBody_id" class="trt"></textarea></details><div data-rybox="ved"></div></div>
     <button type="button" class="vadd" onclick="vedAdd()">＋ <span id="vedAddLbl"></span></button>
     <div id="vedList"></div>
     <div class="hint" style="margin-top:8px" data-t="vid_hint"></div>
@@ -893,6 +936,17 @@ Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図�
 Object.assign(T.ja,{ry_t:'お客様了承済み',ry_date:'了承日',ry_by:'設計',ry_n:'{n}件',ry_more:'ほか',ry_g:'ゲージあり'});
 Object.assign(T.vi,{ry_t:'Khách hàng đã đồng ý',ry_date:'Ngày đồng ý',ry_by:'Thiết kế',ry_n:'{n} mục',ry_more:'và khác',ry_g:'Dùng đồ gá'});
 Object.assign(T.id,{ry_t:'Disetujui pelanggan',ry_date:'Tgl setuju',ry_by:'Desainer',ry_n:'{n} item',ry_more:'dll',ry_g:'Pakai jig'});
+/* ページの印の言葉。日本語・インドネシア語・ベトナム語をいつも3つとも出す。
+   インドネシア語・ベトナム語はAIの訳（現場で確認中）。直す時はここの2つを書き換えるだけでよい */
+const RY_STAMP={ja:'お客様了承済み',id:'Sudah disetujui pelanggan',vi:'Đã được khách hàng chấp thuận'};
+/* 手で記録を入れる時、訳の欄に書いてあれば、訳の文の最後にもこの形で了承を足す（{d}=日付、{by}=設計者） */
+const RY_TR={vi:'(Khách hàng đã chấp thuận ngày {d}, người thiết kế: {by})',id:'(Sudah disetujui pelanggan tanggal {d}, desainer: {by})'};
+Object.assign(T.ja,{ry_chk:'お客様了承済み',ry_chk2:'お客様の了承を得た内容です',ry_d:'了承日',ry_by2:'設計者の名前',ry_by_ph:'例：山田様',
+  ry_hint:'了承日と設計者の名前を入れると、このページに「お客様了承済み」の印が出ます',ry_need:'了承日と設計者の名前を入れてください',ry_btn:'🏅 了承',ry_edit_t:'お客様了承済みにする'});
+Object.assign(T.vi,{ry_chk:'Khách hàng đã chấp thuận',ry_chk2:'Nội dung đã được khách hàng chấp thuận',ry_d:'Ngày chấp thuận',ry_by2:'Tên người thiết kế',ry_by_ph:'VD: 山田様',
+  ry_hint:'Nhập ngày và tên người thiết kế thì trang này sẽ có dấu「お客様了承済み」',ry_need:'Hãy nhập ngày và tên người thiết kế',ry_btn:'🏅 Chấp thuận',ry_edit_t:'Đánh dấu khách hàng đã chấp thuận'});
+Object.assign(T.id,{ry_chk:'Sudah disetujui pelanggan',ry_chk2:'Isi ini sudah disetujui pelanggan',ry_d:'Tanggal setuju',ry_by2:'Nama desainer',ry_by_ph:'Contoh: 山田様',
+  ry_hint:'Jika tanggal dan nama desainer diisi, halaman ini diberi tanda「お客様了承済み」',ry_need:'Isi tanggal dan nama desainer',ry_btn:'🏅 Disetujui',ry_edit_t:'Tandai sudah disetujui pelanggan'});
 Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
   ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
@@ -985,7 +1039,7 @@ async function send(payload){
     if(payload.action==='deleteRecord')records=records.filter(r=>r.id!==payload.id);
     if(payload.action==='updateVideo'){const r=records.find(x=>x.id===payload.id);
       r.body=payload.body;['ja','vi','id'].forEach(l=>{r['body_'+l]=payload['body_'+l]||''});
-      const ms=parseMedia(r.media);ms[payload.index].notes=payload.notes;r.media=JSON.stringify(ms)}
+      if(payload.index!==undefined){const ms=parseMedia(r.media);ms[payload.index].notes=payload.notes;r.media=JSON.stringify(ms)}}
     if(payload.action==='updateMedia'){const r=records.find(x=>x.id===payload.id);const ms=parseMedia(r.media);Object.assign(ms[payload.index],payload.data);r.media=JSON.stringify(ms)}
     ls.set('shiji_demo',{products,records:records.map(r=>({...r,media:parseMedia(r.media).some(m=>String(m.local||'').startsWith('blob:'))?'':r.media}))});return true;
   }
@@ -1037,9 +1091,9 @@ function cardsFor(p){
   return [heroCard(p,badN,longNote,nCheck),...list.map(x=>x.html(x.kind==='cm'?++iCm:0,nCm)),finalCard(p)];
 }
 function textCard(p,type,html,r){
-  const cls=type==='不良'?'c-bad':'c-caution', ic=type==='不良'?'<span class="ic" style="background:var(--ng)">✕</span>':'<span class="ic" style="background:var(--warn);color:#000">!</span>';
+  const ra=type==='不良'?null:ryPageOf(p,r||null), cls=(type==='不良'?'c-bad':'c-caution')+(ra?' ry-on':''), ic=type==='不良'?'<span class="ic" style="background:var(--ng)">✕</span>':'<span class="ic" style="background:var(--warn);color:#000">!</span>';
   return `<section class="card ${cls}" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
-    <div class="big-label">${ic}${esc(type==='不良'?t('bad_hist'):t('caution'))}</div><div class="big-text">${html}</div>${r?ryLine(r):''}</div>
+    <div class="big-label">${ic}${esc(type==='不良'?t('bad_hist'):t('caution'))}</div><div class="big-text">${html}</div></div>${ryStamp(ra)}
     ${r?`<div class="corner">${esc(r.date)} · ${esc(r.by)}</div>`:''}</section>`;
 }
 const WSUB={スポット:['S-1','S-2','テーブルスポット'],TIG:[],半自動:['1.0mm','1.2mm'],ファイバー:['AMADA','マイト工業']};
@@ -1092,7 +1146,8 @@ function ryHas(txt){const s=String(txt||'').normalize('NFKC');const re=/(お客�
 function ryOfRec(r){if(!r||r.type==='不良')return null;const s=r.body_ja||r.body||'';return ryHas(s)?{key:r.id,rec:r,...ryParse(s,r.date)}:null}
 function approvalsOf(p){
   const out=recsOf(p.pn).map(ryOfRec).filter(Boolean);
-  const n=p.note_ja||p.note||'';if(ryHas(n))out.push({key:'note',...ryParse(n,p.updated)});
+  const n=p.note_ja||p.note||'';if(ryHas(n)){const a=ryParse(n,p.updated); // 写真の記録に同じ日・同じ設計者の了承を付けた時は、同じ了承として1件に数える
+    if(!(a.d&&a.by&&out.some(x=>x.d===a.d&&x.by===a.by)))out.push({key:'note',...a})}
   return out;
 }
 const ryDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return lang==='ja'?`${y}年${+m}月${+dd}日`:`${y}/${m}/${dd}`};
@@ -1102,7 +1157,54 @@ function rySubHtml(gr){return gr.map(x=>[x.d?`<span>${esc(t('ry_date'))} ${esc(r
 function ryBadge(p){const a=approvalsOf(p);if(!a.length)return '';const g=ryGroups(a),x=g[0];
   const sm=x?[x.d?ryDate(x.d):'',x.by].filter(Boolean).join('・')+(g.length>1?' '+t('ry_more'):''):'';
   return `<button type="button" class="ry-badge" onclick="ryPlay('${esc(p.pn)}',1)">🏅 ${esc(t('ry_t'))}${a.length>1?` <small>${esc(t('ry_n').replace('{n}',a.length))}</small>`:''}${sm?` <small>${esc(sm)}</small>`:''}</button>`}
-function ryLine(r){const a=ryOfRec(r);if(!a)return '';return `<div class="ry-line">🏅 ${esc(t('ry_t'))}${[a.d?ryDate(a.d):'',a.by?t('ry_by')+' '+a.by:''].filter(Boolean).map(v=>' ・ '+esc(v)).join('')}</div>`}
+/* ===== ページごとの印 =====
+   そのページが了承済みの内容か：記録の本文に了承が書いてある、または
+   本文に「お客様確認済み」とあり、品番の注意点（了承日・設計者つき）と同じ文で始まる（了承を品番の注意点に書き、写真の記録は「確認済み」のまま）。
+   印だけの判定なので、品番を開いた時の了承の件数（帯の回数）は変わらない */
+const RY_CONF=/(お客様|客先|顧客)の?\s*(確認|承認)(済|ずみ)/;
+function ryNoteOf(p){const n=String(p.note_ja||p.note||'');return ryHas(n)?{key:'note',txt:n,...ryParse(n,p.updated)}:null}
+function ryPageOf(p,r){
+  if(!r)return ryNoteOf(p);
+  if(r.type==='不良')return null;
+  const a=ryOfRec(r);if(a)return a;
+  const s=String(r.body_ja||r.body||'').normalize('NFKC'),m=s.match(RY_CONF);if(!m||s[m.index-1]==='未')return null;
+  const n=ryNoteOf(p);if(!n||!(n.d||n.by))return null;
+  const first=ryDetach(n.txt).main.normalize('NFKC').split('\n')[0].replace(/[（(][^（()）]*[）)]/g,'').trim();
+  return first.length>=6&&s.includes(first)?{d:n.d,by:n.by}:null;
+}
+function ryStamp(a){if(!a)return '';
+  const sub=[a.d?`<span>📅 ${esc(ryDate(a.d))}</span>`:'',a.by?`<span>${esc(t('ry_by'))} ${esc(a.by)}</span>`:''].filter(Boolean).join('　');
+  return `<div class="ry-stamp" role="note"><div class="rs-m">🏅 ${esc(RY_STAMP.ja)}</div><div class="rs-l"><span>${esc(RY_STAMP.id)}</span> ／ <span>${esc(RY_STAMP.vi)}</span></div>${sub?`<div class="rs-s">${sub}</div>`:''}</div>`}
+/* ===== 手で入れる時の「お客様了承済み」：本文の最後に「（2026年12月17日 お客様了承、設計者 山田様）」の形で足す（データの形は今のまま） ===== */
+// 外すのは日付（西暦）つきの了承の書き方だけ。「（客先了承済み）」のような日付なしの書き方は本文のまま残す
+const RY_PAREN=/[ 　]*[（(](?=[^（()）]*20\d\d)[^（()）]*(?:(?:お客様|客先|顧客)の?\s*了承|đồng ý|chấp thuận|setuju|approv)[^（()）]*[）)]/i;
+function ryDetach(txt){let s=String(txt||'');const m=s.match(RY_PAREN);if(!m)return {main:s.trim(),a:null};
+  const a=ryHas(m[0])?ryParse(m[0]):null;s=(s.slice(0,m.index)+s.slice(m.index+m[0].length)).replace(/[ 　]+([。．.])/,'$1').trim();return {main:s,a}}
+function ryDetachTr(txt){let s=String(txt||'');const m=s.match(RY_PAREN);if(!m)return s.trim();return (s.slice(0,m.index)+s.slice(m.index+m[0].length)).replace(/[ 　]+([。．.])/,'$1').trim()}
+const ryBySama=b=>{b=String(b||'').trim();return !b||/(様|さん|氏)$/.test(b)?b:b+'様'};
+function ryAttach(main,a,tpl){main=String(main||'').trim();if(!a||!main)return main;
+  const [y,mo,d]=a.d.split('-');const by=ryBySama(a.by);
+  const suf=tpl?' '+tpl.replace('{d}',`${d}/${mo}/${y}`).replace('{by}',by):`（${y}年${+mo}月${+d}日 お客様了承、設計者 ${by}）`;
+  return main+suf} // 今の登録と同じ形：「…する。（2026年12月17日 お客様了承、設計者 ○○様）」
+/* 欄の部品（X は欄の名前の頭）。チェックすると了承日・設計者の欄が出る */
+function ryBoxHtml(X){return `<div class="rybox" id="${X}_ry"><label class="ry-chk"><input type="checkbox" id="${X}_ry_on" onchange="ryBoxSync('${X}')">🏅 <span data-t="ry_chk">${esc(t('ry_chk'))}</span></label>
+  <div class="ry-f hidden"><div><label data-t="ry_d">${esc(t('ry_d'))}</label><input type="date" id="${X}_ry_d"></div><div><label data-t="ry_by2">${esc(t('ry_by2'))}</label><input type="text" id="${X}_ry_by" autocomplete="off"></div></div>
+  <div class="hint" data-t="ry_hint">${esc(t('ry_hint'))}</div></div>`}
+function ryBoxSync(X){const on=document.getElementById(X+'_ry_on').checked,box=document.getElementById(X+'_ry');box.classList.toggle('on',on);box.querySelector('.ry-f').classList.toggle('hidden',!on);
+  const d=document.getElementById(X+'_ry_d');if(on&&!d.value)d.value=today();document.getElementById(X+'_ry_by').placeholder=t('ry_by_ph')}
+function rySetBox(X,a){document.getElementById(X+'_ry_on').checked=!!a;document.getElementById(X+'_ry_d').value=(a&&a.d)||'';document.getElementById(X+'_ry_by').value=(a&&a.by)||'';ryBoxSync(X)}
+/* 欄の中身：チェック無し→null、日付か設計者が空→false（保存しない）、入っていれば {d,by} */
+function ryGetBox(X){if(!document.getElementById(X+'_ry_on').checked)return null;
+  const d=document.getElementById(X+'_ry_d').value,by=ryBySama(document.getElementById(X+'_ry_by').value);
+  if(!/^20\d\d-\d\d-\d\d$/.test(d)||!by){toast(t('ry_need'));document.getElementById(X+(d?'_ry_by':'_ry_d')).focus();return false}return {d,by}}
+/* 本文と訳に了承を足して、送る形にする。訳の欄は、了承を除いた文で「変わったか」を見る（了承だけ足した時に訳が消えないように） */
+function ryCompose(idp,f,main,mainOrig,a){
+  const tr=getTr(idp,f,main,mainOrig),full=ryAttach(main,a);tr[f+'_ja']=full;
+  ['vi','id'].forEach(l=>{const v=ryDetachTr(tr[f+'_'+l]);tr[f+'_'+l]=v&&a?ryAttach(v,a,RY_TR[l]):v});
+  return {full,tr}}
+/* 編集を開く時：本文から了承を外して欄に入れ、訳の欄からも了承の部分を外して見せる */
+function ryOpen(idp,X,full){const {main,a}=ryDetach(full);rySetBox(X,a&&a.d&&a.by?a:null);
+  ['vi','id'].forEach(l=>{const el=document.getElementById(idp+'_'+l);el.value=ryDetachTr(el.value);el.dataset.orig=el.value});return main}
 /* スキルアップ風：横からサッと金色の帯が入って、光って、反対側へ抜ける */
 /* 了承済みの効果音：音源ファイルは使わず、その場で合成する（Web Audio）。
    iPad/iPhoneは画面に触れるまで音を出せないので、最初に触れたときに音の準備をする */
@@ -1454,16 +1556,16 @@ function vidFail(v){ // 動画をどうしても読めない時は、サムネ�
   card.querySelectorAll('.snd,.sndflash').forEach(x=>x.remove());v.insertAdjacentHTML('afterend',`<img class="main" src="${esc(thumb(m,1200))}" alt=""><button class="play" onclick="event.stopPropagation();openLb(JSON.parse(this.closest('.card').dataset.m))">▶</button>`);v.remove();
 }
 function mediaCard(p,r,m,title){
-  const src=thumb(m);
+  const src=thumb(m), ra=ryPageOf(p,r);
   const inner=m.k==='v'?`<video class="main" ${m.id?`data-vid="${esc(m.id)}" data-src="${esc(vidSrc(m))}" poster="${esc(thumb(m,800))}"`:`src="${esc(vidSrc(m))}"`} muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture data-notes="${esc(JSON.stringify(m.notes||[]))}" ontimeupdate="vidTick(this)" onerror="vidFail(this)"></video><div class="vsub"></div><div class="snd"><span class="i">🔇</span><span class="l">${esc(t('snd_off'))}</span></div><div class="sndflash">🔊</div>`
     :`<img class="bg" src="${esc(thumb(m,400))}" alt=""><div class="stage">${annotatedFrame(m,src)}</div>`;
-  return `<section class="card c-media" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
+  return `<section class="card c-media${ra?' ry-on':''}" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
     <div class="chip-pn">${esc(p.pn)}</div><div class="card-btns">${(()=>{const ix=parseMedia(r.media).findIndex(x=>(x.id||x.local)===(m.id||m.local));
       return m.k==='p'?`<button class="expand" onclick="event.stopPropagation();editMedia('${esc(r.id)}',${ix})">✎ ${esc(t('edit_ann'))}</button>`
-        :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}</div>
+        :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}${r.type!=='不良'?`<button class="expand" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t('ry_btn'))}</button>`:''}</div>${ryStamp(ra)}
     <div class="media-cap"><div class="ttl">${title?title:`<span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>`}</div>${pinNotes(m)}${vidNotes(m)}
       ${r.cond||r.machine?`<div class="txt"><b>${esc([r.cond,r.machine].filter(Boolean).join('  ·  '))}</b></div>`:''}
-      ${r.body?`<div class="txt">${esc(trPlain(r,'body'))}</div>`:''}${ryLine(r)}
+      ${r.body?`<div class="txt">${esc(trPlain(r,'body'))}</div>`:''}
       <div class="meta">${esc(r.date)} · ${esc(r.by)}</div></div></section>`;
 }
 function workCard(p,r){
@@ -1487,7 +1589,7 @@ function histCard(p,recs){
     <div class="big-label" style="font-size:24px">≡ ${esc(t('hist'))}</div>
     ${recs.slice(0,7).map(r=>`<div class="hist-row"><span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>
       <div style="flex:1;min-width:0"><div>${esc([r.cond,r.machine].filter(Boolean).join(' · '))} ${esc(trPlain(r,'body'))}</div><div class="d">${esc(r.date)} · ${esc(r.by)}${r.type===M3D_TYPE?' · 🧊':parseMedia(r.media).length?' · 📷'+parseMedia(r.media).length:''}</div></div>
-      <button class="x" onclick="event.stopPropagation();askDelete('${esc(r.id)}')">${esc(t('delete'))}</button></div>`).join('')}
+      ${r.type!=='不良'&&r.type!==M3D_TYPE?`<button class="ryb" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t('ry_btn'))}</button>`:''}<button class="x" onclick="event.stopPropagation();askDelete('${esc(r.id)}')">${esc(t('delete'))}</button></div>`).join('')}
     </div></section>`;
 }
 /* 最初の画面：仕事を始める前に CAD用バーコードをスキャン */
@@ -1542,7 +1644,7 @@ function updateDots(card){
   lastCard=card;
   const same=[...feed.querySelectorAll(`.card[data-pn="${CSS.escape(card.dataset.pn||'')}"]`)];
   if(!card.dataset.pn||same.length<2){dots.classList.remove('show');return}
-  dots.innerHTML=same.map(c=>`<i class="${c===card?'on':''}"></i>`).join('');dots.classList.add('show');
+  dots.innerHTML=same.map(c=>`<i class="${c===card?'on':''}${c.classList.contains('ry-on')?' ry':''}"></i>`).join('');dots.classList.add('show');
   clearTimeout(dotsTimer);dotsTimer=setTimeout(()=>dots.classList.remove('show'),1800);
 }
 
@@ -1806,7 +1908,7 @@ function closeSheet(id){document.getElementById(id).classList.add('hidden')}
 function setSeg(f,v){document.querySelectorAll(`.seg[data-field="${f}"] button`).forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 function getSeg(f){const b=document.querySelector(`.seg[data-field="${f}"] button.on`);return b?b.dataset.v:''}
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const f=b.parentElement.dataset.field;setSeg(f,b.dataset.v);
-  if(f==='rtype')r_work.classList.toggle('hidden',b.dataset.v!=='作業');
+  if(f==='rtype'){r_work.classList.toggle('hidden',b.dataset.v!=='作業');r_ry.classList.toggle('hidden',b.dataset.v==='不良')}
   if(f==='gauge')renderGauge();
   if(f.startsWith('wt-')){const w=wForm[+f.slice(3)];if(w.t!==b.dataset.v){w.t=b.dataset.v;w.s=''}renderWelds()}
   if(f.startsWith('ws-')){const w=wForm[+f.slice(3)];w.s=b.dataset.v;renderWelds()}
@@ -1866,7 +1968,7 @@ function openProduct(p){
   setSeg('gauge',p.gauge||'');setSeg('gfac',p.gauge_fac||'');f_gn.value=p.gauge_n||'';f_gloc.value=p.gauge_loc||'';gPhotos=gaugePhotos(p).map(x=>({...x}));renderGauge();
   glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
   gnOrig=p.pn?gnoteOf(p.pn):null;f_gnote.value=gnOrig?gnOrig.body||'':'';setTr('f_gnote',gnOrig,'body');
-  prodOrig={note:p.note||'',post:p.post||'',gauge_loc:p.gauge_loc||''};setTr('f_note',p,'note');setTr('f_post',p,'post');setTr('f_gloc',p,'gauge_loc');
+  prodOrig={note:p.note||'',post:p.post||'',gauge_loc:p.gauge_loc||''};setTr('f_note',p,'note');prodOrig.noteMain=f_note.value=ryOpen('f_note','f',p.note||'');setTr('f_post',p,'post');setTr('f_gloc',p,'gauge_loc');
   m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();ordOpen.classList.toggle('hidden',!(p.pn&&findP(p.pn)));
   document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
 }
@@ -1971,7 +2073,9 @@ async function saveProduct(){
       if(w.t==='ファイバー'&&s==='マイト工業'&&w.m&&Object.values(w.m).some(Boolean))o.m=w.m;return o})),wtype:'',wsub:'',wcur:'',
     gauge:getSeg('gauge'),gauge_n:getSeg('gauge')==='有'?f_gn.value.trim():'',gauge_loc:getSeg('gauge')==='有'?f_gloc.value.trim():'',gauge_fac:getSeg('gauge')==='有'?getSeg('gfac'):'',
     post:f_post.value.trim(),atoake:getSeg('atoake'),supply:getSeg('supply'),machining:getSeg('machining'),note:f_note.value.trim(),updated:today(),by:f_by.value.trim()};
-  Object.assign(data,getTr('f_note','note',data.note,prodOrig.note),getTr('f_post','post',data.post,prodOrig.post),getTr('f_gloc','gauge_loc',data.gauge_loc,prodOrig.gauge_loc));
+  const nra=ryGetBox('f');if(nra===false)return;
+  {const c=ryCompose('f_note','note',data.note,prodOrig.noteMain,nra);data.note=c.full;Object.assign(data,c.tr)}
+  Object.assign(data,getTr('f_post','post',data.post,prodOrig.post),getTr('f_gloc','gauge_loc',data.gauge_loc,prodOrig.gauge_loc));
   ls.set('shiji_me',data.by);
   try{data.gauge_photos=data.gauge==='有'?JSON.stringify(await uploadGauge(data.pn)):'[]'}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
   if(await send({action:'saveProduct',data})){
@@ -1994,7 +2098,7 @@ async function saveGnote(pn,on,by){
 function openRecord(photoFirst){
   if(!curProduct())return;
   pending=[];renderPreviews();const ty=photoFirst?'注意点':'作業';setSeg('rtype',ty);r_work.classList.toggle('hidden',ty!=='作業');
-  r_date.value=today();r_machine.value='';r_cond.value='';r_body.value='';setTr('r_body',null,'body');r_by.value=me();
+  r_date.value=today();r_machine.value='';r_cond.value='';r_body.value='';setTr('r_body',null,'body');r_by.value=me();rySetBox('r',null);r_ry.classList.toggle('hidden',ty==='不良');
   openSheet('recDlg');if(photoFirst)document.querySelector('#recDlg input[capture]').click();
 }
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
@@ -2031,7 +2135,7 @@ function editMedia(recId,idx){
 let ved=null;
 function editVideo(recId,idx){
   const r=records.find(x=>x.id===recId);if(!r)return;const m=JSON.parse(JSON.stringify(parseMedia(r.media)[idx]||{}));
-  ved={m,ctx:{recId,idx},body:r.body||''};setTr('vedBody',r,'body');openVed((m.id&&vidBlob[m.id])||vidSrc(m),true);
+  setTr('vedBody',r,'body');const main=ryOpen('vedBody','ved',r.body||'');ved={m,ctx:{recId,idx},body:main};openVed((m.id&&vidBlob[m.id])||vidSrc(m),true);
 }
 function editPendingVideo(i){const m=pending[i];m.notes=m.notes||[];ved={m,pi:i};openVed(m.url,false)}
 function openVed(src,withBody){
@@ -2056,8 +2160,9 @@ const cleanNote=n=>{const x=fixTr({...n}),o={t:x.t,text:x.text};['ja','vi','id']
 async function vedDone(){
   const notes=ved.m.notes.filter(n=>(n.text||'').trim()).map(cleanNote);
   if(ved.pi!==undefined){pending[ved.pi].notes=notes;closeSheet('vidDlg');ved=null;renderPreviews();return}
-  const {recId,idx}=ved.ctx,body=vedBody.value.trim();
-  if(await send({action:'updateVideo',id:recId,index:idx,body,notes,...getTr('vedBody','body',body,ved.body)})){
+  const {recId,idx}=ved.ctx,main=vedBody.value.trim(),ra=ryGetBox('ved');if(ra===false)return;
+  const {full:body,tr}=ryCompose('vedBody','body',main,ved.body,ra);
+  if(await send({action:'updateVideo',id:recId,index:idx,body,notes,...tr})){
     closeSheet('vidDlg');vedV.pause();ved=null;const keep=Math.round(feed.scrollTop/feed.clientHeight);buildFeed(curPn);feed.scrollTop=keep*feed.clientHeight;toast(t('saved'));
   }
 }
@@ -2135,6 +2240,8 @@ async function annDone(){
 const toB64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)});
 async function saveRecord(){
   const p=curProduct(),type=getSeg('rtype');let media=[];
+  const ra=type==='不良'?null:ryGetBox('r');if(ra===false)return;
+  if(ra&&!r_body.value.trim()){toast(t('ry_need'));r_body.focus();return}
   if(pending.length){
     try{for(const m of pending)if(m.k==='p')await uploadRefs(m.pins,p.pn)}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
     const extra=m=>m.k==='p'?{w:m.w,h:m.h,...(m.pins.length?{pins:m.pins.map(cleanPin)}:{}),...(m.strokes.length?{strokes:m.strokes}:{})}:((m.notes||[]).length?{notes:m.notes}:{});
@@ -2145,10 +2252,21 @@ async function saveRecord(){
   }
   const data={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pn:p.pn,date:r_date.value,type,
     machine:type==='作業'?r_machine.value.trim():'',cond:type==='作業'?r_cond.value.trim():'',body:r_body.value.trim(),media:media.length?JSON.stringify(media):'',by:r_by.value.trim()};
-  Object.assign(data,getTr('r_body','body',data.body,''));
+  {const c=ryCompose('r_body','body',data.body,'',ra);data.body=c.full;Object.assign(data,c.tr)}
   ls.set('shiji_me',data.by);
   if(await send({action:'addRecord',data})){closeSheet('recDlg');afterLoad();toast(t('saved'))}
 }
+/* 保存済みの記録を「お客様了承済み」にする・了承日や設計者を直す・外す。
+   Apps Script の updateVideo に index を付けずに送ると、その記録の文と訳だけが直る（写真・動画・印はそのまま、記録の番号も変わらない） */
+let ryRec=null;
+function openRy(id){const r=records.find(x=>x.id===id);if(!r)return;ryRec=r;
+  const {main,a}=ryDetach(r.body||'');ryRec._main=main;ryWhat.textContent=main||'—';rySetBox('rd',a&&a.d&&a.by?a:(ryPageOf(curProduct()||{},r)||null));
+  if(!rd_ry_on.checked){rd_ry_on.checked=true;ryBoxSync('rd')}openSheet('ryDlg')}
+async function ryDlgSave(){const r=ryRec;if(!r)return;const a=ryGetBox('rd');if(a===false)return;
+  if(a&&!ryRec._main){toast(t('ry_need'));return}
+  const body=ryAttach(ryRec._main,a),out={action:'updateVideo',id:r.id,body,body_ja:body};
+  ['vi','id'].forEach(l=>{const v=ryDetachTr(r['body_'+l]);out['body_'+l]=v&&a?ryAttach(v,a,RY_TR[l]):v});
+  if(await send(out)){closeSheet('ryDlg');ryRec=null;const keep=Math.round(feed.scrollTop/feed.clientHeight);buildFeed(curPn);feed.scrollTop=keep*feed.clientHeight;toast(t('saved'))}}
 function askDelete(id){openSheet('confirmDlg');confirmNo.onclick=()=>closeSheet('confirmDlg');
   confirmYes.onclick=async()=>{closeSheet('confirmDlg');if(await send({action:'deleteRecord',id}))afterLoad()}}
 function openList(){
@@ -2250,7 +2368,7 @@ function openManual(){
 }
 let shT;function scanHint(){const h=document.querySelector('#scanDlg .hint');h.textContent=t('order_no');h.style.color='#fbbf24';clearTimeout(shT);shT=setTimeout(()=>{h.textContent=t('scan_hint');h.style.color=''},2000)}
 function goHome(){
-  const editing=['prodDlg','recDlg','ordDlg'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+  const editing=['prodDlg','recDlg','ordDlg','ryDlg'].some(id=>!document.getElementById(id).classList.contains('hidden'));
   if(editing&&!confirm(t('home_q')))return;
   stopScan();closeLb();closeHolo();closeBubbles();
   if(!m3Dlg.classList.contains('hidden'))close3d();
@@ -2261,6 +2379,7 @@ function goHome(){
 }
 function stopScan(){if(scanning){Quagga.stop();scanning=false}closeSheet('scanDlg')}
 
+document.querySelectorAll('[data-rybox]').forEach(el=>{el.outerHTML=ryBoxHtml(el.dataset.rybox)});
 applyLang();loadAll();
 </script>
 </body>
