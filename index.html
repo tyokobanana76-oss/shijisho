@@ -931,7 +931,7 @@ const T = {
 Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図です。どんな形かをつかむためのもので、寸法や形が正しいとは限りません。信用せず、必ず図面で確認してください。',
   m3d_hint:'1本指で回す・2本指で拡大',m3d_loading:'立体図を読み込み中…',m3d_fail:'立体図を読み込めませんでした',v_立体図:'立体図',
   m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
-  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る',
+  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_hint_s:'タップで大きく・指で回す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る',
   v3_iso:'斜め前',v3_iso2:'斜め後ろ',v3_front:'正面',v3_side:'右側面',v3_top:'上から',v3_bottom:'下から'});
 Object.assign(T.ja,{ry_t:'お客様了承済み',ry_date:'了承日',ry_by:'設計',ry_n:'{n}件',ry_more:'ほか',ry_g:'ゲージあり'});
 Object.assign(T.vi,{ry_t:'Khách hàng đã đồng ý',ry_date:'Ngày đồng ý',ry_by:'Thiết kế',ry_n:'{n} mục',ry_more:'và khác',ry_g:'Dùng đồ gá'});
@@ -955,10 +955,10 @@ Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi 
 Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Urutan disimpan per 品番',
   ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto',ord_hist:'Daftar catatan ({n})'});
 Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
-  m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn',
+  m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn',m3d_hint_s:'Chạm: xem lớn・Kéo: xoay',
   v3_iso:'Chéo trước',v3_iso2:'Chéo sau',v3_front:'Mặt trước',v3_side:'Bên phải',v3_top:'Từ trên',v3_bottom:'Từ dưới'});
 Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana buatan AI, hanya untuk memahami bentuk. Ukuran dan bentuk belum tentu benar. Jangan dipercaya begitu saja, selalu periksa gambar teknik.',
-  m3d_hint:'1 jari: putar・2 jari: perbesar',m3d_loading:'Memuat gambar 3D…',m3d_fail:'Gambar 3D tidak bisa dimuat',v_立体図:'Gambar 3D (立体図)',m3d_big:'Lihat besar',
+  m3d_hint:'1 jari: putar・2 jari: perbesar',m3d_loading:'Memuat gambar 3D…',m3d_fail:'Gambar 3D tidak bisa dimuat',v_立体図:'Gambar 3D (立体図)',m3d_big:'Lihat besar',m3d_hint_s:'Ketuk: lihat besar・Geser: putar',
   v3_iso:'Miring depan',v3_iso2:'Miring belakang',v3_front:'Depan',v3_side:'Samping kanan',v3_top:'Dari atas',v3_bottom:'Dari bawah'});
 
 /* ========= データ ========= */
@@ -1656,7 +1656,7 @@ function model3dOf(pn){for(const r of recsOf(pn)){if(r.type!==M3D_TYPE)continue;
 function m3dBox(p,m3){const id=esc(m3.m.id||'');
   return `<div class="m3-wrap"><div class="m3-box" data-id="${id}"><div class="m3-msg">${esc(t('m3d_loading'))}</div><span class="m3-cap">🧊 ${esc(t('m3d'))}</span>
     <div class="m3-tools"><button type="button" onclick="reset3d()" aria-label="向きを戻す">⟲</button><button type="button" onclick="open3d('${esc(p.pn)}')" aria-label="${esc(t('m3d_big'))}">⤢</button></div>
-    <div class="m3-hint">${esc(t('m3d_hint'))}</div></div>
+    <div class="m3-hint">${esc(t('m3d_hint_s'))}</div></div>
     <div class="m3-views">${views3dHtml()}</div>
     <button type="button" class="m3-btn" onclick="open3d('${esc(p.pn)}')">🧊 ${esc(t('m3d'))}</button>
     <div class="m3-note">⚠ ${esc(t('m3d_note'))}</div></div>`}
@@ -1704,7 +1704,7 @@ async function mount3d(box,m){
     const sun2=new THREE.DirectionalLight(0xffffff,0.25);sun2.position.set(-2,-.8,-1.5).multiplyScalar(r);scene.add(sun2);
     const cam=new THREE.PerspectiveCamera(35,1,r/100,r*40);
     const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
-    box.prepend(ren.domElement);msg.style.display='none';
+    box.prepend(ren.domElement);msg.style.display='none';tapOpen3d(box);
     const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.minDistance=r*.6;ctl.maxDistance=r*12;ctl.rotateSpeed=.8;
     const dist=()=>{const v=THREE.MathUtils.degToRad(cam.fov),h=2*Math.atan(Math.tan(v/2)*cam.aspect);return r/Math.sin(Math.min(v,h)/2)*1.05};
     const home=()=>{cam.position.set(...V3[0][1]).normalize().multiplyScalar(dist());ctl.target.set(0,0,0);ctl.update()};
@@ -1720,6 +1720,21 @@ async function mount3d(box,m){
     v3={box,m,scene,cam,ren,ctl,ro,go,home:()=>{cancelAnimationFrame(anim);home();render();mark3d(box,V3[0][0])}};size();v3.home();
   }catch(e){if(box.isConnected&&box.dataset.tok===token){msg.style.display='';msg.textContent=t('m3d_fail');
     const why=document.createElement('small');why.className='m3-why';why.textContent=String(e&&e.message||e).slice(0,80);msg.appendChild(why)}}
+}
+/* 小窓をタップしただけで大きく見る（右上の⤢と同じ）。
+   指をほとんど動かさず、すぐ離した時だけタップとみなす。回す・2本指で拡大する時は開かない */
+function tapOpen3d(box){
+  if(box.id==='m3Big'||box._tap)return;box._tap=1;
+  const pts=new Map();let multi=false;
+  const end=e=>{const s=pts.get(e.pointerId);pts.delete(e.pointerId);
+    if(s&&e.type==='pointerup'&&!multi&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<10&&performance.now()-s.t<500){
+      const h=box.closest('.c-hero');if(h&&m3Dlg.classList.contains('hidden'))open3d(h.dataset.pn)}
+    if(!pts.size)multi=false};
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+    const now=performance.now();for(const [k,v] of pts)if(now-v.t>3000)pts.delete(k); // 離した知らせが来なかった指は忘れる
+    if(!pts.size)multi=false;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now});if(pts.size>1)multi=true},true);
+  box.addEventListener('pointerup',end,true);box.addEventListener('pointercancel',end,true);
 }
 function setup3d(){ // トップのカードの小窓（見えている時だけ）
   if(!m3Dlg.classList.contains('hidden'))return;
