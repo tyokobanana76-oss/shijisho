@@ -1332,14 +1332,31 @@ function vidTick(v){
   const html=`<b>${k+1}</b>${esc(noteText(ns[k]))}`;if(box.innerHTML!==html)box.innerHTML=html;box.classList.add('show');
 }
 function seekCard(el,tm){const v=el.closest('.card,#vidDlg').querySelector('video');if(!v)return;v.currentTime=tm;v.play().catch(()=>{})}
-function vidFail(v){ // ドライブの動画を直接再生できない時は、サムネイル＋再生ボタン（拡大して再生）
-  const card=v.closest('.card');if(!card||v.dataset.failed)return;v.dataset.failed=1;
+/* 動画をTikTokのように自動再生する：ドライブの直リンクはiPad・iPhoneで読めないことが多いので、
+   Apps Script経由（?img=）で中身を受け取り、端末の中のURLにして再生する。音なし・ループ・画面に出ている時だけ再生 */
+const vidBlob={};
+function loadVid(v){
+  if(!v||v.dataset.ld)return;v.dataset.ld=1;
+  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;
+  const id=v.dataset.vid,direct=v.dataset.src||'';
+  const use=u=>{v.src=u;v.load();if(v.dataset.vis==='1')v.play().catch(()=>{})};
+  if(!id){if(direct)use(direct);return}
+  if(vidBlob[id]){use(vidBlob[id]);return}
+  gasFiles().then(ok=>ok?gasImg(id):Promise.reject()).then(u=>{vidBlob[id]=u;use(u)}).catch(()=>{if(direct)use(direct);else vidFail(v)});
+}
+function vidShow(v,on){if(!v)return;v.dataset.vis=on?'1':'';
+  if(on){loadVid(v);if(v.src||v.currentSrc){v.muted=true;v.play().catch(()=>{})}}else v.pause()}
+function vidFail(v){ // 動画をどうしても読めない時は、サムネイル＋再生ボタン（拡大して再生）
+  const card=v.closest('.card');if(!card||v.dataset.failed)return;
+  if(!v.dataset.ld&&v.dataset.vid){loadVid(v);return} // まだApps Script経由を試していなければ、先にそちらで読む
+  if(v.dataset.src&&!v.dataset.tried&&(v.getAttribute('src')||'')!==v.dataset.src){v.dataset.tried=1;v.src=v.dataset.src;v.load();if(v.dataset.vis==='1')v.play().catch(()=>{});return} // 次にドライブの直リンク
+  v.dataset.failed=1;
   let m;try{m=JSON.parse(card.dataset.m)}catch(e){return}
   v.insertAdjacentHTML('afterend',`<img class="main" src="${esc(thumb(m,1200))}" alt=""><button class="play" onclick="event.stopPropagation();openLb(JSON.parse(this.closest('.card').dataset.m))">▶</button>`);v.remove();
 }
 function mediaCard(p,r,m,title){
   const src=thumb(m);
-  const inner=m.k==='v'?`<video class="main" src="${esc(vidSrc(m))}" ${m.id?`poster="${esc(thumb(m,800))}"`:''} muted playsinline loop preload="metadata" data-notes="${esc(JSON.stringify(m.notes||[]))}" ontimeupdate="vidTick(this)" onerror="vidFail(this)"></video><div class="vsub"></div>`
+  const inner=m.k==='v'?`<video class="main" ${m.id?`data-vid="${esc(m.id)}" data-src="${esc(vidSrc(m))}" poster="${esc(thumb(m,800))}"`:`src="${esc(vidSrc(m))}"`} muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture data-notes="${esc(JSON.stringify(m.notes||[]))}" ontimeupdate="vidTick(this)" onerror="vidFail(this)"></video><div class="vsub"></div>`
     :`<img class="bg" src="${esc(thumb(m,400))}" alt=""><div class="stage">${annotatedFrame(m,src)}</div>`;
   return `<section class="card c-media" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
     <div class="chip-pn">${esc(p.pn)}</div><div class="card-btns">${(()=>{const ix=parseMedia(r.media).findIndex(x=>(x.id||x.local)===(m.id||m.local));
@@ -1414,9 +1431,11 @@ function observe(){
   io&&io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{
     const v=e.target.querySelector('video.main');
-    if(e.isIntersecting&&e.intersectionRatio>.6){if(mode&&!e.target.classList.contains('c-media'))setMode(0);closeBubbles();updateDots(e.target);v&&v.play().catch(()=>{})}else v&&v.pause();
+    if(e.isIntersecting&&e.intersectionRatio>.6){if(mode&&!e.target.classList.contains('c-media'))setMode(0);closeBubbles();updateDots(e.target);vidShow(v,true)}else vidShow(v,false);
   }),{root:feed,threshold:[.6]});
   feed.querySelectorAll('.card').forEach(c=>io.observe(c));
+  // スワイプした時にすぐ動くよう、品番を開いたら動画を先に読み込んでおく
+  feed.querySelectorAll('video.main[data-vid]').forEach(v=>loadVid(v));
 }
 let dotsTimer;
 function updateDots(card){
@@ -1857,7 +1876,7 @@ function editMedia(recId,idx){
 let ved=null;
 function editVideo(recId,idx){
   const r=records.find(x=>x.id===recId);if(!r)return;const m=JSON.parse(JSON.stringify(parseMedia(r.media)[idx]||{}));
-  ved={m,ctx:{recId,idx},body:r.body||''};setTr('vedBody',r,'body');openVed(vidSrc(m),true);
+  ved={m,ctx:{recId,idx},body:r.body||''};setTr('vedBody',r,'body');openVed((m.id&&vidBlob[m.id])||vidSrc(m),true);
 }
 function editPendingVideo(i){const m=pending[i];m.notes=m.notes||[];ved={m,pi:i};openVed(m.url,false)}
 function openVed(src,withBody){
@@ -2033,7 +2052,7 @@ async function importFiles(input){
     :`${todo.length}品番の取り込みが終わりました。`+(skip.length?`\n\n飛ばした品番（登録済み）：\n${list(skip)}`:''));
 }
 function openLb(m){
-  lbMedia.innerHTML=m.k==='v'?(m.local?`<video src="${esc(m.local)}" controls autoplay playsinline style="max-width:100%;max-height:90vh"></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(m.id)}/preview" allow="autoplay" allowfullscreen></iframe>`)
+  lbMedia.innerHTML=m.k==='v'?((m.local||(m.id&&vidBlob[m.id]))?`<video src="${esc(m.local||vidBlob[m.id])}" controls autoplay playsinline loop style="max-width:100%;max-height:90vh"></video>`:`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(m.id)}/preview" allow="autoplay" allowfullscreen></iframe>`)
     :`<div class="stage">${annotatedFrame(m,thumb(m,2400))}</div>`;
   lightbox.classList.remove('clean');openSheet('lightbox');fitAll();
   // 拡大画面：1回目のタップで写真だけ（①②も線も消す）→ 次のタップで閉じて最初の表示に戻る
