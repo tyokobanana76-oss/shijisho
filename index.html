@@ -242,26 +242,28 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.ryfx .ry-band{transform:skewY(-4deg);opacity:0;animation:ryFade .3s forwards}.ryfx .ry-burst,.ryfx .ry-shine{display:none}.ryfx.out .ry-band{animation:ryFadeOut .3s forwards}.ry-badge::after{display:none}}
 @media (max-width:600px){.ry-badge{padding:6px 12px}.ryfx .ry-band{padding:16px 0 14px}.ryfx .ry-sub span{display:block}.ryfx .ry-sub .sep{display:none}}
 /* ===== スワイプ中も分かる「お客様了承済み」の印（ページごと）=====
-   了承済みの内容のページは、金色の枠で囲み、上に印（日本語・インドネシア語・ベトナム語、了承日・設計者）を出す。
-   タップで表示を切り替えて説明を隠しても、印と枠は残る（写真だけのモードでは印を隠し、枠だけ残す） */
+   了承済みの内容のページは、金色の枠で囲み、画面のいちばん下に細い帯を出して、
+   「お客様了承済み」（日本語・インドネシア語・ベトナム語、了承日・設計者）を右から左へ小さく流す（ティッカー）。
+   前は画面の上に大きな印を出していたが、写真や文字に重なって邪魔なので下の細い帯にした（2026/12/19）。
+   タップで表示を切り替えて説明を隠しても、帯と枠は残る（写真だけのモードでは帯を隠し、枠だけ残す） */
 .card.ry-on::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:6px solid #f5c542;
   box-shadow:inset 0 0 0 2px #fff3b8,inset 0 0 36px rgba(245,197,66,.55)}
-.ry-stamp{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%) rotate(-1.5deg);z-index:5;pointer-events:none;
-  width:max-content;max-width:min(560px,calc(100% - 360px - var(--sl) - var(--sr)));text-align:center;padding:9px 20px 10px;border-radius:16px;border:2px solid #fff3b8;
-  background:linear-gradient(135deg,#8a5a00,#f5c542 42%,#fff1b8 52%,#d99b10);color:#2a1a00;line-height:1.25;
-  box-shadow:0 0 0 3px rgba(245,197,66,.35),0 8px 26px rgba(0,0,0,.55),0 0 30px rgba(245,190,40,.45)}
-.ry-stamp .rs-m{font-size:clamp(22px,3vw,30px);font-weight:900;letter-spacing:.04em;white-space:nowrap}
-.ry-stamp .rs-l{font-size:clamp(13px,1.7vw,16px);font-weight:800;margin-top:2px}
-.ry-stamp .rs-l span{white-space:nowrap}
-.ry-stamp .rs-s{font-size:clamp(14px,1.9vw,18px);font-weight:900;margin-top:4px;padding-top:4px;border-top:1px solid rgba(42,26,0,.35)}
-.ry-stamp .rs-s span{white-space:nowrap}
+.ry-stamp{position:absolute;left:0;right:0;bottom:0;z-index:5;pointer-events:none;height:calc(30px + var(--sb));padding:0 0 var(--sb);overflow:hidden;
+  background:linear-gradient(180deg,#d99b10,#f5c542 45%,#c98a0a);border-top:2px solid #fff3b8;color:#2a1a00;
+  box-shadow:0 -4px 14px rgba(0,0,0,.45);transition:opacity .2s;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ry-stamp .rs-tr{display:flex;width:max-content;height:28px;align-items:center;animation:ryTick var(--rydur,22s) linear infinite;will-change:transform}
+.ry-stamp .rs-tr>span{flex:none;padding-right:64px;font-size:15px;font-weight:900;white-space:nowrap;letter-spacing:.02em}
+.ry-stamp .rs-tr b{font-weight:900;margin:0 .5em;opacity:.55}
+@keyframes ryTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ry-stamp .rs-tr{animation:none}.ry-stamp .rs-tr>span+span{display:none}.ry-stamp .rs-tr>span{padding:0 12px}}
 body.bare .ry-stamp{opacity:0}
-.ry-stamp{transition:opacity .2s}
-.card.ry-on .snd{top:calc(176px + var(--st))}
-.card.c-caution.ry-on{padding-top:calc(160px + var(--st))}
+/* 帯の分だけ、下の説明文・日付を上にずらす */
+.card.ry-on .media-cap{padding-bottom:calc(28px + 30px + var(--sb))}
+.card.ry-on .corner{bottom:calc(16px + 30px + var(--sb))}
+.card.c-caution.ry-on{padding-bottom:calc(40px + 30px + var(--sb))}
 #dots i.ry{background:#f5c542}#dots i.ry.on{background:#ffe08a;box-shadow:0 0 6px #f5c542}
-@media (max-width:820px){.card.c-caution.ry-on{padding-top:calc(210px + var(--st))}.ry-stamp{top:calc(110px + var(--st));max-width:calc(100% - 28px - var(--sl) - var(--sr))}.card.ry-on .snd{top:calc(234px + var(--st))}}
-@media (max-width:600px){.ry-stamp{padding:7px 12px 8px}.ry-stamp .rs-m{font-size:21px}.ry-stamp .rs-l{font-size:12px}.ry-stamp .rs-s{font-size:14px}.card.ry-on::after{border-width:4px}}
+@media (max-width:600px){.ry-stamp .rs-tr>span{font-size:13px}.card.ry-on::after{border-width:4px}}
 /* 記録を手で入れる時の「お客様了承済み」の欄 */
 .rybox{margin-top:14px;padding:12px 14px;border-radius:14px;border:2px solid #5c4410;background:rgba(245,197,66,.08)}
 .rybox.on{border-color:#f5c542;background:rgba(245,197,66,.16)}
@@ -1208,8 +1210,11 @@ function ryPageOf(p,r){
   return first.length>=6&&s.includes(first)?{d:n.d,by:n.by}:null;
 }
 function ryStamp(a){if(!a)return '';
-  const sub=[a.d?`<span>📅 ${esc(ryDate(a.d))}</span>`:'',a.by?`<span>${esc(t('ry_by'))} ${esc(a.by)}</span>`:''].filter(Boolean).join('　');
-  return `<div class="ry-stamp" role="note"><div class="rs-m">🏅 ${esc(RY_STAMP.ja)}</div><div class="rs-l"><span>${esc(RY_STAMP.id)}</span> ／ <span>${esc(RY_STAMP.vi)}</span></div>${sub?`<div class="rs-s">${sub}</div>`:''}</div>`}
+  const sub=[a.d?`📅 ${esc(ryDate(a.d))}`:'',a.by?`${esc(t('ry_by'))} ${esc(a.by)}`:''].filter(Boolean).join('　'),B='<b>／</b>';
+  const one=`🏅 ${esc(RY_STAMP.ja)}${B}${esc(RY_STAMP.id)}${B}${esc(RY_STAMP.vi)}${sub?'　'+sub:''}`;
+  const dur=Math.max(16,Math.round(one.replace(/<[^>]*>/g,'').length*0.36)); // 長さに合わせて、どの品番でも同じくらいの速さで流す（2つ分で一周）
+  const h='<span aria-hidden="true">'+one+'</span>'; // 4つ並べて半分ずつ流す（横長の画面でも途切れない）
+  return `<div class="ry-stamp" role="note" aria-label="${esc(RY_STAMP.ja)}"><div class="rs-tr" style="--rydur:${dur}s"><span>${one}</span>${h}${h}${h}</div></div>`}
 /* ===== 手で入れる時の「お客様了承済み」：本文の最後に「（2026年12月17日 お客様了承、設計者 山田様）」の形で足す（データの形は今のまま） ===== */
 // 外すのは日付（西暦）つきの了承の書き方だけ。「（客先了承済み）」のような日付なしの書き方は本文のまま残す
 const RY_PAREN=/[ 　]*[（(](?=[^（()）]*20\d\d)[^（()）]*(?:(?:お客様|客先|顧客)の?\s*了承|đồng ý|chấp thuận|setuju|approv)[^（()）]*[）)]/i;
