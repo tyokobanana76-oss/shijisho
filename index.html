@@ -82,6 +82,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .gauge .gn{font-size:clamp(20px,3.6vw,28px);font-weight:900}
 .gauge .gf{font-size:clamp(17px,3vw,22px);font-weight:900;background:#fff;color:#c2410c;padding:4px 12px;border-radius:99px}
 .gauge .gl{font-size:clamp(15px,2.6vw,19px);font-weight:800;background:rgba(0,0,0,.22);padding:4px 12px;border-radius:99px}
+.gauge .gnote{flex-basis:100%;font-size:clamp(16px,2.8vw,20px);font-weight:800;background:rgba(0,0,0,.22);padding:8px 14px;border-radius:12px;line-height:1.5;white-space:pre-wrap}
 .gauge .gcam{margin-left:auto;background:#fff;color:#c2410c;font-weight:900;padding:6px 14px;border-radius:99px;font-size:15px}
 .gauge.on{background:linear-gradient(135deg,#ff7a1a,#ea580c);border-color:#ffb08a;color:#fff;box-shadow:0 6px 20px rgba(234,88,12,.45);cursor:pointer}
 .gauge.off{padding:10px 20px} .gauge.off .gv{font-size:17px;opacity:.4;font-weight:700}
@@ -659,6 +660,8 @@ body.bare .c-media .vsub{opacity:0!important}
       <div><label data-t="g_n"></label><input id="f_gn" inputmode="numeric" placeholder="1"></div>
       <div><label data-t="g_loc"></label><input id="f_gloc" list="glocList"><datalist id="glocList"></datalist><details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="f_gloc_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="f_gloc_id" class="trt"></textarea></details></div>
     </div>
+    <label data-t="g_note"></label><textarea id="f_gnote" rows="2"></textarea>
+    <details class="tr2"><summary>🌐 <span data-t="tr_add"></span></summary><div class="trl">Tiếng Việt（ベトナム語）</div><textarea id="f_gnote_vi" class="trt"></textarea><div class="trl">Bahasa Indonesia（インドネシア語）</div><textarea id="f_gnote_id" class="trt"></textarea></details>
     <label data-t="g_photo"></label>
     <label class="photo-btn" style="margin-top:0!important">📷 <span data-t="g_add"></span><input type="file" accept="image/*" multiple onchange="addGaugePhotos(this)"></label>
     <div class="previews" id="gPrev"></div>
@@ -797,7 +800,7 @@ const T = {
     v_可:'可',v_一部可:'一部可',v_不可:'不可',v_未確認:'未確認',v_本図通り:'本図通り',v_勝手反対:'勝手反対',v_両方あり:'両方あり',v_注意点:'注意点',v_作業:'作業',v_不良:'不良',v_メモ:'メモ',
     saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',loading:'データを読み込み中…',load_fail:'データを読み込めませんでした',retry:'もう一度読み込む',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
     cam_ng:'カメラを使えません。設定で許可してください',too_big:'動画が大きすぎます（35MBまで）',demo_media:'デモでは写真は保存されません',updated:'更新',
-    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ（置いた印は押したまま動かせます）',pos_x:'横',pos_y:'縦',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',edit_vid:'説明・脚注を編集',snd_off:'タップで音を出す',snd_on:'音あり（タップで消す）',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
+    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ（置いた印は押したまま動かせます）',pos_x:'横',pos_y:'縦',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',g_note:'ゲージの使い方（ゲージ欄と写真画面に出ます）',edit_vid:'説明・脚注を編集',snd_off:'タップで音を出す',snd_on:'音あり（タップで消す）',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
     vid_hint:'再生して止めた場面で「＋」を押すと、その時間に脚注が付きます。再生するとその時間に字幕のように出ます',tap_vnote:'タップで脚注',read_panel:'溶接機の画面を撮って読み取る',mf_wire:'ワイヤ送り速度',mf_power:'レーザ出力',mf_wobf:'ウォブル周波数',mf_wobw:'ウォブル幅',mf_pulse:'パルス幅',mf_wob:'ウォブル',mf_wt:'ワイヤ（材質・径）',mf_wt_s:'ワイヤ',
     'v_SUS1.0':'ステンレス 1.0mm','v_SUS1.2':'ステンレス 1.2mm','v_鉄1.0':'鉄 1.0mm','v_鉄1.2':'鉄 1.2mm','v_鉄1.6':'鉄 1.6mm',v_なめ付け:'なめ付け（ワイヤ無し）',from_photo:'写真フォルダから読み取る',photo_ng:'写真から品番を読み取れませんでした。品番を入力してください',show:'表示',manual_t:'カメラを使えません',manual_p:'品番を入力してください（設定でカメラを許可すると読み取れます）',demo_new:'← 未登録の品番（新規登録を試す）',ref:'見本',tap_close:'タップで閉じる',ref_hint:'📷 を押すと、その番号に見本写真を付けられます（例：仕上がりの見本）',hint_next:'タップするたびに表示が切り替わります',post:'後処理',atoake:'あと開け',add_weld:'＋ 溶接機を追加',read_sheet:'チェックシートから読み取る',read_hint:'チェックシートを撮ると、品番・品名・得意先・後処理・支給品を自動で入れます。確認してから保存',
     reading:'読み取り中…',read_ok:'読み取りました。内容を確認してください',read_ng:'読み取れませんでした',demo_read:'デモ：見本の値を入れました',pn_diff:'写真の品番が違います：',
@@ -816,7 +819,7 @@ const T = {
     v_可:'Được (可)',v_一部可:'Một phần (一部可)',v_不可:'Không (不可)',v_未確認:'Chưa rõ',v_本図通り:'Theo bản vẽ (本図通り)',v_勝手反対:'Ngược chiều (勝手反対)',v_両方あり:'Cả hai (両方あり)',v_注意点:'Lưu ý',v_作業:'Công việc',v_不良:'Lỗi',v_メモ:'Ghi chú',
     saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',loading:'Đang tải dữ liệu…',load_fail:'Không tải được dữ liệu',retry:'Tải lại',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
     cam_ng:'Không dùng được camera. Hãy cho phép trong Cài đặt',too_big:'Video quá lớn (tối đa 35MB)',demo_media:'Bản demo không lưu ảnh',updated:'Cập nhật',
-    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú (giữ và kéo để di chuyển ghim)',pos_x:'Ngang',pos_y:'Dọc',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',snd_off:'Chạm để bật tiếng',snd_on:'Đang có tiếng (chạm để tắt)',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
+    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú (giữ và kéo để di chuyển ghim)',pos_x:'Ngang',pos_y:'Dọc',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',g_note:'Cách dùng đồ gá',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',snd_off:'Chạm để bật tiếng',snd_on:'Đang có tiếng (chạm để tắt)',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
     vid_hint:'Dừng video ở cảnh cần rồi bấm「＋」. Khi phát, chú thích hiện như phụ đề',tap_vnote:'Chạm để chú thích',read_panel:'Chụp màn hình máy hàn để đọc',mf_wire:'Tốc độ cấp dây',mf_power:'Công suất laser',mf_wobf:'Tần số wobble',mf_wobw:'Biên độ wobble',mf_pulse:'Độ rộng xung',mf_wob:'Wobble',mf_wt:'Dây hàn (vật liệu・đường kính)',mf_wt_s:'Dây',
     'v_SUS1.0':'Inox 1.0mm','v_SUS1.2':'Inox 1.2mm','v_鉄1.0':'Sắt 1.0mm','v_鉄1.2':'Sắt 1.2mm','v_鉄1.6':'Sắt 1.6mm',v_なめ付け:'Hàn không dây (なめ付け)',from_photo:'Đọc từ ảnh trong album',photo_ng:'Không đọc được 品番 từ ảnh. Hãy nhập 品番',show:'Xem',manual_t:'Không dùng được camera',manual_p:'Hãy nhập 品番 (cho phép camera trong Cài đặt để quét)',demo_new:'← Mã chưa đăng ký (thử đăng ký mới)',ref:'Mẫu',tap_close:'Chạm để đóng',ref_hint:'Bấm 📷 để gắn ảnh mẫu cho số này',hint_next:'Mỗi lần chạm sẽ đổi cách hiển thị',post:'Xử lý sau (後処理)',atoake:'Khoan sau hàn (あと開け)',add_weld:'＋ Thêm máy hàn',read_sheet:'Đọc từ phiếu kiểm tra',read_hint:'Chụp phiếu kiểm tra để tự điền 品番・品名・khách hàng・後処理・支給品. Kiểm tra rồi lưu',
     reading:'Đang đọc…',read_ok:'Đã đọc. Hãy kiểm tra nội dung',read_ng:'Không đọc được',demo_read:'Demo: đã điền giá trị mẫu',pn_diff:'品番 trong ảnh khác:',
@@ -835,7 +838,7 @@ const T = {
     v_可:'Boleh (可)',v_一部可:'Sebagian (一部可)',v_不可:'Tidak (不可)',v_未確認:'Belum dicek',v_本図通り:'Sesuai gambar (本図通り)',v_勝手反対:'Kebalikan (勝手反対)',v_両方あり:'Keduanya (両方あり)',v_注意点:'Perhatian',v_作業:'Kerja',v_不良:'Cacat',v_メモ:'Catatan',
     saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',loading:'Memuat data…',load_fail:'Data tidak dapat dimuat',retry:'Muat ulang',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
     cam_ng:'Kamera tidak bisa dipakai. Izinkan di Pengaturan',too_big:'Video terlalu besar (maks. 35MB)',demo_media:'Mode demo tidak menyimpan foto',updated:'Diperbarui',
-    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat (tahan dan geser untuk memindah pin)',pos_x:'Horizontal',pos_y:'Vertikal',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',snd_off:'Ketuk untuk menyalakan suara',snd_on:'Suara menyala (ketuk untuk mematikan)',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
+    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat (tahan dan geser untuk memindah pin)',pos_x:'Horizontal',pos_y:'Vertikal',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',g_note:'Cara pakai jig',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',snd_off:'Ketuk untuk menyalakan suara',snd_on:'Suara menyala (ketuk untuk mematikan)',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
     vid_hint:'Hentikan video di adegan lalu tekan「＋」. Saat diputar, catatan muncul seperti subtitle',tap_vnote:'Ketuk untuk catatan',read_panel:'Foto layar mesin las untuk dibaca',mf_wire:'Kecepatan kawat',mf_power:'Daya laser',mf_wobf:'Frekuensi wobble',mf_wobw:'Lebar wobble',mf_pulse:'Lebar pulsa',mf_wob:'Wobble',mf_wt:'Kawat (bahan・diameter)',mf_wt_s:'Kawat',
     'v_SUS1.0':'Stainless 1.0mm','v_SUS1.2':'Stainless 1.2mm','v_鉄1.0':'Besi 1.0mm','v_鉄1.2':'Besi 1.2mm','v_鉄1.6':'Besi 1.6mm',v_なめ付け:'Las tanpa kawat (なめ付け)',from_photo:'Baca dari foto di album',photo_ng:'品番 tidak terbaca dari foto. Masukkan 品番',show:'Lihat',manual_t:'Kamera tidak bisa dipakai',manual_p:'Masukkan 品番 (izinkan kamera di Pengaturan untuk scan)',demo_new:'← Nomor belum terdaftar (coba daftar baru)',ref:'Contoh',tap_close:'Ketuk untuk tutup',ref_hint:'Tekan 📷 untuk menambah foto contoh pada nomor ini',hint_next:'Setiap ketuk, tampilan berganti',post:'Proses akhir (後処理)',atoake:'Bor setelah las (あと開け)',add_weld:'＋ Tambah mesin las',read_sheet:'Baca dari lembar cek',read_hint:'Foto lembar cek untuk isi otomatis 品番・品名・pelanggan・後処理・支給品. Cek lalu simpan',
     reading:'Membaca…',read_ok:'Sudah dibaca. Cek isinya',read_ng:'Tidak bisa dibaca',demo_read:'Demo: diisi nilai contoh',pn_diff:'品番 di foto berbeda:',
@@ -950,8 +953,10 @@ async function send(payload){
    [トップ → 注意点（写真・動画）→ 不良 → 前回の仕上がり・前回の作業 → 記録 → 確認完了] */
 let io;
 const ORDER_TYPE='並び順'; // 記録の種類「並び順」の写真欄に {k:'order',keys:[...]} を入れて、品番ごとのスワイプの順番を残す（Apps Scriptは変更不要）
-function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type!==ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+const GNOTE_TYPE='ゲージ説明'; // 記録の種類「ゲージ説明」の本文（_vi/_id つき）を、ゲージ欄と写真画面に出す（Apps Scriptは変更不要、記録一覧には出ない）
+function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type!==ORDER_TYPE&&r.type!==GNOTE_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
 function orderRecs(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+function gnoteOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===GNOTE_TYPE&&String(r.body||'').trim()).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))[0]||null}
 function orderKeysOf(pn){for(const r of orderRecs(pn)){const m=parseMedia(r.media).find(x=>x.k==='order');if(m&&Array.isArray(m.keys))return m.keys}return null}
 const tagHtml=(type,extra='')=>`<span class="tag t-${esc(type)}">${type==='注意点'?'⚠ ':type==='不良'?'✕ ':''}${esc(tv(type))}</span>${extra}`;
 /* トップと確認完了のあいだのページ。key は品番の中で変わらない名前（記録のid＋写真の番号など） */
@@ -1203,9 +1208,9 @@ function ryStars(){return Array.from({length:14},(_,i)=>{const ang=i/14*Math.PI*
 function ryScHtml(sc,p){
   if(sc.k==='g'){
     const ph=gaugePhotos(p),src=ph.length?gSrc(ph[0]):'';sc.photo=!!src;
-    const sub=[p.gauge_n?`<span>× ${esc(p.gauge_n)}</span>`:'',p.gauge_loc?`<span>📍 ${esc(trPlain(p,'gauge_loc'))}</span>`:'',p.gauge_fac?`<span>🏭 ${esc(facName(p.gauge_fac))}</span>`:''].filter(Boolean).join('<b class="sep"> ・ </b>');
+    const sub=[p.gauge_n?`<span>× ${esc(p.gauge_n)}</span>`:'',p.gauge_loc?`<span>📍 ${esc(trPlain(p,'gauge_loc'))}</span>`:'',p.gauge_fac?`<span>🏭 ${esc(facName(p.gauge_fac))}</span>`:''].filter(Boolean).join('<b class="sep"> ・ </b>'),gn=gnoteOf(p.pn);
     return `<div class="ry-glow"></div>${src?`<div class="ry-gph"><img src="${esc(src)}" alt="" onerror="this.parentNode.remove()"><b class="scan"></b><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>`:''}
-      <div class="ry-band"><div class="ry-shine"></div><div class="ry-in"><div class="ry-kick">◆ GAUGE ◆</div><div class="ry-main">⚙ ${esc(t('ry_g'))}</div>${sub?`<div class="ry-sub">${sub}</div>`:''}</div></div>`}
+      <div class="ry-band"><div class="ry-shine"></div><div class="ry-in"><div class="ry-kick">◆ GAUGE ◆</div><div class="ry-main">⚙ ${esc(t('ry_g'))}</div>${sub?`<div class="ry-sub">${sub}</div>`:''}${gn?`<div class="ry-sub"><div class="ry-item">💬 ${esc(trPlain(gn,'body'))}</div></div>`:''}</div></div>`}
   const x=sc.x,tt=ryTitle(x,p),dd=[x.d?`<span>${esc(t('ry_date'))} ${esc(ryDate(x.d))}</span>`:'',x.by?`<span>${esc(t('ry_by'))} ${esc(x.by)}</span>`:''].filter(Boolean).join('<b class="sep"> ・ </b>');
   return `<div class="ry-band"><div class="ry-shine"></div><div class="ry-in">
     <div class="ry-kick">★ CUSTOMER APPROVED${sc.n>1?` ${sc.i+1}/${sc.n}`:''} ★</div><div class="ry-main">🏅 ${esc(t('ry_t'))}</div>
@@ -1268,7 +1273,7 @@ function finalCard(p){
   return `<section class="card c-final" data-pn="${esc(p.pn)}"><div class="inner">
     <div class="ftitle">✅ ${esc(t('final'))}</div><div class="fpn">${esc(p.pn)}　${esc(p.name)}</div>
     <div class="panel flist">
-      ${row(t('gauge'),p.gauge==='有'?esc(tv('有'))+(p.gauge_n?` <b>× ${esc(p.gauge_n)}</b>`:'')+((p.gauge_fac||p.gauge_loc)?`<div class="mline">${p.gauge_fac?`🏭 <b>${esc(facName(p.gauge_fac))}</b>　`:''}${p.gauge_loc?`📍 ${esc(trPlain(p,'gauge_loc'))}`:''}</div>`:'')+(gaugePhotos(p).length?` <button class="gbtn" onclick="openGauge('${esc(p.pn)}')">📷 ${esc(t('g_see'))}</button>`:''):esc(tv(p.gauge||'未確認')),p.gauge==='有'?'on':'')}
+      ${row(t('gauge'),p.gauge==='有'?esc(tv('有'))+(p.gauge_n?` <b>× ${esc(p.gauge_n)}</b>`:'')+((p.gauge_fac||p.gauge_loc)?`<div class="mline">${p.gauge_fac?`🏭 <b>${esc(facName(p.gauge_fac))}</b>　`:''}${p.gauge_loc?`📍 ${esc(trPlain(p,'gauge_loc'))}`:''}</div>`:'')+(gaugePhotos(p).length?` <button class="gbtn" onclick="openGauge('${esc(p.pn)}')">📷 ${esc(t('g_see'))}</button>`:'')+(gnoteOf(p.pn)?`<div class="mline" style="white-space:pre-wrap">💬 ${esc(trPlain(gnoteOf(p.pn),'body'))}</div>`:''):esc(tv(p.gauge||'未確認')),p.gauge==='有'?'on':'')}
       ${row(t('hand'),(hand==='勝手反対'?'⚠ ':'')+esc(tv(hand)),hand==='勝手反対'?'alert':'')}
       ${row(t('weld'),ws.length?ws.map(w=>`${esc(tv(w.t))}${w.s?' '+esc(tv(w.s)):''}${w.c?' <b>'+esc(w.c)+'</b>':''}${mightLine(w)}`).join('<br>'):`<span class="dim">${esc(t('v_未確認'))}</span>`)}
       ${row(t('post'),p.post?esc(trPlain(p,'post'))+(isPrio(p.post)?` <span class="prio-tag">⏱ ${esc(t('prio'))}</span>`:''):`<span class="dim">—</span>`,isPrio(p.post)?'prio':'')}
@@ -1815,6 +1820,7 @@ function openProduct(p){
   wForm=JSON.parse(JSON.stringify(weldsOf(p)));renderWelds();
   setSeg('gauge',p.gauge||'');setSeg('gfac',p.gauge_fac||'');f_gn.value=p.gauge_n||'';f_gloc.value=p.gauge_loc||'';gPhotos=gaugePhotos(p).map(x=>({...x}));renderGauge();
   glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  gnOrig=p.pn?gnoteOf(p.pn):null;f_gnote.value=gnOrig?gnOrig.body||'':'';setTr('f_gnote',gnOrig,'body');
   prodOrig={note:p.note||'',post:p.post||'',gauge_loc:p.gauge_loc||''};setTr('f_note',p,'note');setTr('f_post',p,'post');setTr('f_gloc',p,'gauge_loc');
   m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();ordOpen.classList.toggle('hidden',!(p.pn&&findP(p.pn)));
   document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
@@ -1896,20 +1902,20 @@ async function uploadGauge(pn){
 function gaugePanel(p){
   if(p.gauge!=='有'&&p.gauge!=='無')return '';
   if(p.gauge==='無')return `<div class="panel gauge off"><span class="gk">${esc(t('gauge'))}</span><span class="gv">${esc(tv('無'))}</span></div>`;
-  const ph=gaugePhotos(p);
+  const ph=gaugePhotos(p),gn=gnoteOf(p.pn);
   return `<div class="panel gauge on" ${ph.length?`onclick="openGauge('${esc(p.pn)}')"`:''}>
     <span class="gk">${esc(t('gauge'))}</span><span class="gv">● ${esc(tv('有'))}</span>${p.gauge_n?`<span class="gn">× ${esc(p.gauge_n)}</span>`:''}
-    ${p.gauge_fac?`<span class="gf">🏭 ${esc(facName(p.gauge_fac))}</span>`:''}${p.gauge_loc?`<span class="gl">📍 ${esc(trPlain(p,'gauge_loc'))}</span>`:''}${ph.length?`<span class="gcam">📷 ${ph.length} ›</span>`:''}</div>`;
+    ${p.gauge_fac?`<span class="gf">🏭 ${esc(facName(p.gauge_fac))}</span>`:''}${p.gauge_loc?`<span class="gl">📍 ${esc(trPlain(p,'gauge_loc'))}</span>`:''}${ph.length?`<span class="gcam">📷 ${ph.length} ›</span>`:''}${gn?`<span class="gnote">💬 ${esc(trPlain(gn,'body'))}</span>`:''}</div>`;
 }
 function openGauge(pn){
   const p=findP(pn),ph=gaugePhotos(p);if(!ph.length)return;
-  const info=[p.gauge_n?`× ${p.gauge_n}`:'',p.gauge_fac?`🏭 ${facName(p.gauge_fac)}`:'',p.gauge_loc?`📍 ${trPlain(p,'gauge_loc')}`:''].filter(Boolean).join('　');
+  const info=[p.gauge_n?`× ${p.gauge_n}`:'',p.gauge_fac?`🏭 ${facName(p.gauge_fac)}`:'',p.gauge_loc?`📍 ${trPlain(p,'gauge_loc')}`:''].filter(Boolean).join('　'),gn=gnoteOf(pn);
   holo.innerHTML=`<div class="holo-frame" onclick="event.stopPropagation()">
     <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
     <div class="holo-head"><span class="hn">G</span><span class="ht">${esc(t('gauge'))} / GAUGE</span><span class="hb">${ph.length>1?'1 / '+ph.length:''}</span></div>
     <div class="holo-img"><img id="gMain" src="${esc(gSrc(ph[0]))}" alt=""></div>
     ${ph.length>1?`<div class="gthumbs">${ph.map((x,i)=>`<button class="${i?'':'on'}" onclick="gShow(this,${i},${ph.length})"><img src="${esc(gSrc(x))}"></button>`).join('')}</div>`:''}
-    ${info?`<div class="holo-text">${esc(info)}</div>`:''}
+    ${info?`<div class="holo-text">${esc(info)}</div>`:''}${gn?`<div class="holo-text" style="white-space:pre-wrap">💬 ${esc(trPlain(gn,'body'))}</div>`:''}
     <div class="holo-foot"><span>SHIJISHO // GAUGE</span><span>${esc(t('tap_close'))}</span></div></div>`;
   holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');uiSE('hyuin');
 }
@@ -1925,7 +1931,20 @@ async function saveProduct(){
   try{data.gauge_photos=data.gauge==='有'?JSON.stringify(await uploadGauge(data.pn)):'[]'}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
   if(await send({action:'saveProduct',data})){
     if(m3Pending&&!(await apply3d(data.pn,data.by)))return;
+    if(!(await saveGnote(data.pn,data.gauge==='有',data.by)))return;
     closeSheet('prodDlg');curPn=data.pn;afterLoad();toast(t('saved'))}
+}
+/* ゲージの使い方：変わった時だけ新しい記録を足して、古いのは消す */
+let gnOrig=null;
+async function saveGnote(pn,on,by){
+  const ja=on?f_gnote.value.trim():'',tr=getTr('f_gnote','body',ja,gnOrig?gnOrig.body||'':'');
+  const old=records.filter(r=>norm(r.pn)===norm(pn)&&r.type===GNOTE_TYPE).map(r=>r.id);
+  const same=gnOrig&&ja===(gnOrig.body||'').trim()&&tr.body_vi===(gnOrig.body_vi||'').trim()&&tr.body_id===(gnOrig.body_id||'').trim();
+  if(same||(!old.length&&!ja))return true;
+  if(ja){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(!(await send({action:'addRecord',data:{id,pn:fmtPn(pn),date:today(),type:GNOTE_TYPE,machine:'',cond:'',body:ja,...tr,media:'[]',by}})))return false}
+  for(const id of old)if(!(await send({action:'deleteRecord',id})))break; // 消せなくても、新しい方が使われる
+  return true;
 }
 function openRecord(photoFirst){
   if(!curProduct())return;
@@ -2105,7 +2124,7 @@ async function importFiles(input){
       by=by||d.by||'';ps.push(...(d.products||[]));rs.push(...(d.records||[]).map(r=>({...r,by:r.by||d.by||''})))}}
   catch(e){toast('読み込めません：'+e.message);return}
   const recsFor=pn=>rs.filter(r=>norm(r.pn)===norm(pn));
-  const key=r=>norm(r.pn)+'|'+(r.type===M3D_TYPE?'#3d':r.type===ORDER_TYPE?'#order':String(r.body||'').trim());
+  const key=r=>norm(r.pn)+'|'+(r.type===M3D_TYPE?'#3d':r.type===ORDER_TYPE?'#order':r.type===GNOTE_TYPE?'#gnote':String(r.body||'').trim());
   const have=new Set(records.map(key));
   const plan=[],skip=[];
   for(const p of ps){if(!p.pn)continue;const ex=findP(p.pn);
