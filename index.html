@@ -1021,13 +1021,28 @@ async function loadAll(){
     if(needKey(d)){loadNote();document.getElementById('mode').classList.remove('live');return}
     sessionStorage.removeItem('shiji_key_tried');
     if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
-    products=d.products;records=d.records||[];ls.set('shiji_cache',d);afterLoad();window.__loaded=true;loadNote()}
+    products=d.products;records=d.records||[];ls.set('shiji_cache',d);lastLoad=Date.now();afterLoad();window.__loaded=true;loadNote()}
   catch(e){document.getElementById('mode').classList.remove('live');
     // 理由を画面に残す（通信の失敗・ログイン画面が返ってきた・形が違う など）
     const body=txt&&!/^\s*\{/.test(txt)?' / '+txt.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,120):'';
     loadNote('err',t(c?'offline':'load_fail'),(r?'HTTP '+r.status+' ':'')+(e&&e.name?e.name+': ':'')+((e&&e.message)||e)+body)}
 }
-function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn)}
+/* アプリを開きっぱなしのiPadでも新しいデータを使う：画面に戻った時、前の読み込みから1分以上たっていれば裏で読み直す。
+   中身が変わった時だけ画面を作り直す（見ているページはそのまま）。編集中の時はしない */
+let lastLoad=0;
+async function refreshQuiet(){
+  try{const d=await(await fetch(gasU())).json();
+    if(gasMoved(d)){location.reload();return}
+    if(!d||d.need_key===true||!Array.isArray(d.products))return;
+    lastLoad=Date.now();if(JSON.stringify(d)===JSON.stringify(ls.get('shiji_cache')))return;
+    products=d.products;records=d.records||[];ls.set('shiji_cache',d);
+    const keep=feed.clientHeight?Math.round(feed.scrollTop/feed.clientHeight):0;afterLoad();feed.scrollTop=keep*feed.clientHeight}catch(e){}}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!GAS_URL||!lastLoad||Date.now()-lastLoad<60000)return;
+  if(document.querySelector('.overlay:not(.hidden)')||document.getElementById('ryFx'))return;
+  refreshQuiet()});
+function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn);
+  if(curPn){const pn=curPn;setTimeout(()=>ryMaybe(pn),400)}} // 開いている品番に新しく了承が入っていたら演出
 async function post(payload){const d=await(await fetch(gasU(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
   if(gasMoved(d)){setTimeout(()=>location.reload(),2500);throw new Error('データの置き場が引っ越しました。開き直すので、もう一度保存してください')}
   if(needKey(d))throw new Error(t('key_title'));
@@ -1043,7 +1058,9 @@ async function send(payload){
     if(payload.action==='updateMedia'){const r=records.find(x=>x.id===payload.id);const ms=parseMedia(r.media);Object.assign(ms[payload.index],payload.data);r.media=JSON.stringify(ms)}
     ls.set('shiji_demo',{products,records:records.map(r=>({...r,media:parseMedia(r.media).some(m=>String(m.local||'').startsWith('blob:'))?'':r.media}))});return true;
   }
-  try{busy('…');const d=await post(payload);products=d.products;records=d.records;ls.set('shiji_cache',d);return true}
+  try{busy('…');const d=await post(payload);products=d.products;records=d.records;ls.set('shiji_cache',d);
+    if(curPn){const pn=curPn;setTimeout(()=>ryMaybe(pn),450)} // 了承を登録・保存した直後にも演出
+    return true}
   catch(e){toast(t('fail')+'：'+e.message);return false}finally{busy(false)}
 }
 
@@ -1141,7 +1158,7 @@ function ryParse(txt,baseDate){
   while((m=re.exec(s))){const c=m[2];if(m[1]||/(様|さん|氏)$/.test(c)){by=c;break}}
   return {d,by};
 }
-function ryHas(txt){const s=String(txt||'').normalize('NFKC');const re=/(お客様|客先|顧客)の?\s*了承|了承(済|ずみ|を得|をいただ|をもら|あり|OK)/g;let m;
+function ryHas(txt){const s=String(txt||'').normalize('NFKC');const re=/(お客様|お客さん|客先|顧客)の?\s*了承|了承(済|ずみ|を得|をいただ|をもら|あり|OK)/g;let m;
   while((m=re.exec(s)))if(s[m.index-1]!=='未')return true;return false}
 function ryOfRec(r){if(!r||r.type==='不良')return null;const s=r.body_ja||r.body||'';return ryHas(s)?{key:r.id,rec:r,...ryParse(s,r.date)}:null}
 function approvalsOf(p){
@@ -1150,6 +1167,16 @@ function approvalsOf(p){
     if(!(a.d&&a.by&&out.some(x=>x.d===a.d&&x.by===a.by)))out.push({key:'note',...a})}
   return out;
 }
+/* 了承の演出を必ず出す（2026/12/19）
+   品番を開いた時に手元のデータが古く、了承がまだ入っていなかった時は、新しいデータが届いた時に出す。
+   了承を登録・保存した直後にも出す。同じ品番・同じ了承では2回出さない（バッジを押せばいつでも出せる）。
+   了承が減っただけ・変わらない時は出さない。件数の数え方（approvalsOf）は変えないので、二重にはならない */
+let ryDone={pn:null,sig:''};
+function rySig(p){if(!p)return '';const a=approvalsOf(p).map(x=>[x.key||'',x.d||'',x.by||''].join('|'));if(p.gauge==='有')a.push('#g');return a.sort().join(',')}
+function ryMaybe(pn){if(!pn||curPn!==pn)return;const p=findP(pn);if(!p)return;const s=rySig(p);
+  const was=ryDone.pn===pn?ryDone.sig:null;ryDone={pn,sig:s};if(!s||was===s)return;
+  if(was){const old=new Set(was.split(','));if(!s.split(',').some(x=>!old.has(x)))return}
+  ryPlay(pn)}
 const ryDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return lang==='ja'?`${y}年${+m}月${+dd}日`:`${y}/${m}/${dd}`};
 /* 了承日・設計者の組をまとめる（同じ組は1つに） */
 function ryGroups(list){const g=[];list.forEach(a=>{if(!a.d&&!a.by)return;if(!g.some(x=>x.d===a.d&&x.by===a.by))g.push({d:a.d,by:a.by})});return g}
@@ -1879,7 +1906,7 @@ function lookup(raw){
   if(/^Y\d+/.test(n)){toast(t('order_no'));return}
   const p=products.find(p=>norm(p.pn)===n);
   curPn=p?p.pn:null; p?buildFeed(p.pn):buildFeed(null,fmtPn(raw));
-  if(p&&(approvalsOf(p).length||p.gauge==='有'))setTimeout(()=>{if(curPn===p.pn)ryPlay(p.pn)},350); // お客様了承済み・ゲージありの品番は開いた時に演出
+  if(p){ryDone={pn:null,sig:''};setTimeout(()=>ryMaybe(p.pn),350)} // お客様了承済み・ゲージありの品番は開いた時に演出（データが後から届いた時は afterLoad で出す）
   if(p&&model3dOf(p.pn))setTimeout(()=>{if(curPn===p.pn)bg3dIntro(p.pn)},360); // 立体図があれば、後ろで大きく回す
 }
 function applyLang(){
