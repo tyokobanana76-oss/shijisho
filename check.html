@@ -17,6 +17,8 @@ var GAS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTH
 var GAS_URL = GAS_DEFAULT;
 try { var mv = JSON.parse(localStorage.getItem('shiji_gas_url') || 'null');
   if (mv && mv.from === GAS_DEFAULT && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(mv.to)) GAS_URL = mv.to; } catch (e) {}
+/* 合言葉：アプリ本体が覚えている合言葉をいっしょに送る（中身は画面に出さない） */
+var KEY = ''; try { KEY = localStorage.getItem('shiji_key') || ''; } catch (e) {}
 function row(k, v, cls) { var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
   a.textContent = k; b.textContent = v; if (cls) b.className = cls; tr.appendChild(a); tr.appendChild(b); document.getElementById('tb').appendChild(tr); return b; }
 row('チェック日時', new Date().toLocaleString('ja-JP'));
@@ -27,7 +29,7 @@ row('端末の保存', ls);
 try { var c = JSON.parse(localStorage.getItem('shiji_cache') || 'null'); row('前回のデータ', c ? ('品番 ' + ((c.products || []).length) + '件・記録 ' + ((c.records || []).length) + '件') : 'なし'); } catch (e) { row('前回のデータ', '読めない：' + e); }
 var st = row('読み込み', '読み込み中…'), t0 = Date.now();
 var x = new XMLHttpRequest();
-x.open('GET', GAS_URL, true);
+x.open('GET', GAS_URL + '?k=' + encodeURIComponent(KEY), true);
 x.timeout = 60000;
 x.onload = function () {
   var sec = ((Date.now() - t0) / 1000).toFixed(1) + '秒', txt = x.responseText || '';
@@ -35,10 +37,12 @@ x.onload = function () {
   row('返事の場所', (x.responseURL || '(不明)').split('?')[0]);
   row('置き場', GAS_URL === GAS_DEFAULT ? 'いつもの置き場' : '引っ越し先：' + GAS_URL);
   row('返事の大きさ', txt.length + '文字');
+  row('合言葉', KEY ? 'この端末に入っている' : 'この端末に入っていない');
   try { var d = JSON.parse(txt);
     var np = (d.products || []).length, nr = (d.records || []).length;
     st.textContent = (np ? 'できた' : 'できたが品番が0件') + '（' + sec + '）'; st.className = np ? 'ok' : 'ng';
     row('品番', np + '件', np ? 'ok' : 'ng'); row('記録', nr + '件');
+    if (d.need_key) row('合言葉', 'アプリで合言葉を入れてください（違う・変わった）', 'ng');
     if (d.error) row('エラー', String(d.error), 'ng');
     if (np) row('最初の品番', (d.products[0].pn || '') + ' ' + (d.products[0].name || ''));
   } catch (e) {

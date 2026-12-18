@@ -587,6 +587,12 @@ body.bare .c-media .vsub{opacity:0!important}
 .loadnote.wait{background:rgba(17,24,39,.95);font-weight:600;font-size:13px;padding:8px 16px;border-radius:99px}
 .loadnote .why{font-size:12px;font-weight:400;opacity:.9;word-break:break-all;margin-top:4px}
 .loadnote button{margin-top:10px}
+.keygate{position:fixed;inset:0;z-index:200;background:#0b1220;display:grid;place-items:center;padding:20px}
+.keygate form{width:min(420px,100%);background:#111a2e;border:1px solid #334155;border-radius:20px;padding:28px 22px;text-align:center;color:#e5e7eb}
+.keygate .kg-ic{font-size:44px}.keygate .kg-t{font-size:22px;font-weight:900;margin:6px 0}.keygate .kg-s{font-size:15px;color:#94a3b8;margin-bottom:16px}
+.keygate input[type=password],.keygate input#kg_in{width:100%;box-sizing:border-box;font-size:22px;padding:12px 14px;border-radius:12px;border:1px solid #475569;background:#0b1220;color:#fff}
+.keygate .kg-show{display:block;margin:10px 0 16px;font-size:15px;color:#cbd5e1}
+.keygate button{font-size:20px;font-weight:900;padding:12px 40px;border-radius:99px;border:0;background:#2563eb;color:#fff}
 .busy{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;font-weight:900;font-size:20px}
 
 @media (max-width:600px){
@@ -791,6 +797,31 @@ const GAS_OK=u=>typeof u==='string'&&/^https:\/\/script\.google\.com\/macros\/s\
 const GAS_URL = (()=>{try{const o=JSON.parse(localStorage.getItem('shiji_gas_url')||'null');if(o&&o.from===GAS_DEFAULT&&GAS_OK(o.to))return o.to}catch(e){}return GAS_DEFAULT})();
 function gasMoved(d){if(!d||!GAS_OK(d.moved)||d.moved===GAS_URL)return false;
   try{localStorage.setItem('shiji_gas_url',JSON.stringify({from:GAS_DEFAULT,to:d.moved}));localStorage.removeItem('shiji_cache')}catch(e){}return true}
+// 合言葉：データの置き場（Apps Script）は、合言葉が合わないと何も返さない。
+// 端末は一度入れた合言葉を覚えておき、毎回いっしょに送る。違う・変わった時は {need_key:true} が返るので、入力画面を出す。
+const KEY_LS='shiji_key';
+let gasKey=(()=>{try{return localStorage.getItem(KEY_LS)||''}catch(e){return ''}})();
+const gasU=(q='')=>GAS_URL+'?k='+encodeURIComponent(gasKey)+(q?'&'+q:'');
+let keyAsked=false;
+function needKey(d){if(!d||d.need_key!==true)return false;if(!keyAsked){keyAsked=true;askKey()}return true}
+function askKey(){
+  // 覚えていた合言葉と、この端末に残っているデータを消す（合言葉を変えたら、古い端末にはデータが残らない）
+  const wrong=!!gasKey;gasKey='';
+  try{localStorage.removeItem(KEY_LS);localStorage.removeItem('shiji_cache');
+    Object.keys(localStorage).filter(k=>k.startsWith('shiji_3d_')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{products=[];records=[];afterLoad()}catch(e){}
+  const tried=sessionStorage.getItem('shiji_key_tried')==='1';sessionStorage.removeItem('shiji_key_tried');
+  const o=document.createElement('div');o.className='keygate';
+  o.innerHTML=`<form autocomplete="off"><div class="kg-ic">🔒</div><div class="kg-t">${esc(t('key_title'))}</div>
+    <div class="kg-s">${esc(t(tried||wrong?'key_wrong':'key_hint'))}</div>
+    <input type="password" id="kg_in" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(t('key_ph'))}">
+    <label class="kg-show"><input type="checkbox" id="kg_show"> ${esc(t('key_show'))}</label>
+    <button type="submit">${esc(t('key_ok'))}</button></form>`;
+  document.body.appendChild(o);
+  const inp=o.querySelector('#kg_in');o.querySelector('#kg_show').onchange=e=>{inp.type=e.target.checked?'text':'password'};
+  o.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;
+    try{localStorage.setItem(KEY_LS,v);sessionStorage.setItem('shiji_key_tried','1')}catch(e){}location.reload()};
+  setTimeout(()=>inp.focus(),50)}
 // ドライブに置くファイルの名前は重ならないようにして、記録にも名前を残す（引っ越しでファイル番号が変わっても、名前で探し直せる）
 const upName=(pn,tail)=>`${pn}_${today()}_${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}_${tail}`;
 
@@ -806,7 +837,7 @@ const T = {
     nf_t:'まだ登録されていません',nf_btn:'＋ 登録する',end_t:'確認完了',end_p:'注意点を全部見ました。作業を始めよう',next_btn:'▦ 次のチェックシート',swipe_n:'上にスワイプ ・ 確認 {n}件',
     last:'前回の作業',last_photo:'前回の仕上がり',bad:'不良',bad_hist:'不良履歴',hist:'記録',none:'なし',swipe:'上にスワイプ',
     v_可:'可',v_一部可:'一部可',v_不可:'不可',v_未確認:'未確認',v_本図通り:'本図通り',v_勝手反対:'勝手反対',v_両方あり:'両方あり',v_注意点:'注意点',v_作業:'作業',v_不良:'不良',v_メモ:'メモ',
-    saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',loading:'データを読み込み中…',load_fail:'データを読み込めませんでした',retry:'もう一度読み込む',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
+    key_title:'合言葉を入れてください',key_hint:'最初の1回だけです。このiPadが覚えます',key_wrong:'合言葉が違うか、変わりました。もう一度入れてください',key_ph:'合言葉',key_show:'文字を見せる',key_ok:'開く',saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',loading:'データを読み込み中…',load_fail:'データを読み込めませんでした',retry:'もう一度読み込む',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
     cam_ng:'カメラを使えません。設定で許可してください',too_big:'動画が大きすぎます（35MBまで）',demo_media:'デモでは写真は保存されません',updated:'更新',
     t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ（置いた印は押したまま動かせます）',pos_x:'横',pos_y:'縦',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',g_note:'ゲージの使い方（ゲージ欄と写真画面に出ます）',edit_vid:'説明・脚注を編集',snd_off:'タップで音を出す',snd_on:'音あり（タップで消す）',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
     vid_hint:'再生して止めた場面で「＋」を押すと、その時間に脚注が付きます。再生するとその時間に字幕のように出ます',tap_vnote:'タップで脚注',read_panel:'溶接機の画面を撮って読み取る',mf_wire:'ワイヤ送り速度',mf_power:'レーザ出力',mf_wobf:'ウォブル周波数',mf_wobw:'ウォブル幅',mf_pulse:'パルス幅',mf_wob:'ウォブル',mf_wt:'ワイヤ（材質・径）',mf_wt_s:'ワイヤ',
@@ -825,7 +856,7 @@ const T = {
     nf_t:'Chưa được đăng ký',nf_btn:'＋ Đăng ký',end_t:'Đã xác nhận xong',end_p:'Đã xem hết lưu ý. Bắt đầu làm việc nhé',next_btn:'▦ Phiếu tiếp theo',swipe_n:'Vuốt lên ・ {n} mục cần xem',
     last:'Lần làm trước',last_photo:'Kết quả lần trước',bad:'Lỗi (不良)',bad_hist:'Lịch sử lỗi',hist:'Ghi chép',none:'Không có',swipe:'Vuốt lên',
     v_可:'Được (可)',v_一部可:'Một phần (一部可)',v_不可:'Không (不可)',v_未確認:'Chưa rõ',v_本図通り:'Theo bản vẽ (本図通り)',v_勝手反対:'Ngược chiều (勝手反対)',v_両方あり:'Cả hai (両方あり)',v_注意点:'Lưu ý',v_作業:'Công việc',v_不良:'Lỗi',v_メモ:'Ghi chú',
-    saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',loading:'Đang tải dữ liệu…',load_fail:'Không tải được dữ liệu',retry:'Tải lại',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
+    key_title:'Nhập mật khẩu (合言葉)',key_hint:'Chỉ lần đầu. Máy này sẽ nhớ',key_wrong:'Sai mật khẩu hoặc đã đổi. Nhập lại',key_ph:'Mật khẩu',key_show:'Hiện chữ',key_ok:'Mở',saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',loading:'Đang tải dữ liệu…',load_fail:'Không tải được dữ liệu',retry:'Tải lại',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
     cam_ng:'Không dùng được camera. Hãy cho phép trong Cài đặt',too_big:'Video quá lớn (tối đa 35MB)',demo_media:'Bản demo không lưu ảnh',updated:'Cập nhật',
     t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú (giữ và kéo để di chuyển ghim)',pos_x:'Ngang',pos_y:'Dọc',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',g_note:'Cách dùng đồ gá',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',snd_off:'Chạm để bật tiếng',snd_on:'Đang có tiếng (chạm để tắt)',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
     vid_hint:'Dừng video ở cảnh cần rồi bấm「＋」. Khi phát, chú thích hiện như phụ đề',tap_vnote:'Chạm để chú thích',read_panel:'Chụp màn hình máy hàn để đọc',mf_wire:'Tốc độ cấp dây',mf_power:'Công suất laser',mf_wobf:'Tần số wobble',mf_wobw:'Biên độ wobble',mf_pulse:'Độ rộng xung',mf_wob:'Wobble',mf_wt:'Dây hàn (vật liệu・đường kính)',mf_wt_s:'Dây',
@@ -844,7 +875,7 @@ const T = {
     nf_t:'Belum terdaftar',nf_btn:'＋ Daftarkan',end_t:'Selesai dicek',end_p:'Semua perhatian sudah dilihat. Ayo mulai kerja',next_btn:'▦ Lembar berikutnya',swipe_n:'Geser ke atas ・ {n} hal dicek',
     last:'Pekerjaan sebelumnya',last_photo:'Hasil sebelumnya',bad:'Cacat (不良)',bad_hist:'Riwayat cacat',hist:'Catatan',none:'Tidak ada',swipe:'Geser ke atas',
     v_可:'Boleh (可)',v_一部可:'Sebagian (一部可)',v_不可:'Tidak (不可)',v_未確認:'Belum dicek',v_本図通り:'Sesuai gambar (本図通り)',v_勝手反対:'Kebalikan (勝手反対)',v_両方あり:'Keduanya (両方あり)',v_注意点:'Perhatian',v_作業:'Kerja',v_不良:'Cacat',v_メモ:'Catatan',
-    saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',loading:'Memuat data…',load_fail:'Data tidak dapat dimuat',retry:'Muat ulang',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
+    key_title:'Masukkan kata sandi (合言葉)',key_hint:'Hanya pertama kali. Perangkat ini akan mengingatnya',key_wrong:'Kata sandi salah atau sudah diganti. Masukkan lagi',key_ph:'Kata sandi',key_show:'Tampilkan',key_ok:'Buka',saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',loading:'Memuat data…',load_fail:'Data tidak dapat dimuat',retry:'Muat ulang',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
     cam_ng:'Kamera tidak bisa dipakai. Izinkan di Pengaturan',too_big:'Video terlalu besar (maks. 35MB)',demo_media:'Mode demo tidak menyimpan foto',updated:'Diperbarui',
     t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat (tahan dan geser untuk memindah pin)',pos_x:'Horizontal',pos_y:'Vertikal',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',g_note:'Cara pakai jig',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',snd_off:'Ketuk untuk menyalakan suara',snd_on:'Suara menyala (ketuk untuk mematikan)',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
     vid_hint:'Hentikan video di adegan lalu tekan「＋」. Saat diputar, catatan muncul seperti subtitle',tap_vnote:'Ketuk untuk catatan',read_panel:'Foto layar mesin las untuk dibaca',mf_wire:'Kecepatan kawat',mf_power:'Daya laser',mf_wobf:'Frekuensi wobble',mf_wobw:'Lebar wobble',mf_pulse:'Lebar pulsa',mf_wob:'Wobble',mf_wt:'Kawat (bahan・diameter)',mf_wt_s:'Kawat',
@@ -931,8 +962,10 @@ async function loadAll(){
   const c=ls.get('shiji_cache');if(c){products=c.products;records=c.records;afterLoad()}
   loadNote('wait',t('loading'));
   let r=null,txt='';
-  try{r=await fetch(GAS_URL);txt=await r.text();const d=JSON.parse(txt);
+  try{r=await fetch(gasU());txt=await r.text();const d=JSON.parse(txt);
     if(gasMoved(d)){location.reload();return}
+    if(needKey(d)){loadNote();document.getElementById('mode').classList.remove('live');return}
+    sessionStorage.removeItem('shiji_key_tried');
     if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
     products=d.products;records=d.records||[];ls.set('shiji_cache',d);afterLoad();window.__loaded=true;loadNote()}
   catch(e){document.getElementById('mode').classList.remove('live');
@@ -941,8 +974,9 @@ async function loadAll(){
     loadNote('err',t(c?'offline':'load_fail'),(r?'HTTP '+r.status+' ':'')+(e&&e.name?e.name+': ':'')+((e&&e.message)||e)+body)}
 }
 function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn)}
-async function post(payload){const d=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
+async function post(payload){const d=await(await fetch(gasU(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
   if(gasMoved(d)){setTimeout(()=>location.reload(),2500);throw new Error('データの置き場が引っ越しました。開き直すので、もう一度保存してください')}
+  if(needKey(d))throw new Error(t('key_title'));
   if(!d.ok)throw new Error(d.error);return d}
 async function send(payload){
   if(!GAS_URL){
@@ -1300,8 +1334,8 @@ const pinText=pn=>pn['text_'+lang]||pn.text||'';
 // ドライブ画像が出ない時の予備：thumbnail → lh3 → Apps Script経由（iPhone/iPadで直接読めない時もこれで出る）
 const gasImgCache={};
 function gasImg(id){if(!GAS_URL)return Promise.reject();
-  return gasImgCache[id]||(gasImgCache[id]=fetch(GAS_URL+'?img='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{
-    if(!d.ok)throw new Error(d.error);const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return gasImgCache[id]||(gasImgCache[id]=fetch(gasU('img='+encodeURIComponent(id))).then(r=>r.json()).then(d=>{
+    if(needKey(d)||!d.ok)throw new Error(d.error);const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([u],{type:d.mime||'image/jpeg'}))}).catch(e=>{delete gasImgCache[id];throw e}))}
 document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG')return;
   const src=el.getAttribute('src')||'';const m=src.match(/[?&]id=([^&]+)/)||src.match(/googleusercontent\.com\/d\/([^=?&]+)/);if(!m)return;
@@ -1538,7 +1572,7 @@ function loadModel(m){
   return m3Data[id]=(async()=>{
     const ck='shiji_3d_'+id;let txt=null;try{txt=localStorage.getItem(ck)}catch(e){}
     if(!txt){if(!GAS_URL)throw new Error('no data');
-      const d=await(await fetch(GAS_URL+'?img='+encodeURIComponent(id))).json();if(!d.ok)throw new Error(d.error);if(!d.b64)throw new Error('file');
+      const d=await(await fetch(gasU('img='+encodeURIComponent(id)))).json();if(needKey(d)||!d.ok)throw new Error(d.error);if(!d.b64)throw new Error('file');
       const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
       txt=new TextDecoder().decode(u);try{if(txt.length<2e6)localStorage.setItem(ck,txt)}catch(e){}}
     const data=JSON.parse(txt);if(!isModel(data))throw new Error(t('m3d_bad'));return data;
@@ -1653,7 +1687,7 @@ async function pick3d(input){const f=input.files[0];input.value='';if(!f)return;
 // Apps Scriptがドライブのファイルを返せるか（?img=__ping__ に {ok:true,img:true} と返す版か）を1回だけ確かめる
 let gasFilesP=null;
 function gasFiles(){if(!GAS_URL)return Promise.resolve(false);
-  return gasFilesP||(gasFilesP=fetch(GAS_URL+'?img=__ping__').then(r=>r.json()).then(d=>!!(d&&d.ok&&d.img===true)).catch(()=>{gasFilesP=null;return false}))}
+  return gasFilesP||(gasFilesP=fetch(gasU('img=__ping__')).then(r=>r.json()).then(d=>!needKey(d)&&!!(d&&d.ok&&d.img===true)).catch(()=>{gasFilesP=null;return false}))}
 async function upload3d(pn,data){
   const name=upName(fmtPn(pn),'立体図.json'),json=JSON.stringify(data);
   // ふだんは立体図をドライブの写真フォルダに置き、品番を開いた時だけ読む（立体図が増えてもアプリを開くのは重くならない）
