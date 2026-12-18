@@ -177,6 +177,14 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .ry-line{display:inline-flex;gap:6px;align-items:center;margin-top:6px;padding:4px 12px;border-radius:10px;font-size:15px;font-weight:900;color:#2a1a00;
   background:linear-gradient(135deg,#d99b10,#ffe08a 50%,#d99b10)}
 .ryfx{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.m3bg{position:absolute;inset:0;pointer-events:none;opacity:0;animation:m3bgIn .6s forwards}
+.m3bg canvas{width:100%!important;height:100%!important;display:block}
+.m3bg.solo{position:fixed;z-index:8990;background:radial-gradient(ellipse at center,rgba(0,60,90,.35),rgba(0,0,0,.6) 70%)}
+.m3bg.out{animation:m3bgOut .45s forwards}
+.ryfx .m3bg{opacity:0;animation:m3bgIn .6s forwards;--m3o:.55}
+.ryfx.out .m3bg{animation:m3bgOut .4s forwards}
+@keyframes m3bgIn{to{opacity:var(--m3o,.75)}}
+@keyframes m3bgOut{from{opacity:var(--m3o,.75)}to{opacity:0}}
 .ryfx .ry-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,196,40,.35),rgba(0,0,0,.72) 65%);opacity:0;animation:ryFade .25s forwards}
 .ryfx .ry-band{position:relative;width:118%;padding:22px 0 20px;text-align:center;transform:translateX(115%) skewY(-4deg);
   background:linear-gradient(90deg,#5c3a00,#c98a0a 18%,#f5c542 40%,#fff3b8 50%,#f5c542 60%,#c98a0a 82%,#5c3a00);
@@ -1579,6 +1587,45 @@ function reset3d(){v3&&v3.home()}
 function open3d(pn){const p=findP(pn),m3=p&&model3dOf(p.pn);if(!m3)return;
   m3Title.textContent=`🧊 ${t('m3d')}　${p.pn}　${p.name||''}`;m3Views.innerHTML=views3dHtml();m3Dlg.classList.remove('hidden');mount3d(m3Big,m3.m)}
 function close3d(){m3Dlg.classList.add('hidden');dispose3d();m3Big.querySelectorAll('canvas').forEach(c=>c.remove());setup3d()}
+/* 品番を開いた時の演出：立体図を画面の後ろで大きく、半透明でくるくる回す。
+   了承・ゲージの帯が出ている時はその後ろ（帯が終われば一緒に消える）、無い時は約3.5秒だけ出す。画面に触れたらすぐ消える。
+   WebGLをもう1つ使うので、終わったら必ず捨てる。重くならないよう画素は少なめ */
+let bg3=null;
+function bg3dEnd(){const b=bg3;if(!b)return;bg3=null;cancelAnimationFrame(b.raf);clearTimeout(b.tm);removeEventListener('pointerdown',b.stop,true);
+  const fin=()=>{try{b.scene&&b.scene.traverse(o=>{o.geometry&&o.geometry.dispose();[].concat(o.material||[]).forEach(m=>m.dispose())});
+    if(b.ren){b.ren.dispose();b.ren.forceContextLoss&&b.ren.forceContextLoss()}}catch(e){}b.host.remove()};
+  if(b.host.isConnected&&!b.host.closest('#ryFx')){b.host.classList.add('out');setTimeout(fin,450)}else fin()}
+async function bg3dIntro(pn){
+  const p=findP(pn),m3=p&&model3dOf(p.pn);if(!m3)return;
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  bg3dEnd();const t0=Date.now();
+  const host=document.createElement('div');host.className='m3bg';
+  const b=bg3={host,raf:0,tm:0,stop:()=>{if(bg3===b)bg3dEnd()}};
+  let data;try{[,data]=await Promise.all([loadThree(),loadModel(m3.m)])}catch(e){if(bg3===b)bg3=null;return}
+  if(bg3!==b||curPn!==pn||Date.now()-t0>4000){if(bg3===b)bg3=null;return} // 読み込みに時間がかかった時は出さない
+  const fx=document.getElementById('ryFx');
+  if(fx&&!fx.classList.contains('out')){const bgd=fx.querySelector('.ry-bg');bgd?bgd.after(host):fx.prepend(host)}
+  else{host.classList.add('solo');document.body.appendChild(host);b.tm=setTimeout(b.stop,3500);addEventListener('pointerdown',b.stop,true)}
+  try{
+    const obj=new THREE.ObjectLoader().parse(data.object),meshes=[];obj.traverse(o=>{if(o.isMesh)meshes.push(o)});
+    const face=new THREE.MeshLambertMaterial({color:0x6fdcff,emissive:0x0a3a55,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false});
+    const line=new THREE.LineBasicMaterial({color:0xc8f6ff,transparent:true,opacity:.9});
+    for(const o of meshes){o.material=face;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),line))}
+    const scene=new THREE.Scene(),root=new THREE.Group(),tilt=new THREE.Group();root.add(obj);tilt.add(root);scene.add(tilt);
+    obj.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(obj),c=bb.getCenter(new THREE.Vector3()),r=Math.max(1,bb.getBoundingSphere(new THREE.Sphere()).radius);
+    obj.position.sub(c);tilt.rotation.x=.38;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x204060,1));
+    const W=innerWidth,H=innerHeight,cam=new THREE.PerspectiveCamera(35,W/H,r/100,r*40);
+    const v=THREE.MathUtils.degToRad(35),hv=2*Math.atan(Math.tan(v/2)*cam.aspect);cam.position.set(0,0,r/Math.sin(Math.min(v,hv)/2)*.78);
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(1);ren.setSize(W,H);host.appendChild(ren.domElement);
+    Object.assign(b,{scene,ren});
+    const st=performance.now();
+    const loop=now=>{if(bg3!==b)return;if(!host.isConnected){bg3dEnd();return}
+      const s=(now-st)/1000,e=Math.min(1,s/.7),k=1-Math.pow(1-e,3);
+      root.rotation.y=-1.2+s*1.5;tilt.scale.setScalar(.55+.45*k);ren.render(scene,cam);b.raf=requestAnimationFrame(loop)};
+    b.raf=requestAnimationFrame(loop);
+  }catch(e){bg3dEnd()}
+}
 /* 編集画面：立体図のファイルを付ける・外す（保存した時に反映） */
 let m3Pending=null;
 const M3D_INLINE=44000;
@@ -1681,6 +1728,7 @@ function lookup(raw){
   const p=products.find(p=>norm(p.pn)===n);
   curPn=p?p.pn:null; p?buildFeed(p.pn):buildFeed(null,fmtPn(raw));
   if(p&&(approvalsOf(p).length||p.gauge==='有'))setTimeout(()=>{if(curPn===p.pn)ryPlay(p.pn)},350); // お客様了承済み・ゲージありの品番は開いた時に演出
+  if(p&&model3dOf(p.pn))setTimeout(()=>{if(curPn===p.pn)bg3dIntro(p.pn)},360); // 立体図があれば、後ろで大きく回す
 }
 function applyLang(){
   document.documentElement.lang=lang;langBtn.innerHTML=`🌐 <span class="llong">${esc(t('lang'))}</span><b class="lshort">${{ja:'JA',vi:'VI',id:'ID'}[lang]}</b>`;
