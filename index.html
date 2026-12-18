@@ -147,14 +147,21 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .m3-cap{position:absolute;left:8px;top:7px;font-size:12px;font-weight:900;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:99px;pointer-events:none}
 .m3-hint{position:absolute;left:8px;bottom:6px;font-size:11px;opacity:.6;pointer-events:none}
 .m3-note{font-size:11.5px;line-height:1.4;color:#fde68a;font-weight:700}
+/* 向きボタン（上から・正面から…）。入りきらない時は横にずらして見る */
+.m3-views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:none}
+.m3-views::-webkit-scrollbar{display:none}
+.m3-views button{flex:none;min-height:32px;padding:0 11px;border-radius:99px;background:#1c2535;border:1px solid rgba(255,255,255,.18);font-size:14px;font-weight:900;white-space:nowrap}
+.m3-views button[aria-pressed="true"]{background:#2563eb;border-color:#60a5fa}
+.c-hero .m3-wrap .m3-box{height:136px} /* 向きボタンの分だけ小窓を低くして、カード全体の高さは前とほぼ同じ */
 .m3-btn{display:none;align-items:center;gap:6px;background:#1c2535;border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:12px;font-size:15px;font-weight:900;white-space:nowrap}
 .c-hero.has3d .pn{font-size:clamp(30px,4.4vw,46px)}
-@media (max-width:600px){.c-hero .m3-wrap{position:absolute;right:calc(12px + var(--sr));top:calc(62px + var(--st));width:auto}.c-hero .m3-box,.c-hero .m3-note{display:none}.m3-btn{display:inline-flex}.c-hero.has3d .pn{font-size:30px}}
+@media (max-width:600px){.c-hero .m3-wrap{position:absolute;right:calc(12px + var(--sr));top:calc(62px + var(--st));width:auto}.c-hero .m3-box,.c-hero .m3-note,.c-hero .m3-views{display:none}.m3-btn{display:inline-flex}.c-hero.has3d .pn{font-size:30px}}
 /* iPadを横にした時は、右の空いている所に大きく出す */
 @media (min-width:1130px) and (orientation:landscape){
   .c-hero.has3d .pn{font-size:clamp(36px,7.4vw,68px)}
   .c-hero .m3-wrap{position:absolute;top:calc(76px + var(--st));bottom:calc(64px + var(--sb));right:calc(110px + var(--sr));width:auto;left:calc(28px + var(--sl) + 784px)}
-  .c-hero .m3-box{flex:1;height:auto}
+  .c-hero .m3-wrap .m3-box{flex:1;height:auto}
+  .c-hero .m3-views button{min-height:40px;padding:0 14px;font-size:15px}
   .m3-note{font-size:13px}
 }
 #m3Dlg{position:fixed;inset:0;z-index:35;background:#05080d;display:flex;flex-direction:column}
@@ -162,6 +169,8 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 #m3Dlg .m3-head b{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #m3Dlg .m3-head button{min-width:44px;height:44px;border-radius:12px;background:#1c2535;font-size:18px;font-weight:900;padding:0 12px}
 #m3Dlg .m3-box{flex:1;height:auto;border-radius:0;border:0}
+#m3Dlg .m3-views{padding:8px calc(12px + var(--sr)) 8px calc(12px + var(--sl))}
+#m3Dlg .m3-views button{min-height:44px;padding:0 16px;font-size:16px}
 #m3Dlg .m3-note{font-size:14px;padding:10px calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl));background:#2a2206;border-top:2px solid var(--warn)}
 .m3-edit{display:flex;align-items:center;gap:10px;background:#0b0f1a;border:1px solid #1f2937;border-radius:12px;padding:10px 12px;font-weight:700}
 .m3-edit span{flex:1;min-width:0}
@@ -569,6 +578,7 @@ body.bare .c-media .vsub{opacity:0!important}
 <!-- 立体図を大きく見る -->
 <div id="m3Dlg" class="hidden"><div class="m3-head"><b id="m3Title"></b><button type="button" onclick="reset3d()" aria-label="向きを戻す">⟲</button><button type="button" onclick="close3d()">✕</button></div>
   <div class="m3-box" id="m3Big"><div class="m3-msg"></div><div class="m3-hint" data-t="m3d_hint"></div></div>
+  <div class="m3-views" id="m3Views"></div>
   <div class="m3-note">⚠ <span data-t="m3d_note"></span></div></div>
 
 <!-- 記録 -->
@@ -712,7 +722,8 @@ const T = {
 Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図です。どんな形かをつかむためのもので、寸法や形が正しいとは限りません。信用せず、必ず図面で確認してください。',
   m3d_hint:'1本指で回す・2本指で拡大',m3d_loading:'立体図を読み込み中…',m3d_fail:'立体図を読み込めませんでした',v_立体図:'立体図',
   m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
-  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る'});
+  m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る',
+  v3_iso:'斜め前',v3_iso2:'斜め後ろ',v3_front:'正面',v3_side:'右側面',v3_top:'上から',v3_bottom:'下から'});
 Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
   ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
@@ -721,9 +732,11 @@ Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi 
 Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Urutan disimpan per 品番',
   ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto',ord_hist:'Daftar catatan ({n})'});
 Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
-  m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn'});
+  m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn',
+  v3_iso:'Chéo trước',v3_iso2:'Chéo sau',v3_front:'Mặt trước',v3_side:'Bên phải',v3_top:'Từ trên',v3_bottom:'Từ dưới'});
 Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana buatan AI, hanya untuk memahami bentuk. Ukuran dan bentuk belum tentu benar. Jangan dipercaya begitu saja, selalu periksa gambar teknik.',
-  m3d_hint:'1 jari: putar・2 jari: perbesar',m3d_loading:'Memuat gambar 3D…',m3d_fail:'Gambar 3D tidak bisa dimuat',v_立体図:'Gambar 3D (立体図)',m3d_big:'Lihat besar'});
+  m3d_hint:'1 jari: putar・2 jari: perbesar',m3d_loading:'Memuat gambar 3D…',m3d_fail:'Gambar 3D tidak bisa dimuat',v_立体図:'Gambar 3D (立体図)',m3d_big:'Lihat besar',
+  v3_iso:'Miring depan',v3_iso2:'Miring belakang',v3_front:'Depan',v3_side:'Samping kanan',v3_top:'Dari atas',v3_bottom:'Dari bawah'});
 
 /* ========= データ ========= */
 let products=[],records=[],pending=[],curPn=null;
@@ -1078,6 +1091,7 @@ function m3dBox(p,m3){const id=esc(m3.m.id||'');
   return `<div class="m3-wrap"><div class="m3-box" data-id="${id}"><div class="m3-msg">${esc(t('m3d_loading'))}</div><span class="m3-cap">🧊 ${esc(t('m3d'))}</span>
     <div class="m3-tools"><button type="button" onclick="reset3d()" aria-label="向きを戻す">⟲</button><button type="button" onclick="open3d('${esc(p.pn)}')" aria-label="${esc(t('m3d_big'))}">⤢</button></div>
     <div class="m3-hint">${esc(t('m3d_hint'))}</div></div>
+    <div class="m3-views">${views3dHtml()}</div>
     <button type="button" class="m3-btn" onclick="open3d('${esc(p.pn)}')">🧊 ${esc(t('m3d'))}</button>
     <div class="m3-note">⚠ ${esc(t('m3d_note'))}</div></div>`}
 const isModel=d=>!!d&&d.format==='shijisho-3d'&&!!d.object;
@@ -1126,12 +1140,18 @@ async function mount3d(box,m){
     const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
     box.prepend(ren.domElement);msg.style.display='none';
     const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.minDistance=r*.6;ctl.maxDistance=r*12;ctl.rotateSpeed=.8;
-    const home=()=>{const v=THREE.MathUtils.degToRad(cam.fov),h=2*Math.atan(Math.tan(v/2)*cam.aspect);
-      cam.position.set(1,.62,1.15).normalize().multiplyScalar(r/Math.sin(Math.min(v,h)/2)*1.05);ctl.target.set(0,0,0);ctl.update()};
+    const dist=()=>{const v=THREE.MathUtils.degToRad(cam.fov),h=2*Math.atan(Math.tan(v/2)*cam.aspect);return r/Math.sin(Math.min(v,h)/2)*1.05};
+    const home=()=>{cam.position.set(...V3[0][1]).normalize().multiplyScalar(dist());ctl.target.set(0,0,0);ctl.update()};
     const render=()=>ren.render(scene,cam);ctl.addEventListener('change',render);
+    let anim=0;ctl.addEventListener('start',()=>{cancelAnimationFrame(anim);mark3d(box,null)});
+    const go=k=>{const d=V3.find(x=>x[0]===k);if(!d)return;cancelAnimationFrame(anim);
+      const from=cam.position.clone(),tf=ctl.target.clone(),to=new THREE.Vector3(...d[1]).normalize().multiplyScalar(dist()),t0=performance.now();
+      const step=now=>{const a=Math.min(1,(now-t0)/450),e=a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2;
+        cam.position.lerpVectors(from,to,e);ctl.target.lerpVectors(tf,new THREE.Vector3(),e);ctl.update();render();if(a<1)anim=requestAnimationFrame(step)};
+      anim=requestAnimationFrame(step)};
     const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();render()};
     const ro=new ResizeObserver(size);ro.observe(box);
-    v3={box,m,scene,cam,ren,ctl,ro,home:()=>{home();render()}};size();v3.home();
+    v3={box,m,scene,cam,ren,ctl,ro,go,home:()=>{cancelAnimationFrame(anim);home();render();mark3d(box,V3[0][0])}};size();v3.home();
   }catch(e){if(box.isConnected&&box.dataset.tok===token){msg.style.display='';msg.textContent=t('m3d_fail');
     const why=document.createElement('small');why.className='m3-why';why.textContent=String(e&&e.message||e).slice(0,80);msg.appendChild(why)}}
 }
@@ -1143,9 +1163,15 @@ function setup3d(){ // トップのカードの小窓（見えている時だけ
   const p=findP(feed.querySelector('.c-hero').dataset.pn),m3=p&&model3dOf(p.pn);if(m3)mount3d(box,m3.m);
 }
 let m3T;addEventListener('resize',()=>{clearTimeout(m3T);m3T=setTimeout(setup3d,250)});
+// 向きボタン。立体図は X=幅（右が+）、Y=高さ（上が+）、Z=奥行（手前の正面が+）で作る
+const V3=[['iso',[1,.62,1.15]],['iso2',[-1,.6,-1.1]],['front',[0,.02,1]],['side',[1,.02,0]],['top',[0,1,.0001]],['bottom',[0,-1,.0001]]];
+const views3dHtml=()=>V3.map(([k])=>`<button type="button" data-v="${k}" aria-pressed="false" onclick="view3d(this)">${esc(t('v3_'+k))}</button>`).join('');
+function barOf(box){return box&&(box.id==='m3Big'?m3Views:box.parentNode.querySelector('.m3-views'))}
+function mark3d(box,k){const b=barOf(box);if(b)b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===k))}
+function view3d(btn){if(!v3||barOf(v3.box)!==btn.parentNode)return;v3.go(btn.dataset.v);mark3d(v3.box,btn.dataset.v)}
 function reset3d(){v3&&v3.home()}
 function open3d(pn){const p=findP(pn),m3=p&&model3dOf(p.pn);if(!m3)return;
-  m3Title.textContent=`🧊 ${t('m3d')}　${p.pn}　${p.name||''}`;m3Dlg.classList.remove('hidden');mount3d(m3Big,m3.m)}
+  m3Title.textContent=`🧊 ${t('m3d')}　${p.pn}　${p.name||''}`;m3Views.innerHTML=views3dHtml();m3Dlg.classList.remove('hidden');mount3d(m3Big,m3.m)}
 function close3d(){m3Dlg.classList.add('hidden');dispose3d();m3Big.querySelectorAll('canvas').forEach(c=>c.remove());setup3d()}
 /* 編集画面：立体図のファイルを付ける・外す（保存した時に反映） */
 let m3Pending=null;
