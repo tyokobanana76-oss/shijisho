@@ -12,7 +12,11 @@ button{font-size:16px;padding:10px 18px;border-radius:99px;border:0;background:#
 <button onclick="location.reload()">もう一度チェック</button>
 <script>
 /* 古いSafariでも動くように昔の書き方。アプリ本体と同じ保存先に読みに行き、結果をそのまま表示する */
-var GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+var GAS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+/* アプリ本体と同じく、引っ越しで切り替わった置き場があればそちらを見る */
+var GAS_URL = GAS_DEFAULT;
+try { var mv = JSON.parse(localStorage.getItem('shiji_gas_url') || 'null');
+  if (mv && mv.from === GAS_DEFAULT && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(mv.to)) GAS_URL = mv.to; } catch (e) {}
 function row(k, v, cls) { var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
   a.textContent = k; b.textContent = v; if (cls) b.className = cls; tr.appendChild(a); tr.appendChild(b); document.getElementById('tb').appendChild(tr); return b; }
 row('チェック日時', new Date().toLocaleString('ja-JP'));
@@ -29,6 +33,7 @@ x.onload = function () {
   var sec = ((Date.now() - t0) / 1000).toFixed(1) + '秒', txt = x.responseText || '';
   row('状態番号', String(x.status));
   row('返事の場所', (x.responseURL || '(不明)').split('?')[0]);
+  row('置き場', GAS_URL === GAS_DEFAULT ? 'いつもの置き場' : '引っ越し先：' + GAS_URL);
   row('返事の大きさ', txt.length + '文字');
   try { var d = JSON.parse(txt);
     var np = (d.products || []).length, nr = (d.records || []).length;
