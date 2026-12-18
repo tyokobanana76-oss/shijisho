@@ -167,6 +167,42 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .arest{font-size:15px;opacity:.6;line-height:1.7;margin-top:4px}.arest b{color:#fff;font-weight:700}
 .c-hero.ca .swipe-hint{bottom:calc(14px + var(--sb))}
 @media (max-width:600px){.aw{padding:10px 14px;gap:2px 14px}.wc{padding:8px 12px}}
+/* ===== お客様了承済み：スキルアップ風の演出と金色のバッジ ===== */
+.ry-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:14px;border:2px solid #ffe08a;cursor:pointer;
+  background:linear-gradient(135deg,#8a5a00,#f5c542 45%,#fff1b8 55%,#d99b10);color:#2a1a00;font-weight:900;font-size:clamp(17px,2.6vw,22px);
+  box-shadow:0 0 0 2px rgba(245,197,66,.25),0 6px 22px rgba(245,170,30,.35);position:relative;overflow:hidden;font-family:inherit}
+.ry-badge small{font-size:.68em;font-weight:800;opacity:.85}
+.ry-badge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-120%);animation:ryGlint 3.2s 1.2s ease-in-out infinite}
+@keyframes ryGlint{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.ry-line{display:inline-flex;gap:6px;align-items:center;margin-top:6px;padding:4px 12px;border-radius:10px;font-size:15px;font-weight:900;color:#2a1a00;
+  background:linear-gradient(135deg,#d99b10,#ffe08a 50%,#d99b10)}
+.ryfx{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.ryfx .ry-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,196,40,.35),rgba(0,0,0,.72) 65%);opacity:0;animation:ryFade .25s forwards}
+.ryfx .ry-band{position:relative;width:118%;padding:22px 0 20px;text-align:center;transform:translateX(115%) skewY(-4deg);
+  background:linear-gradient(90deg,#5c3a00,#c98a0a 18%,#f5c542 40%,#fff3b8 50%,#f5c542 60%,#c98a0a 82%,#5c3a00);
+  border-top:3px solid #fff3b8;border-bottom:3px solid #fff3b8;box-shadow:0 0 40px rgba(255,200,60,.8),0 0 120px rgba(255,170,0,.5);
+  animation:ryIn .5s cubic-bezier(.2,1.35,.35,1) .08s forwards;overflow:hidden}
+.ryfx .ry-in{transform:skewY(4deg);padding:0 calc(9% + 20px)}
+.ryfx .ry-kick{font-size:clamp(13px,2vw,18px);font-weight:900;letter-spacing:.35em;color:#5c3a00;opacity:0;animation:ryKick .4s .45s forwards}
+.ryfx .ry-main{font-size:clamp(34px,7.2vw,78px);font-weight:900;line-height:1.15;color:#2a1a00;text-shadow:0 2px 0 #fff7d1,0 0 24px rgba(255,255,255,.9);
+  transform:scale(1.8);opacity:0;animation:ryPop .45s cubic-bezier(.2,1.6,.4,1) .35s forwards}
+.ryfx .ry-sub{font-size:clamp(16px,2.8vw,26px);font-weight:900;color:#3a2400;margin-top:6px;opacity:0;animation:ryKick .4s .7s forwards}
+.ryfx .ry-sub span{white-space:nowrap}.ryfx .ry-sub .sep{font-weight:900}
+.ryfx .ry-shine{position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.95),transparent);animation:ryShine .7s ease-out .55s forwards}
+.ryfx .ry-burst{position:absolute;left:50%;top:50%;width:0;height:0}
+.ryfx .ry-burst i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;opacity:0;color:#fff3b8;font-style:normal;font-size:22px;line-height:18px;text-shadow:0 0 12px #ffd54a;
+  animation:ryStar .9s ease-out .45s forwards}
+.ryfx.out .ry-band{animation:ryOut .4s cubic-bezier(.6,0,.9,.4) forwards}
+.ryfx.out .ry-bg{animation:ryFadeOut .4s forwards}
+@keyframes ryFade{to{opacity:1}} @keyframes ryFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes ryIn{to{transform:translateX(0) skewY(-4deg)}}
+@keyframes ryOut{from{transform:translateX(0) skewY(-4deg)}to{transform:translateX(-115%) skewY(-4deg)}}
+@keyframes ryPop{to{transform:scale(1);opacity:1}}
+@keyframes ryKick{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ryShine{to{left:120%}}
+@keyframes ryStar{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(160deg)}}
+@media (prefers-reduced-motion:reduce){.ryfx .ry-band{transform:skewY(-4deg);opacity:0;animation:ryFade .3s forwards}.ryfx .ry-burst,.ryfx .ry-shine{display:none}.ryfx.out .ry-band{animation:ryFadeOut .3s forwards}.ry-badge::after{display:none}}
+@media (max-width:600px){.ry-badge{padding:6px 12px}.ryfx .ry-band{padding:16px 0 14px}.ryfx .ry-sub span{display:block}.ryfx .ry-sub .sep{display:none}}
 /* 立体図（AIの参考図）：トップのカードで指で回せる */
 .m3-wrap{flex:none;width:min(42%,320px);display:flex;flex-direction:column;gap:6px}
 .m3-box{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1c2535,#0d121b);border:1px solid rgba(255,255,255,.12);touch-action:none}
@@ -770,6 +806,9 @@ Object.assign(T.ja,{m3d:'立体図',m3d_note:'AIが簡単に作った参考図�
   m3d_field:'立体図（AIの参考図）',m3d_add:'立体図のファイルを選ぶ（.json）',m3d_hint2:'付けると、品番を開いた最初のページに回せる立体図が出ます',
   m3d_has:'立体図あり',m3d_nofile:'なし',m3d_willadd:'保存すると付きます',m3d_willrm:'保存すると外れます',m3d_remove:'外す',m3d_bad:'立体図のファイルではありません',m3d_needgas:'立体図が大きすぎます（Apps Scriptの更新が必要）',m3d_big:'大きく見る',
   v3_iso:'斜め前',v3_iso2:'斜め後ろ',v3_front:'正面',v3_side:'右側面',v3_top:'上から',v3_bottom:'下から'});
+Object.assign(T.ja,{ry_t:'お客様了承済み',ry_date:'了承日',ry_by:'設計',ry_n:'{n}件',ry_more:'ほか'});
+Object.assign(T.vi,{ry_t:'Khách hàng đã đồng ý',ry_date:'Ngày đồng ý',ry_by:'Thiết kế',ry_n:'{n} mục',ry_more:'và khác'});
+Object.assign(T.id,{ry_t:'Disetujui pelanggan',ry_date:'Tgl setuju',ry_by:'Desainer',ry_n:'{n} item',ry_more:'dll'});
 Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
   ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
@@ -908,7 +947,7 @@ function cardsFor(p){
 function textCard(p,type,html,r){
   const cls=type==='不良'?'c-bad':'c-caution', ic=type==='不良'?'<span class="ic" style="background:var(--ng)">✕</span>':'<span class="ic" style="background:var(--warn);color:#000">!</span>';
   return `<section class="card ${cls}" data-pn="${esc(p.pn)}"><div class="chip-pn">${esc(p.pn)}</div><div class="inner">
-    <div class="big-label">${ic}${esc(type==='不良'?t('bad_hist'):t('caution'))}</div><div class="big-text">${html}</div></div>
+    <div class="big-label">${ic}${esc(type==='不良'?t('bad_hist'):t('caution'))}</div><div class="big-text">${html}</div>${r?ryLine(r):''}</div>
     ${r?`<div class="corner">${esc(r.date)} · ${esc(r.by)}</div>`:''}</section>`;
 }
 const WSUB={スポット:['S-1','S-2','テーブルスポット'],TIG:[],半自動:['1.0mm','1.2mm'],ファイバー:['AMADA','マイト工業']};
@@ -943,6 +982,51 @@ function heroWeldRows(ws){
       <div class="ad">${tag}${d.length?`<div>${d.join('　')}</div>`:''}</div></div>`}).join('');
   return {head:same?` <span class="amach">${mach(ws[0])}</span>`:'',rows};
 }
+/* ===== お客様了承済み =====
+   注意点の本文（日本語）や品番の注意点に「了承済み」「了承を得た」などがあれば、お客様了承済みとして扱う。
+   了承日（2026年12月18日 / 2026/12/18 / 12月18日）と設計者（「設計 北様」「設計者：北様」）は同じ文から読む。
+   書いていなければ出さない（勝手に作らない）。Apps Script・データの形は変えない */
+const ryPad=n=>String(n).padStart(2,'0');
+function ryParse(txt,baseDate){
+  const s=String(txt||'').normalize('NFKC');let d='',m;
+  if((m=s.match(/(20\d\d)\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/))&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)d=`${m[1]}-${ryPad(m[2])}-${ryPad(m[3])}`;
+  else if((m=s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/))&&+m[1]<=12){const y=String(baseDate||'').slice(0,4)||String(new Date().getFullYear());d=`${y}-${ryPad(m[1])}-${ryPad(m[2])}`}
+  let by='';const re=/設計(者)?(?:の)?\s*[:：]?\s*([^\s、,。・)）」\]（(]{1,14})/g;
+  while((m=re.exec(s))){const c=m[2];if(m[1]||/(様|さん|氏)$/.test(c)){by=c;break}}
+  return {d,by};
+}
+function ryHas(txt){const s=String(txt||'').normalize('NFKC');const re=/了承(済|ずみ|を得|をいただ|をもら|あり|OK)/g;let m;
+  while((m=re.exec(s)))if(s[m.index-1]!=='未')return true;return false}
+function ryOfRec(r){if(!r||r.type==='不良')return null;const s=r.body_ja||r.body||'';return ryHas(s)?{key:r.id,...ryParse(s,r.date)}:null}
+function approvalsOf(p){
+  const out=recsOf(p.pn).map(ryOfRec).filter(Boolean);
+  const n=p.note_ja||p.note||'';if(ryHas(n))out.push({key:'note',...ryParse(n,p.updated)});
+  return out;
+}
+const ryDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return lang==='ja'?`${y}年${+m}月${+dd}日`:`${y}/${m}/${dd}`};
+/* 了承日・設計者の組をまとめる（同じ組は1つに） */
+function ryGroups(list){const g=[];list.forEach(a=>{if(!a.d&&!a.by)return;if(!g.some(x=>x.d===a.d&&x.by===a.by))g.push({d:a.d,by:a.by})});return g}
+function rySubHtml(gr){return gr.map(x=>[x.d?`<span>${esc(t('ry_date'))} ${esc(ryDate(x.d))}</span>`:'',x.by?`<span>${esc(t('ry_by'))} ${esc(x.by)}</span>`:''].filter(Boolean).join('<b class="sep"> ・ </b>')).join('<br>')}
+function ryBadge(p){const a=approvalsOf(p);if(!a.length)return '';const g=ryGroups(a),x=g[0];
+  const sm=x?[x.d?ryDate(x.d):'',x.by].filter(Boolean).join('・')+(g.length>1?' '+t('ry_more'):''):'';
+  return `<button type="button" class="ry-badge" onclick="ryPlay('${esc(p.pn)}')">🏅 ${esc(t('ry_t'))}${a.length>1?` <small>${esc(t('ry_n').replace('{n}',a.length))}</small>`:''}${sm?` <small>${esc(sm)}</small>`:''}</button>`}
+function ryLine(r){const a=ryOfRec(r);if(!a)return '';return `<div class="ry-line">🏅 ${esc(t('ry_t'))}${[a.d?ryDate(a.d):'',a.by?t('ry_by')+' '+a.by:''].filter(Boolean).map(v=>' ・ '+esc(v)).join('')}</div>`}
+/* スキルアップ風：横からサッと金色の帯が入って、光って、反対側へ抜ける */
+let ryTimer=null;
+function ryEnd(){const el=document.getElementById('ryFx');if(!el||el.classList.contains('out'))return;clearTimeout(ryTimer);el.classList.add('out');setTimeout(()=>el.remove(),420)}
+function ryPlay(pn){
+  const p=findP(pn);if(!p)return;const a=approvalsOf(p);if(!a.length)return;
+  const old=document.getElementById('ryFx');if(old)old.remove();clearTimeout(ryTimer);
+  const g=ryGroups(a),stars=Array.from({length:14},(_,i)=>{const ang=i/14*Math.PI*2+(i%2?.2:0),r=(i%2?220:340)*Math.min(1,innerWidth/900+.35);
+    return `<i style="--dx:${(Math.cos(ang)*r).toFixed(0)}px;--dy:${(Math.sin(ang)*r*.6).toFixed(0)}px;animation-delay:${(.42+(i%4)*.04).toFixed(2)}s">✦</i>`}).join('');
+  const el=document.createElement('div');el.id='ryFx';el.className='ryfx';el.setAttribute('role','status');
+  el.innerHTML=`<div class="ry-bg"></div><div class="ry-band"><div class="ry-shine"></div><div class="ry-in">
+    <div class="ry-kick">★ CUSTOMER APPROVED ★</div><div class="ry-main">🏅 ${esc(t('ry_t'))}</div>
+    <div class="ry-sub">${g.length?rySubHtml(g):''}${a.length>1?`<div>${esc(t('ry_n').replace('{n}',a.length))}</div>`:''}</div></div></div><div class="ry-burst">${stars}</div>`;
+  el.addEventListener('pointerdown',ryEnd);document.body.appendChild(el);
+  try{navigator.vibrate&&navigator.vibrate([25,40,60])}catch(e){}
+  ryTimer=setTimeout(ryEnd,2700);
+}
 function heroCard(p,badN,longNote,nCheck){
   const hand=p.hand||'未確認', m3=model3dOf(p.pn), ws=weldsOf(p);
   const warn=[], rest=[], unk=[];
@@ -962,7 +1046,7 @@ function heroCard(p,badN,longNote,nCheck){
   return `<section class="card c-hero ca${m3?' has3d':''}" data-pn="${esc(p.pn)}"><div class="inner">
     <div class="hero-top"><div class="hero-id">${isPrio(p.post)?`<span class="prio-ribbon">⏱ ${esc(t('prio'))}：${esc(trPlain(p,'post'))}</span>`:''}
       <div class="pnrow"><div class="pn">${esc(p.pn)}</div><div class="pname">${esc(p.name)}</div></div>
-      <div class="keys"><div class="panel hand h-${esc(hand)}"><span class="hk">${esc(t('hand'))}</span>${hand==='勝手反対'?'⚠ ':''}${esc(tv(hand))}</div></div></div>${m3?m3dBox(p,m3):''}</div>
+      <div class="keys"><div class="panel hand h-${esc(hand)}"><span class="hk">${esc(t('hand'))}</span>${hand==='勝手反対'?'⚠ ':''}${esc(tv(hand))}</div>${ryBadge(p)}</div></div>${m3?m3dBox(p,m3):''}</div>
     ${gauge}
     <div class="asec">${esc(t('wcond'))}${W.head}</div>
     ${ws.length?`<div class="awelds">${W.rows}</div>`:`<div class="panel aw none"><span class="dim">${esc(t('v_未確認'))}</span></div>`}
@@ -1093,7 +1177,7 @@ function mediaCard(p,r,m,title){
         :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}</div>
     <div class="media-cap"><div class="ttl">${title?title:`<span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>`}</div>${pinNotes(m)}${vidNotes(m)}
       ${r.cond||r.machine?`<div class="txt"><b>${esc([r.cond,r.machine].filter(Boolean).join('  ·  '))}</b></div>`:''}
-      ${r.body?`<div class="txt">${esc(trPlain(r,'body'))}</div>`:''}
+      ${r.body?`<div class="txt">${esc(trPlain(r,'body'))}</div>`:''}${ryLine(r)}
       <div class="meta">${esc(r.date)} · ${esc(r.by)}</div></div></section>`;
 }
 function workCard(p,r){
@@ -1364,6 +1448,7 @@ function lookup(raw){
   if(/^Y\d+/.test(n)){toast(t('order_no'));return}
   const p=products.find(p=>norm(p.pn)===n);
   curPn=p?p.pn:null; p?buildFeed(p.pn):buildFeed(null,fmtPn(raw));
+  if(p&&approvalsOf(p).length)setTimeout(()=>{if(curPn===p.pn)ryPlay(p.pn)},350); // お客様了承済みの品番は開いた時に演出
 }
 function applyLang(){
   document.documentElement.lang=lang;langBtn.innerHTML=`🌐 <span class="llong">${esc(t('lang'))}</span><b class="lshort">${{ja:'JA',vi:'VI',id:'ID'}[lang]}</b>`;
