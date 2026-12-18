@@ -268,6 +268,11 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .lshort{display:none}
 #langBtn{flex:none;border:1.5px solid rgba(255,255,255,.35)}
 .topscan{background:var(--accent)!important;color:#fff}
+#homeBtn{position:fixed;left:calc(30px + var(--sl));top:calc(10px + var(--st));z-index:46;background:rgba(40,46,58,.92)}
+.home-sp{width:92px;flex:none}
+/* 書き込み・動画の編集中は左上に道具が並ぶので出さない（キャンセルで戻れる） */
+body:has(#annDlg:not(.hidden)) #homeBtn,body:has(#vidDlg:not(.hidden)) #homeBtn{display:none}
+#m3Dlg .m3-head{padding-left:calc(130px + var(--sl))!important}
 .pill{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:10px 14px;font-size:14px;font-weight:700;white-space:nowrap}
 #mode{width:8px;height:8px;border-radius:50%;background:#64748b;flex:none}
 #mode.live{background:var(--ok)}
@@ -509,8 +514,10 @@ body.bare .c-media .vsub{opacity:0!important}
 
 <div id="feed"></div>
 
+<!-- どの画面からでも最初のホーム（スキャン画面）に戻る。開いているシートや拡大画面の上にも出す -->
+<button id="homeBtn" class="pill" onclick="goHome()">🏠 <span data-t="home"></span></button>
 <div id="top">
-  <span id="mode"></span>
+  <span id="mode"></span><span class="home-sp"></span>
   <button class="pill topscan" onclick="startScan()">▦ <span data-t="scan_s"></span></button>
   <span style="flex:1"></span>
   <button class="pill" onclick="openSearch()" aria-label="search">🔍</button>
@@ -685,7 +692,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyD
 
 /* ========= 画面の文字 ========= */
 const T = {
-  ja:{lang:'日本語',list:'一覧',imp_btn:'📥 まとめて取り込み',search_ph:'品番で探す',scan_s:'スキャン',photo_s:'撮影',rec_s:'記録',edit_s:'編集',
+  ja:{lang:'日本語',list:'一覧',home:'ホーム',home_q:'入力中の内容は保存されません。ホームに戻りますか？',imp_btn:'📥 まとめて取り込み',search_ph:'品番で探す',scan_s:'スキャン',photo_s:'撮影',rec_s:'記録',edit_s:'編集',
     scan_title:'品番の横のバーコードを枠に',scan_hint:'「CAD用」と書かれたバーコード',close:'閉じる',
     f_pn:'品番',f_name:'品名',f_cust:'得意先',tap:'タップ溶接',hand:'勝手',caution:'注意点',care:'気をつけること',wcond:'溶接条件',by:'記入者',cancel:'キャンセル',save:'保存',delete:'削除',
     kind:'種類',take:'撮影',choose:'アルバム',video_hint:'動画は30秒くらいまで（35MBまで）',date:'日付',machine:'溶接機',cond:'電流・条件',memo:'内容',
@@ -704,7 +711,7 @@ const T = {
     final:'作業前の最終確認',reg_photo:'📷 チェックシートを撮って登録',pn_label:'品番',weld:'溶接機',wcur:'基本電流',wcur_hint:'追記がなければこの電流で溶接。部分的に変える所は図面の溶接記号に書き込む',base_note:'追記がなければこの電流',
     supply:'支給品',machining:'機械加工品',cnt:'件',wsub_スポット:'機種',wsub_半自動:'ワイヤ径',wsub_ファイバー:'メーカー',
     v_スポット:'スポット溶接機',v_TIG:'TIG溶接機',v_半自動:'半自動溶接機',v_ファイバー:'ファイバー溶接機',v_有:'有り',v_無:'無し',prio:'優先',prio_note:'後処理に時間がかかる',edit_ann:'書き込み編集',hint_hide:'タップで図面だけ表示',hint_show:'タップで注意書きを表示'},
-  vi:{lang:'Tiếng Việt',list:'Danh sách',imp_btn:'📥 Nhập hàng loạt',search_ph:'Tìm theo 品番',scan_s:'Quét',photo_s:'Chụp',rec_s:'Ghi',edit_s:'Sửa',
+  vi:{lang:'Tiếng Việt',list:'Danh sách',home:'Trang đầu',home_q:'Nội dung đang nhập sẽ không được lưu. Về trang đầu?',imp_btn:'📥 Nhập hàng loạt',search_ph:'Tìm theo 品番',scan_s:'Quét',photo_s:'Chụp',rec_s:'Ghi',edit_s:'Sửa',
     scan_title:'Đưa mã vạch cạnh 品番 vào khung',scan_hint:'Mã vạch có chữ「CAD用」',close:'Đóng',
     f_pn:'Mã SP (品番)',f_name:'Tên SP (品名)',f_cust:'Khách hàng',tap:'タップ溶接',hand:'Chiều (勝手)',caution:'Lưu ý',care:'Cần chú ý',wcond:'Điều kiện hàn',by:'Người ghi',cancel:'Hủy',save:'Lưu',delete:'Xóa',
     kind:'Loại',take:'Chụp',choose:'Album',video_hint:'Video khoảng 30 giây (tối đa 35MB)',date:'Ngày',machine:'Máy hàn',cond:'Dòng điện・Điều kiện',memo:'Nội dung',
@@ -723,7 +730,7 @@ const T = {
     final:'Kiểm tra cuối trước khi làm',reg_photo:'📷 Chụp phiếu để đăng ký',pn_label:'Mã SP (品番)',weld:'Máy hàn',wcur:'Dòng điện cơ bản',wcur_hint:'Nếu không ghi thêm thì hàn bằng dòng này. Chỗ đổi dòng thì ghi vào ký hiệu hàn trên bản vẽ',base_note:'Không ghi thêm thì dùng dòng này',
     supply:'Hàng cấp (支給品)',machining:'Gia công cơ khí',cnt:'lần',wsub_スポット:'Loại máy',wsub_半自動:'Đường kính dây',wsub_ファイバー:'Hãng',
     v_スポット:'Máy hàn điểm (スポット)',v_TIG:'Máy hàn TIG',v_半自動:'Máy hàn bán tự động (半自動)',v_ファイバー:'Máy hàn laser fiber',v_テーブルスポット:'Hàn điểm để bàn',v_有:'Có',v_無:'Không',prio:'Ưu tiên',prio_note:'Xử lý sau mất thời gian',edit_ann:'Sửa ghi chú',hint_hide:'Chạm để chỉ xem bản vẽ',hint_show:'Chạm để hiện ghi chú'},
-  id:{lang:'Indonesia',list:'Daftar',imp_btn:'📥 Impor sekaligus',search_ph:'Cari 品番',scan_s:'Scan',photo_s:'Foto',rec_s:'Catat',edit_s:'Ubah',
+  id:{lang:'Indonesia',list:'Daftar',home:'Beranda',home_q:'Isi yang sedang diketik tidak disimpan. Kembali ke beranda?',imp_btn:'📥 Impor sekaligus',search_ph:'Cari 品番',scan_s:'Scan',photo_s:'Foto',rec_s:'Catat',edit_s:'Ubah',
     scan_title:'Arahkan barcode di samping 品番 ke kotak',scan_hint:'Barcode bertulisan「CAD用」',close:'Tutup',
     f_pn:'No. part (品番)',f_name:'Nama part (品名)',f_cust:'Pelanggan',tap:'タップ溶接',hand:'Arah (勝手)',caution:'Perhatian',care:'Perhatikan',wcond:'Kondisi las',by:'Penulis',cancel:'Batal',save:'Simpan',delete:'Hapus',
     kind:'Jenis',take:'Foto',choose:'Album',video_hint:'Video sekitar 30 detik (maks. 35MB)',date:'Tanggal',machine:'Mesin las',cond:'Arus・Kondisi',memo:'Isi',
@@ -1782,6 +1789,16 @@ function openManual(){
   manualIn.value='';openSheet('manualDlg');
 }
 let shT;function scanHint(){const h=document.querySelector('#scanDlg .hint');h.textContent=t('order_no');h.style.color='#fbbf24';clearTimeout(shT);shT=setTimeout(()=>{h.textContent=t('scan_hint');h.style.color=''},2000)}
+function goHome(){
+  const editing=['prodDlg','recDlg','ordDlg'].some(id=>!document.getElementById(id).classList.contains('hidden'));
+  if(editing&&!confirm(t('home_q')))return;
+  stopScan();closeLb();closeHolo();closeBubbles();
+  if(!m3Dlg.classList.contains('hidden'))close3d();
+  document.querySelectorAll('.overlay:not(.hidden)').forEach(o=>o.classList.add('hidden'));
+  ann=null;ved=null;try{vedV.pause()}catch(e){}
+  document.body.classList.remove('clean','zoom');if(typeof mode!=='undefined'&&mode)setMode(0);
+  buildFeed(null);
+}
 function stopScan(){if(scanning){Quagga.stop();scanning=false}closeSheet('scanDlg')}
 
 applyLang();loadAll();
