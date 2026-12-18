@@ -784,7 +784,15 @@ body.bare .c-media .vsub{opacity:0!important}
 <script>
 /* ========= 設定 =========
    Google Apps Script をデプロイしたURLを貼る。空ならデモモード（このiPadだけに保存・写真は保存されない） */
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+// データの置き場（Apps Script）のアドレス。
+// 引っ越しの時は、古い置き場が {moved:'新しいアドレス'} と返すと、各端末が自動で新しい方へ切り替わる（このファイルを直すまでの間も困らない）。
+const GAS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+const GAS_OK=u=>typeof u==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u);
+const GAS_URL = (()=>{try{const o=JSON.parse(localStorage.getItem('shiji_gas_url')||'null');if(o&&o.from===GAS_DEFAULT&&GAS_OK(o.to))return o.to}catch(e){}return GAS_DEFAULT})();
+function gasMoved(d){if(!d||!GAS_OK(d.moved)||d.moved===GAS_URL)return false;
+  try{localStorage.setItem('shiji_gas_url',JSON.stringify({from:GAS_DEFAULT,to:d.moved}));localStorage.removeItem('shiji_cache')}catch(e){}return true}
+// ドライブに置くファイルの名前は重ならないようにして、記録にも名前を残す（引っ越しでファイル番号が変わっても、名前で探し直せる）
+const upName=(pn,tail)=>`${pn}_${today()}_${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}_${tail}`;
 
 /* ========= 画面の文字 ========= */
 const T = {
@@ -924,6 +932,7 @@ async function loadAll(){
   loadNote('wait',t('loading'));
   let r=null,txt='';
   try{r=await fetch(GAS_URL);txt=await r.text();const d=JSON.parse(txt);
+    if(gasMoved(d)){location.reload();return}
     if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
     products=d.products;records=d.records||[];ls.set('shiji_cache',d);afterLoad();window.__loaded=true;loadNote()}
   catch(e){document.getElementById('mode').classList.remove('live');
@@ -932,7 +941,9 @@ async function loadAll(){
     loadNote('err',t(c?'offline':'load_fail'),(r?'HTTP '+r.status+' ':'')+(e&&e.name?e.name+': ':'')+((e&&e.message)||e)+body)}
 }
 function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn)}
-async function post(payload){const d=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();if(!d.ok)throw new Error(d.error);return d}
+async function post(payload){const d=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
+  if(gasMoved(d)){setTimeout(()=>location.reload(),2500);throw new Error('データの置き場が引っ越しました。開き直すので、もう一度保存してください')}
+  if(!d.ok)throw new Error(d.error);return d}
 async function send(payload){
   if(!GAS_URL){
     if(payload.action==='saveProduct'){const i=products.findIndex(p=>norm(p.pn)===norm(payload.data.pn));i>=0?products[i]=payload.data:products.push(payload.data)}
@@ -1644,7 +1655,7 @@ let gasFilesP=null;
 function gasFiles(){if(!GAS_URL)return Promise.resolve(false);
   return gasFilesP||(gasFilesP=fetch(GAS_URL+'?img=__ping__').then(r=>r.json()).then(d=>!!(d&&d.ok&&d.img===true)).catch(()=>{gasFilesP=null;return false}))}
 async function upload3d(pn,data){
-  const name=`${fmtPn(pn)}_立体図_${today()}.json`,json=JSON.stringify(data);
+  const name=upName(fmtPn(pn),'立体図.json'),json=JSON.stringify(data);
   // ふだんは立体図をドライブの写真フォルダに置き、品番を開いた時だけ読む（立体図が増えてもアプリを開くのは重くならない）
   // Apps Scriptがまだファイルを返せない版の時だけ、小さい立体図を記録の中にそのまま入れる（シートの1マスは5万文字まで）
   if(!GAS_URL||!(await gasFiles())){
@@ -1893,9 +1904,9 @@ async function addGaugePhotos(input){for(const f of input.files){try{const s=awa
 async function uploadGauge(pn){
   const out=[];
   for(const x of gPhotos){
-    if(!x._blob){out.push({...(x.id?{id:x.id}:{local:x.local}),w:x.w,h:x.h});continue}
+    if(!x._blob){out.push({...(x.id?{id:x.id}:{local:x.local}),w:x.w,h:x.h,...(x.name?{name:x.name}:{})});continue}
     if(!GAS_URL){out.push({local:x.url,w:x.w,h:x.h});continue}
-    busy(t('uploading'));const d=await post({action:'upload',name:`${fmtPn(pn)}_gauge.jpg`,mime:'image/jpeg',b64:await toB64(x._blob)});out.push({id:d.id,w:x.w,h:x.h});
+    busy(t('uploading'));const name=upName(fmtPn(pn),'gauge.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(x._blob)});out.push({id:d.id,w:x.w,h:x.h,name});
   }
   busy(false);return out;
 }
@@ -2073,7 +2084,7 @@ async function pickRef(i,input){const f=input.files[0];input.value='';if(!f)retu
 async function uploadRefs(pins,pn){
   for(const p of pins){if(!p._refFile)continue;
     if(!GAS_URL){p.ref={local:p._refUrl,w:p._refW,h:p._refH}}
-    else{busy(t('uploading'));const d=await post({action:'upload',name:`${fmtPn(pn)}_${today()}_ref.jpg`,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH}}}
+    else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH,name}}}
   busy(false);
 }
 const cleanPin=({_orig,_ovi,_oid,_refFile,_refUrl,_refW,_refH,...p})=>p;
@@ -2095,7 +2106,7 @@ async function saveRecord(){
     const extra=m=>m.k==='p'?{w:m.w,h:m.h,...(m.pins.length?{pins:m.pins.map(cleanPin)}:{}),...(m.strokes.length?{strokes:m.strokes}:{})}:((m.notes||[]).length?{notes:m.notes}:{});
     if(!GAS_URL){media=pending.map(m=>({k:m.k,local:m.url,...extra(m)}));toast(t('demo_media'))}
     else{try{for(let i=0;i<pending.length;i++){busy(`${t('uploading')} ${i+1}/${pending.length}`);const m=pending[i];
-        const d=await post({action:'upload',name:`${fmtPn(p.pn)}_${today()}_${m.name}`,mime:m.mime,b64:await toB64(m.blob)});if(m.k==='p')localById[d.id]=m.url;media.push({k:m.k,id:d.id,...extra(m)})}}
+        const name=upName(fmtPn(p.pn),m.name);const d=await post({action:'upload',name,mime:m.mime,b64:await toB64(m.blob)});if(m.k==='p')localById[d.id]=m.url;media.push({k:m.k,id:d.id,name,...extra(m)})}}
       catch(e){busy(false);toast(t('fail')+'：'+e.message);return}busy(false)}
   }
   const data={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pn:p.pn,date:r_date.value,type,
@@ -2149,7 +2160,7 @@ async function importFiles(input){
         last=await post({action:'saveProduct',data})}
       for(let i=0;i<x.recs.length;i++){const r=x.recs[i];busy(`取り込み中 ${++done}/${total}`);
         const media=[];
-        for(const ph of (r.photos||[])){const d=await post({action:'upload',name:`${pn}_${r.date||today()}_import.jpg`,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,w:ph.w,h:ph.h,...(Array.isArray(ph.pins)&&ph.pins.length?{pins:ph.pins.map(x=>fixTr({...x}))}:{})})}
+        for(const ph of (r.photos||[])){const name=upName(pn,'import.jpg');const d=await post({action:'upload',name,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,name,w:ph.w,h:ph.h,...(Array.isArray(ph.pins)&&ph.pins.length?{pins:ph.pins.map(x=>fixTr({...x}))}:{})})}
         if(r.model){if(!isModel(r.model))throw new Error(t('m3d_bad'));media.push(await upload3d(pn,r.model))}
         // 新しい順に並ぶので、手順の1番目ほど大きいidにして上に出す
         const id=(base+x.recs.length-i).toString(36)+'i'+norm(pn).slice(-4).toLowerCase();
