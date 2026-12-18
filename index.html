@@ -1012,8 +1012,54 @@ function ryBadge(p){const a=approvalsOf(p);if(!a.length)return '';const g=ryGrou
   return `<button type="button" class="ry-badge" onclick="ryPlay('${esc(p.pn)}')">🏅 ${esc(t('ry_t'))}${a.length>1?` <small>${esc(t('ry_n').replace('{n}',a.length))}</small>`:''}${sm?` <small>${esc(sm)}</small>`:''}</button>`}
 function ryLine(r){const a=ryOfRec(r);if(!a)return '';return `<div class="ry-line">🏅 ${esc(t('ry_t'))}${[a.d?ryDate(a.d):'',a.by?t('ry_by')+' '+a.by:''].filter(Boolean).map(v=>' ・ '+esc(v)).join('')}</div>`}
 /* スキルアップ風：横からサッと金色の帯が入って、光って、反対側へ抜ける */
+/* 了承済みの効果音：音源ファイルは使わず、その場で合成する（Web Audio）。
+   iPad/iPhoneは画面に触れるまで音を出せないので、最初に触れたときに音の準備をする */
+let ryAC=null;
+function ryCtx(){
+  if(!ryAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    try{ryAC=new C();const comp=ryAC.createDynamicsCompressor();const m=ryAC.createGain();m.gain.value=.55;m.connect(comp);comp.connect(ryAC.destination);ryAC._out=m}catch(e){ryAC=null;return null}}
+  if(ryAC.state!=='running'){try{ryAC.resume()}catch(e){}}
+  return ryAC;
+}
+function ryUnlock(){
+  const a=ryCtx();if(!a)return;
+  try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}
+  if(a.state==='running')['pointerdown','touchend','click','keydown'].forEach(ev=>removeEventListener(ev,ryUnlock,true));
+}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,ryUnlock,true));
+function ryNoise(a,dur){const n=Math.ceil(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
+function ryWhoosh(a,t0,dur,f0,f1,vol){ // シャーッ：ノイズの高さを動かす
+  const s=ryNoise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+dur*.55);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(f);f.connect(g);g.connect(a._out);s.start(t0);s.stop(t0+dur+.02);
+}
+function ryTone(a,t0,freq,dur,type,vol,slideTo){
+  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g);g.connect(a._out);o.start(t0);o.stop(t0+dur+.02);
+}
+function rySound(){
+  const a=ryCtx();if(!a)return;
+  if(a.state!=='running'){const t0=Date.now();a.resume().then(()=>{if(Date.now()-t0<500)ryPlaySE(a)}).catch(()=>{});return} // 画面にまだ触れていないときは鳴らない
+  ryPlaySE(a);
+}
+function ryPlaySE(a){
+  try{
+    const t=a.currentTime+.03;
+    ryWhoosh(a,t,.5,350,4200,.9);                       // 帯がシャーッと入る
+    ryTone(a,t+.34,170,.35,'sine',.9,45);                // ドン（文字が出る）
+    ryWhoosh(a,t+.34,.12,1800,600,.35);
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{       // レベルアップのタラララン
+      ryTone(a,t+.42+i*.07,f,.22,'square',.10);ryTone(a,t+.42+i*.07,f*2,.18,'triangle',.08)});
+    [1046.5,1318.5,1568].forEach(f=>ryTone(a,t+.72,f,1.0,'triangle',.14)); // キラーン（和音）
+    for(let i=0;i<7;i++)ryTone(a,t+.6+i*.06,2400+((i*733)%1800),.25,'sine',.05); // 星のキラキラ
+  }catch(e){}
+}
+function rySoundOut(){const a=ryCtx();if(!a||a.state!=='running')return;try{ryWhoosh(a,a.currentTime+.01,.35,3000,500,.35)}catch(e){}}
 let ryTimer=null;
-function ryEnd(){const el=document.getElementById('ryFx');if(!el||el.classList.contains('out'))return;clearTimeout(ryTimer);el.classList.add('out');setTimeout(()=>el.remove(),420)}
+function ryEnd(){const el=document.getElementById('ryFx');if(!el||el.classList.contains('out'))return;clearTimeout(ryTimer);el.classList.add('out');rySoundOut();setTimeout(()=>el.remove(),420)}
 function ryPlay(pn){
   const p=findP(pn);if(!p)return;const a=approvalsOf(p);if(!a.length)return;
   const old=document.getElementById('ryFx');if(old)old.remove();clearTimeout(ryTimer);
@@ -1025,6 +1071,7 @@ function ryPlay(pn){
     <div class="ry-sub">${g.length?rySubHtml(g):''}${a.length>1?`<div>${esc(t('ry_n').replace('{n}',a.length))}</div>`:''}</div></div></div><div class="ry-burst">${stars}</div>`;
   el.addEventListener('pointerdown',ryEnd);document.body.appendChild(el);
   try{navigator.vibrate&&navigator.vibrate([25,40,60])}catch(e){}
+  rySound();
   ryTimer=setTimeout(ryEnd,2700);
 }
 function heroCard(p,badN,longNote,nCheck){
