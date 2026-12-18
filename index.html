@@ -983,7 +983,7 @@ function heroWeldRows(ws){
   return {head:same?` <span class="amach">${mach(ws[0])}</span>`:'',rows};
 }
 /* ===== お客様了承済み =====
-   注意点の本文（日本語）や品番の注意点に「了承済み」「了承を得た」などがあれば、お客様了承済みとして扱う。
+   注意点の本文（日本語）や品番の注意点に「お客様了承」「了承済み」「了承を得た」などがあれば、お客様了承済みとして扱う。
    了承日（2026年12月18日 / 2026/12/18 / 12月18日）と設計者（「設計 北様」「設計者：北様」）は同じ文から読む。
    書いていなければ出さない（勝手に作らない）。Apps Script・データの形は変えない */
 const ryPad=n=>String(n).padStart(2,'0');
@@ -995,7 +995,7 @@ function ryParse(txt,baseDate){
   while((m=re.exec(s))){const c=m[2];if(m[1]||/(様|さん|氏)$/.test(c)){by=c;break}}
   return {d,by};
 }
-function ryHas(txt){const s=String(txt||'').normalize('NFKC');const re=/了承(済|ずみ|を得|をいただ|をもら|あり|OK)/g;let m;
+function ryHas(txt){const s=String(txt||'').normalize('NFKC');const re=/(お客様|客先|顧客)の?\s*了承|了承(済|ずみ|を得|をいただ|をもら|あり|OK)/g;let m;
   while((m=re.exec(s)))if(s[m.index-1]!=='未')return true;return false}
 function ryOfRec(r){if(!r||r.type==='不良')return null;const s=r.body_ja||r.body||'';return ryHas(s)?{key:r.id,...ryParse(s,r.date)}:null}
 function approvalsOf(p){
