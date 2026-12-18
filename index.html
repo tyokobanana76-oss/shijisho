@@ -150,6 +150,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .aw .am{grid-area:m;font-size:16px;font-weight:900;opacity:.85}
 .aw .ac{grid-area:c;font-size:clamp(40px,6vw,56px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
 .aw .ac span:not(.dim){font-size:.42em;margin-left:2px}
+.aw .ac .dim{font-size:20px;font-weight:700;opacity:.4}
 .aw .ad{grid-area:d;font-size:clamp(17px,2.4vw,22px);font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .aw .ad b{font-size:1.3em;font-variant-numeric:tabular-nums}
 .aw .wtag{font-size:14px;font-weight:900;background:#334155;border-radius:8px;padding:3px 10px}
@@ -913,7 +914,7 @@ function heroWeldRows(ws){
     if(m.pulse)d.push(`${esc(t('mf_pulse'))} <b>${esc(m.pulse)}</b>%`);
     const cv=String(w.c||''),mm=cv.match(/^([\d.]+)\s*([A-Za-z%]+)$/);
     return `<div class="aw">${same?'':`<div class="am">${mach(w)}</div>`}
-      <div class="ac">${w.c?(mm?`${esc(mm[1])}<span>${esc(mm[2])}</span>`:esc(cv)):`<span class="dim">${esc(t('v_未確認'))}</span>`}</div>
+      <div class="ac">${w.c?(mm?`${esc(mm[1])}<span>${esc(mm[2])}</span>`:esc(cv)):`<span class="dim">${esc(t('wcur'))} ${esc(t('v_未確認'))}</span>`}</div>
       <div class="ad">${tag}${d.length?`<div>${d.join('　')}</div>`:''}</div></div>`}).join('');
   return {head:same?` <span class="amach">${mach(ws[0])}</span>`:'',rows};
 }
