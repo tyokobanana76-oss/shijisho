@@ -1078,6 +1078,29 @@ function rySound(sc){
   if(a.state!=='running'){const t0=Date.now();a.resume().then(()=>{if(Date.now()-t0<500)ryPlaySE(a,sc)}).catch(()=>{});return} // 画面にまだ触れていないときは鳴らない
   ryPlaySE(a,sc);
 }
+/* 操作の効果音（自作）：写真のウィンドウが開く「ヒュイーン」、カードをめくる「シュッ」 */
+let uiLast=0;
+function uiSE(k){
+  const a=ryCtx();if(!a)return;const now=Date.now();if(k==='shu'&&now-uiLast<140)return;uiLast=now;
+  const go=()=>{try{const t=a.currentTime+.01;k==='hyuin'?uiHyuin(a,t):uiShu(a,t)}catch(e){}};
+  if(a.state!=='running'){a.resume().then(()=>{if(Date.now()-now<300)go()}).catch(()=>{});return}
+  go();
+}
+function uiHyuin(a,t){ // SFっぽく音程が上がっていく。細かく震わせて機械っぽく
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(7000,t+.38);lp.Q.value=6;
+  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.06);g.gain.setValueAtTime(.32,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.62);
+  const tr=a.createGain();tr.gain.value=.75;const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.setValueAtTime(14,t);lfo.frequency.exponentialRampToValueAtTime(42,t+.5);lg.gain.value=.25;lfo.connect(lg);lg.connect(tr.gain);
+  [[0,'sawtooth',.5],[7,'square',.22],[12.1,'triangle',.4]].forEach(([d,ty,v])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;const k=Math.pow(2,d/12);
+    o.frequency.setValueAtTime(220*k,t);o.frequency.exponentialRampToValueAtTime(1320*k,t+.38);o.frequency.exponentialRampToValueAtTime(1480*k,t+.6);og.gain.value=v;o.connect(og);og.connect(tr);o.start(t);o.stop(t+.64)});
+  tr.connect(lp);lp.connect(g);g.connect(a._out);g.connect(ryRev(a));lfo.start(t);lfo.stop(t+.64);
+  ryTone(a,t+.36,2637,.18,'sine',.12);ryTone(a,t+.42,3520,.22,'sine',.09); // 最後にキラッ
+}
+function uiShu(a,t){ // 短い風切り音
+  const s=ryNoise(a,.2),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=2;
+  f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(5200,t+.12);f.frequency.exponentialRampToValueAtTime(2500,t+.18);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  s.connect(f);f.connect(g);g.connect(a._out);s.start(t);s.stop(t+.2);
+}
 /* ファンファーレ（自作のメロディ）。n=音の高さ(MIDI番号)、d=長さ(秒) */
 function ryHz(n){return 440*Math.pow(2,(n-69)/12)}
 function ryRev(a){ // 少し響かせる（その場で作った残響）
@@ -1311,7 +1334,7 @@ function openHolo(n,text,src){
     ${text?`<div class="holo-text"><b>${n}</b>${esc(text)}</div>`:''}
     <div class="holo-foot"><span>SHIJISHO // REF-${String(n).padStart(3,'0')}</span><span>${esc(t('tap_close'))}</span></div>
   </div>`;
-  holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');
+  holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');uiSE('hyuin');
 }
 function closeHolo(){holo.classList.add('hidden');holo.innerHTML=''}
 
@@ -1437,8 +1460,10 @@ function observe(){
   // スワイプした時にすぐ動くよう、品番を開いたら動画を先に読み込んでおく
   feed.querySelectorAll('video.main[data-vid]').forEach(v=>loadVid(v));
 }
-let dotsTimer;
+let dotsTimer,lastCard=null;
 function updateDots(card){
+  if(lastCard&&lastCard.isConnected&&lastCard!==card)uiSE('shu'); // スワイプで別のカードに移った時だけ鳴らす（品番を開いた時は鳴らさない）
+  lastCard=card;
   const same=[...feed.querySelectorAll(`.card[data-pn="${CSS.escape(card.dataset.pn||'')}"]`)];
   if(!card.dataset.pn||same.length<2){dots.classList.remove('show');return}
   dots.innerHTML=same.map(c=>`<i class="${c===card?'on':''}"></i>`).join('');dots.classList.add('show');
@@ -1820,7 +1845,7 @@ function openGauge(pn){
     ${ph.length>1?`<div class="gthumbs">${ph.map((x,i)=>`<button class="${i?'':'on'}" onclick="gShow(this,${i},${ph.length})"><img src="${esc(gSrc(x))}"></button>`).join('')}</div>`:''}
     ${info?`<div class="holo-text">${esc(info)}</div>`:''}
     <div class="holo-foot"><span>SHIJISHO // GAUGE</span><span>${esc(t('tap_close'))}</span></div></div>`;
-  holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');
+  holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');uiSE('hyuin');
 }
 function gShow(b,i,n){gMain.src=b.querySelector('img').src;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));holo.querySelector('.hb').textContent=(i+1)+' / '+n}
 async function saveProduct(){
