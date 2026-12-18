@@ -929,7 +929,7 @@ function heroCard(p,badN,longNote,nCheck){
     :`<div class="wc po"><small>${esc(t('post'))}</small>${esc(trPlain(p,'post'))}</div>`);
   yn(t('atoake'),p.atoake);yn(t('supply'),p.supply);yn(t('machining'),p.machining);
   const noteTxt=p.note&&!longNote?`<div class="tx">${tr(p,'note')}</div>`:'';
-  if(noteTxt||nCheck)warn.push(`<div class="wc nt"><div><small>⚠ ${esc(t('caution'))}${nCheck?` ・ ${esc(t('swipe_n').replace('{n}',nCheck))}`:''}</small>${noteTxt}</div></div>`);
+  if(noteTxt||nCheck)warn.push(`<div class="wc nt"><div><small>⚠ ${esc(t('caution'))}</small>${noteTxt||`<div class="tx">︿ ${esc(t('swipe_n').replace('{n}',nCheck))}</div>`}</div></div>`);
   let gauge='';
   if(p.gauge==='有')gauge=gaugePanel(p);else if(p.gauge==='無')rest.unshift(`${esc(t('gauge'))} <b>${esc(tv('無'))}</b>`);else unk.unshift(esc(t('gauge')));
   const W=heroWeldRows(ws);
