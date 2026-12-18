@@ -136,6 +136,36 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .chip.ng{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5)} .chip.ng .v{color:#f87171}
 .chip .v.dim{opacity:.35;font-weight:700}
 .hero-top{display:flex;gap:16px;align-items:flex-start}.hero-id{flex:1;min-width:0}
+/* ===== トップのカード A案：大事なことだけ大きく ===== */
+.c-hero.ca .inner{gap:10px}
+.c-hero.ca .pnrow{display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.c-hero.ca .pname{margin:0 0 4px}
+.c-hero.ca .keys{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.c-hero.ca .hand{display:inline-flex;padding:8px 18px;border-radius:14px;font-size:clamp(20px,3vw,26px)}
+.c-hero.ca .hand .hk{margin-right:4px}
+.asec{font-size:14px;font-weight:700;opacity:.6;margin-top:8px}
+.asec .amach{opacity:1;color:#fff;font-weight:900;margin-left:10px}.asec small,.am small{color:var(--accent);font-weight:700;margin-left:4px}
+.awelds{display:grid;gap:8px}
+.aw{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"m m" "c d";align-items:center;gap:2px 22px;background:#151a23;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:12px 22px}
+.aw .am{grid-area:m;font-size:16px;font-weight:900;opacity:.85}
+.aw .ac{grid-area:c;font-size:clamp(40px,6vw,56px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.aw .ac span:not(.dim){font-size:.42em;margin-left:2px}
+.aw .ad{grid-area:d;font-size:clamp(17px,2.4vw,22px);font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.aw .ad b{font-size:1.3em;font-variant-numeric:tabular-nums}
+.aw .wtag{font-size:14px;font-weight:900;background:#334155;border-radius:8px;padding:3px 10px}
+.aw.none{display:block;font-size:20px}
+.awarn{display:flex;gap:8px;flex-wrap:wrap}
+.wc{border-radius:16px;padding:10px 18px;font-size:clamp(18px,2.6vw,22px);font-weight:900;display:flex;align-items:center;gap:10px;border:2px solid transparent}
+.wc small{font-size:13px;font-weight:700;opacity:.85}
+.wc.ng{background:var(--ng);color:#fff}
+.wc.wa{background:#3a2f05;border-color:rgba(250,204,21,.6);color:var(--warn)}
+.wc.on{background:linear-gradient(135deg,#ff7a1a,#ea580c);color:#fff}
+.wc.po{background:#151a23;border-color:var(--accent);color:#ffb48a}.wc.po small{color:#fff}
+.wc.nt{background:var(--warn);color:#111;flex:1 1 260px;min-width:0}
+.wc.nt small{display:block;opacity:.75}.wc.nt .tx{font-size:clamp(16px,2.2vw,19px);font-weight:700;line-height:1.4;white-space:pre-wrap;margin-top:2px;max-height:5.6em;overflow:hidden}
+.arest{font-size:15px;opacity:.6;line-height:1.7;margin-top:4px}.arest b{color:#fff;font-weight:700}
+.c-hero.ca .swipe-hint{bottom:calc(14px + var(--sb))}
+@media (max-width:600px){.aw{padding:10px 14px;gap:2px 14px}.wc{padding:8px 12px}}
 /* 立体図（AIの参考図）：トップのカードで指で回せる */
 .m3-wrap{flex:none;width:min(42%,320px);display:flex;flex-direction:column;gap:6px}
 .m3-box{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1c2535,#0d121b);border:1px solid rgba(255,255,255,.12);touch-action:none}
@@ -656,7 +686,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyD
 const T = {
   ja:{lang:'日本語',list:'一覧',imp_btn:'📥 まとめて取り込み',search_ph:'品番で探す',scan_s:'スキャン',photo_s:'撮影',rec_s:'記録',edit_s:'編集',
     scan_title:'品番の横のバーコードを枠に',scan_hint:'「CAD用」と書かれたバーコード',close:'閉じる',
-    f_pn:'品番',f_name:'品名',f_cust:'得意先',tap:'タップ溶接',hand:'勝手',caution:'注意点',by:'記入者',cancel:'キャンセル',save:'保存',delete:'削除',
+    f_pn:'品番',f_name:'品名',f_cust:'得意先',tap:'タップ溶接',hand:'勝手',caution:'注意点',care:'気をつけること',wcond:'溶接条件',by:'記入者',cancel:'キャンセル',save:'保存',delete:'削除',
     kind:'種類',take:'撮影',choose:'アルバム',video_hint:'動画は30秒くらいまで（35MBまで）',date:'日付',machine:'溶接機',cond:'電流・条件',memo:'内容',
     lang_hint:'自動翻訳はしません。ベトナム語・インドネシア語は下の🌐の欄に書けます（書かなければ日本語だけ出ます）',tr_add:'ベトナム語・インドネシア語も書く',tr_short:'訳',del_q:'この記録を削除しますか？',
     add_rec:'記録を追加',new_title:'新しく登録',edit_title:'基本情報を編集',
@@ -675,7 +705,7 @@ const T = {
     v_スポット:'スポット溶接機',v_TIG:'TIG溶接機',v_半自動:'半自動溶接機',v_ファイバー:'ファイバー溶接機',v_有:'有り',v_無:'無し',prio:'優先',prio_note:'後処理に時間がかかる',edit_ann:'書き込み編集',hint_hide:'タップで図面だけ表示',hint_show:'タップで注意書きを表示'},
   vi:{lang:'Tiếng Việt',list:'Danh sách',imp_btn:'📥 Nhập hàng loạt',search_ph:'Tìm theo 品番',scan_s:'Quét',photo_s:'Chụp',rec_s:'Ghi',edit_s:'Sửa',
     scan_title:'Đưa mã vạch cạnh 品番 vào khung',scan_hint:'Mã vạch có chữ「CAD用」',close:'Đóng',
-    f_pn:'Mã SP (品番)',f_name:'Tên SP (品名)',f_cust:'Khách hàng',tap:'タップ溶接',hand:'Chiều (勝手)',caution:'Lưu ý',by:'Người ghi',cancel:'Hủy',save:'Lưu',delete:'Xóa',
+    f_pn:'Mã SP (品番)',f_name:'Tên SP (品名)',f_cust:'Khách hàng',tap:'タップ溶接',hand:'Chiều (勝手)',caution:'Lưu ý',care:'Cần chú ý',wcond:'Điều kiện hàn',by:'Người ghi',cancel:'Hủy',save:'Lưu',delete:'Xóa',
     kind:'Loại',take:'Chụp',choose:'Album',video_hint:'Video khoảng 30 giây (tối đa 35MB)',date:'Ngày',machine:'Máy hàn',cond:'Dòng điện・Điều kiện',memo:'Nội dung',
     lang_hint:'Không tự động dịch. Có thể viết tiếng Việt・tiếng Indonesia ở ô 🌐 bên dưới (nếu không viết thì chỉ hiện tiếng Nhật)',tr_add:'Viết thêm tiếng Việt・tiếng Indonesia',tr_short:'Bản dịch',del_q:'Xóa ghi chép này?',
     add_rec:'Thêm ghi chép',new_title:'Đăng ký mới',edit_title:'Sửa thông tin',
@@ -694,7 +724,7 @@ const T = {
     v_スポット:'Máy hàn điểm (スポット)',v_TIG:'Máy hàn TIG',v_半自動:'Máy hàn bán tự động (半自動)',v_ファイバー:'Máy hàn laser fiber',v_テーブルスポット:'Hàn điểm để bàn',v_有:'Có',v_無:'Không',prio:'Ưu tiên',prio_note:'Xử lý sau mất thời gian',edit_ann:'Sửa ghi chú',hint_hide:'Chạm để chỉ xem bản vẽ',hint_show:'Chạm để hiện ghi chú'},
   id:{lang:'Indonesia',list:'Daftar',imp_btn:'📥 Impor sekaligus',search_ph:'Cari 品番',scan_s:'Scan',photo_s:'Foto',rec_s:'Catat',edit_s:'Ubah',
     scan_title:'Arahkan barcode di samping 品番 ke kotak',scan_hint:'Barcode bertulisan「CAD用」',close:'Tutup',
-    f_pn:'No. part (品番)',f_name:'Nama part (品名)',f_cust:'Pelanggan',tap:'タップ溶接',hand:'Arah (勝手)',caution:'Perhatian',by:'Penulis',cancel:'Batal',save:'Simpan',delete:'Hapus',
+    f_pn:'No. part (品番)',f_name:'Nama part (品名)',f_cust:'Pelanggan',tap:'タップ溶接',hand:'Arah (勝手)',caution:'Perhatian',care:'Perhatikan',wcond:'Kondisi las',by:'Penulis',cancel:'Batal',save:'Simpan',delete:'Hapus',
     kind:'Jenis',take:'Foto',choose:'Album',video_hint:'Video sekitar 30 detik (maks. 35MB)',date:'Tanggal',machine:'Mesin las',cond:'Arus・Kondisi',memo:'Isi',
     lang_hint:'Tidak diterjemahkan otomatis. Bahasa Vietnam・Indonesia bisa ditulis di kolom 🌐 di bawah (jika tidak ditulis, hanya bahasa Jepang yang tampil)',tr_add:'Tulis juga bahasa Vietnam・Indonesia',tr_short:'Terjemahan',del_q:'Hapus catatan ini?',
     add_rec:'Tambah catatan',new_title:'Daftar baru',edit_title:'Ubah info',
@@ -869,22 +899,49 @@ function weldPanel(p){
     ${w.c?`<div class="cur"><div class="k">${esc(t(w.m&&w.m.power?'mf_power':'wcur'))}</div><div class="v">${esc(w.c)}</div></div>`:''}${mightLine(w)}</div>`).join('')}
     <div class="wnote">${esc(t('base_note'))}</div></div>`;
 }
+/* トップのカード（A案：大事なことだけ大きく）
+   ・勝手と溶接条件を大きく
+   ・注意が要るもの（不良・タップ不可・後処理・有のもの・注意点）だけ色つきで「気をつけること」に並べる
+   ・無し／なし／可／未確認は最後の1行に小さくまとめる */
+function heroWeldRows(ws){
+  const same=ws.length&&ws.every(w=>w.t===ws[0].t&&(w.s||'')===(ws[0].s||''));
+  const mach=w=>esc(tv(w.t))+(w.s?` <small>${esc(tv(w.s))}</small>`:'');
+  const rows=ws.map(w=>{const m=w.m||{},d=[];
+    const tag=m.wt?(m.wt==='なめ付け'?`<span class="nwtag">${esc(tv('なめ付け'))}</span>`:`<span class="wtag">${esc(t('mf_wt_s'))} ${esc(tv(m.wt))}</span>`):'';
+    if(m.wire&&m.wt!=='なめ付け')d.push(`${esc(t('mf_wire'))} <b>${esc(m.wire)}</b>cm/min`);
+    if(m.wobw||m.wobf)d.push(`${esc(t('mf_wob'))} <b>${esc(m.wobw||'-')}</b>mm・<b>${esc(m.wobf||'-')}</b>Hz`);
+    if(m.pulse)d.push(`${esc(t('mf_pulse'))} <b>${esc(m.pulse)}</b>%`);
+    const cv=String(w.c||''),mm=cv.match(/^([\d.]+)\s*([A-Za-z%]+)$/);
+    return `<div class="aw">${same?'':`<div class="am">${mach(w)}</div>`}
+      <div class="ac">${w.c?(mm?`${esc(mm[1])}<span>${esc(mm[2])}</span>`:esc(cv)):`<span class="dim">${esc(t('v_未確認'))}</span>`}</div>
+      <div class="ad">${tag}${d.length?`<div>${d.join('　')}</div>`:''}</div></div>`}).join('');
+  return {head:same?` <span class="amach">${mach(ws[0])}</span>`:'',rows};
+}
 function heroCard(p,badN,longNote,nCheck){
-  const hand=p.hand||'未確認';
-  const tapC={可:'ok',一部可:'warn',不可:'ng'}[p.tap]||'';
-  const m3=model3dOf(p.pn);
-  return `<section class="card c-hero${m3?' has3d':''}" data-pn="${esc(p.pn)}"><div class="inner">
-    <div class="hero-top"><div class="hero-id">${isPrio(p.post)?`<span class="prio-ribbon">⏱ ${esc(t('prio'))}：${esc(trPlain(p,'post'))}</span>`:''}<div class="h-label">${esc(t('pn_label'))}</div><div class="pn">${esc(p.pn)}</div><div class="pname">${esc(p.name)}</div></div>${m3?m3dBox(p,m3):''}</div>
-    ${gaugePanel(p)}
-    <div class="panel hand h-${esc(hand)}"><span class="hk">${esc(t('hand'))}</span>${hand==='勝手反対'?'⚠ ':''}${esc(tv(hand))}</div>
-    ${weldPanel(p)}
-    ${p.post?(isPrio(p.post)?`<div class="panel postrow prio"><span class="hk">${esc(t('post'))}</span><span class="prio-tag">⏱ ${esc(t('prio'))}</span>
-        <span style="margin-left:auto;text-align:right"><span class="ppv">${esc(trPlain(p,'post'))}</span><div class="prio-note">${esc(t('prio_note'))}</div></span></div>`
-      :`<div class="panel postrow"><span class="hk">${esc(t('post'))}</span><span class="ppv">${esc(trPlain(p,'post'))}</span></div>`):''}
-    <div class="chips">${ynChip(t('atoake'),p.atoake)}${ynChip(t('supply'),p.supply)}${ynChip(t('machining'),p.machining)}
-      <div class="panel chip ${tapC}"><div class="k">${esc(t('tap'))}</div><div class="v ${!p.tap||p.tap==='未確認'?'dim':''}">${esc(tv(p.tap||'未確認'))}</div></div>
-      <div class="panel chip ${badN?'ng':''}"><div class="k">${esc(t('bad'))}</div><div class="v ${badN?'':'dim'}">${badN?badN+' '+esc(t('cnt')):esc(t('none'))}</div></div></div>
-    ${p.note&&!longNote?`<div class="hero-caution">${tr(p,'note')}</div>`:''}
+  const hand=p.hand||'未確認', m3=model3dOf(p.pn), ws=weldsOf(p);
+  const warn=[], rest=[], unk=[];
+  const yn=(k,v)=>{if(v==='有')warn.push(`<div class="wc on">● ${esc(k)} ${esc(tv('有'))}</div>`);else if(v==='無')rest.push(`${esc(k)} <b>${esc(tv('無'))}</b>`);else unk.push(esc(k))};
+  if(badN)warn.push(`<div class="wc ng">✕ ${esc(t('bad'))} ${badN} ${esc(t('cnt'))}</div>`);else rest.push(`${esc(t('bad'))} <b>${esc(t('none'))}</b>`);
+  if(p.tap==='不可')warn.push(`<div class="wc ng">✕ ${esc(t('tap'))} ${esc(tv('不可'))}</div>`);
+  else if(p.tap==='一部可')warn.push(`<div class="wc wa">△ ${esc(t('tap'))} ${esc(tv('一部可'))}</div>`);
+  else if(p.tap==='可')rest.push(`${esc(t('tap'))} <b>${esc(tv('可'))}</b>`);else unk.push(esc(t('tap')));
+  if(p.post)warn.push(isPrio(p.post)?`<div class="wc po prio"><small>${esc(t('post'))}</small>${esc(trPlain(p,'post'))} <span class="prio-tag">⏱ ${esc(t('prio'))}</span></div>`
+    :`<div class="wc po"><small>${esc(t('post'))}</small>${esc(trPlain(p,'post'))}</div>`);
+  yn(t('atoake'),p.atoake);yn(t('supply'),p.supply);yn(t('machining'),p.machining);
+  const noteTxt=p.note&&!longNote?`<div class="tx">${tr(p,'note')}</div>`:'';
+  if(noteTxt||nCheck)warn.push(`<div class="wc nt"><div><small>⚠ ${esc(t('caution'))}${nCheck?` ・ ${esc(t('swipe_n').replace('{n}',nCheck))}`:''}</small>${noteTxt}</div></div>`);
+  let gauge='';
+  if(p.gauge==='有')gauge=gaugePanel(p);else if(p.gauge==='無')rest.unshift(`${esc(t('gauge'))} <b>${esc(tv('無'))}</b>`);else unk.unshift(esc(t('gauge')));
+  const W=heroWeldRows(ws);
+  return `<section class="card c-hero ca${m3?' has3d':''}" data-pn="${esc(p.pn)}"><div class="inner">
+    <div class="hero-top"><div class="hero-id">${isPrio(p.post)?`<span class="prio-ribbon">⏱ ${esc(t('prio'))}：${esc(trPlain(p,'post'))}</span>`:''}
+      <div class="pnrow"><div class="pn">${esc(p.pn)}</div><div class="pname">${esc(p.name)}</div></div>
+      <div class="keys"><div class="panel hand h-${esc(hand)}"><span class="hk">${esc(t('hand'))}</span>${hand==='勝手反対'?'⚠ ':''}${esc(tv(hand))}</div></div></div>${m3?m3dBox(p,m3):''}</div>
+    ${gauge}
+    <div class="asec">${esc(t('wcond'))}${W.head}</div>
+    ${ws.length?`<div class="awelds">${W.rows}</div>`:`<div class="panel aw none"><span class="dim">${esc(t('v_未確認'))}</span></div>`}
+    ${warn.length?`<div class="asec">${esc(t('care'))}</div><div class="awarn">${warn.join('')}</div>`:''}
+    ${rest.length||unk.length?`<div class="arest">${rest.join('　・　')}${unk.length?`${rest.length?'　／　':''}${esc(tv('未確認'))}：${unk.join('、')}`:''}</div>`:''}
     </div><div class="swipe-hint">︿ ${nCheck?esc(t('swipe_n').replace('{n}',nCheck)):esc(t('swipe'))}</div>
     <div class="corner">${esc(p.cust)}<br>${esc(t('updated'))} ${esc(p.updated)} ${esc(p.by)}</div></section>`;
 }
