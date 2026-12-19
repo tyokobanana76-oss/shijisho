@@ -1083,7 +1083,10 @@ const GNOTE_TYPE='ゲージ説明'; // 記録の種類「ゲージ説明」の�
 function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type!==ORDER_TYPE&&r.type!==GNOTE_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
 function orderRecs(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
 function gnoteOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===GNOTE_TYPE&&String(r.body||'').trim()).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))[0]||null}
-function orderKeysOf(pn){for(const r of orderRecs(pn)){const m=parseMedia(r.media).find(x=>x.k==='order');if(m&&Array.isArray(m.keys))return m.keys}return null}
+function orderKeysOf(pn){for(const r of orderRecs(pn)){const m=parseMedia(r.media).find(x=>x.k==='order');if(m&&Array.isArray(m.keys))return m}return null}
+/* ページの「中身の目印」。記録が消されて入れ直されると id（key）は変わるので、写真のファイル（fp）と、種類・文・写真の何枚目か（ft）で元の位置を探す */
+function fpOf(x){return x.m?'m:'+(x.m.id||x.m.name||''):x.key}
+function ftOf(x){return x.r&&(x.m||x.kind==='ct'||x.kind==='bt')?'t:'+x.r.type+'|'+String(x.r.body||'').trim()+'|'+(x.m?String(x.key).split('#').pop():''):x.key}
 const tagHtml=(type,extra='')=>`<span class="tag t-${esc(type)}">${type==='注意点'?'⚠ ':type==='不良'?'✕ ':''}${esc(tv(type))}</span>${extra}`;
 /* トップと確認完了のあいだのページ。key は品番の中で変わらない名前（記録のid＋写真の番号など） */
 function pagesFor(p){
@@ -1106,10 +1109,17 @@ function pagesFor(p){
   return {items,badN:bad.length,longNote,nCheck};
 }
 /* 保存した順番に並べる。保存の後で増えたページは、元の並びで1つ前にあるページのすぐ後ろに入れる */
-function applyOrder(items,keys){
+function applyOrder(items,ord){
+  const keys=Array.isArray(ord)?ord:(ord&&ord.keys);
   if(!keys||!keys.length)return items.slice();
-  const pos=new Map(keys.map((k,i)=>[k,i])), out=items.filter(x=>pos.has(x.key)).sort((a,b)=>pos.get(a.key)-pos.get(b.key));
-  items.forEach((x,i)=>{if(pos.has(x.key))return;const prev=i>0?out.indexOf(items[i-1]):-1;out.splice(prev+1,0,x)});
+  const pos=new Map(keys.map((k,i)=>[k,i])), have=new Set(items.map(x=>x.key)), at=new Map();
+  items.forEach(x=>{if(pos.has(x.key))at.set(x,pos.get(x.key))});
+  // 入れ直されて id が変わったページは、保存した時の目印（写真のファイル → 文）で元の位置を見つける。空いている位置だけ使う
+  [['fps',fpOf],['fts',ftOf]].forEach(([n,f])=>{const a=ord&&!Array.isArray(ord)&&Array.isArray(ord[n])?ord[n]:null;if(!a)return;
+    const used=new Set(at.values()),free=new Map();a.forEach((v,i)=>{if(v&&!have.has(keys[i])&&!used.has(i)&&!free.has(v))free.set(v,i)});
+    items.forEach(x=>{if(at.has(x))return;const i=free.get(f(x));if(i!==undefined){at.set(x,i);free.delete(f(x))}})});
+  const out=items.filter(x=>at.has(x)).sort((a,b)=>at.get(a)-at.get(b));
+  items.forEach((x,i)=>{if(at.has(x))return;const prev=i>0?out.indexOf(items[i-1]):-1;out.splice(prev+1,0,x)});
   return out;
 }
 function cardsFor(p){
@@ -1969,7 +1979,7 @@ async function saveOrd(){
   const p=curProduct();if(!p){closeSheet('ordDlg');return}
   const old=orderRecs(p.pn).map(r=>r.id), isDefault=ordKeys.join('\n')===ordDefault.join('\n');
   if(!isDefault){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:ORDER_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([{k:'order',keys:ordKeys}]),by:me()}})))return}
+    if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:ORDER_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([{k:'order',keys:ordKeys,fps:ordKeys.map(k=>{const x=ordItems.find(y=>y.key===k);return x?fpOf(x):''}),fts:ordKeys.map(k=>{const x=ordItems.find(y=>y.key===k);return x?ftOf(x):''})}]),by:me()}})))return}
   for(const id of old)if(!(await send({action:'deleteRecord',id})))break; // 消せなくても、新しい方が使われる
   closeSheet('ordDlg');curPn=p.pn;afterLoad();toast(t('ord_saved'));
 }
