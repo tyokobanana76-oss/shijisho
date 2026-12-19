@@ -275,7 +275,10 @@ body.bare .ry-stamp{opacity:0}
 .rybox .hint{opacity:.7}
 @media (max-width:600px){.rybox .ry-f{grid-template-columns:1fr}}
 .ry-what{font-size:15px;opacity:.75;white-space:pre-wrap;max-height:7.5em;overflow:hidden;margin-top:6px;padding:10px 12px;border-radius:12px;background:#0b0f1a}
-.hist-row .ryb{flex:none;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:900;background:#3a2a06;border:1px solid #f5c542;color:#ffe08a;margin-right:6px}
+/* 了承を付けるボタン（押すと了承日・設計者を入れる画面が開く）。了承済みの印と間違えないよう、金色にせず目立たない色にする */
+.hist-row .ryb{flex:none;min-height:40px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:700;background:transparent;border:1px dashed #5b6472;color:#9aa3b2;margin-right:6px}
+/* 了承済みの記録だけ金色で「🏅 了承済み」（押すと了承日・設計者を直せる） */
+.hist-row .ryb.on{background:#3a2a06;border:1px solid #f5c542;color:#ffe08a;font-weight:900}
 /* 立体図（AIの参考図）：トップのカードで指で回せる */
 .m3-wrap{flex:none;width:min(42%,320px);display:flex;flex-direction:column;gap:6px}
 .m3-box{position:relative;height:170px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1c2535,#0d121b);border:1px solid rgba(255,255,255,.12);touch-action:none}
@@ -952,11 +955,11 @@ const RY_STAMP={ja:'お客様了承済み',id:'Sudah disetujui pelanggan',vi:'Đ
 /* 手で記録を入れる時、訳の欄に書いてあれば、訳の文の最後にもこの形で了承を足す（{d}=日付、{by}=設計者） */
 const RY_TR={vi:'(Khách hàng đã chấp thuận ngày {d}, người thiết kế: {by})',id:'(Sudah disetujui pelanggan tanggal {d}, desainer: {by})'};
 Object.assign(T.ja,{ry_chk:'お客様了承済み',ry_chk2:'お客様の了承を得た内容です',ry_d:'了承日',ry_by2:'設計者の名前',ry_by_ph:'例：山田様',
-  ry_hint:'了承日と設計者の名前を入れると、このページに「お客様了承済み」の印が出ます',ry_need:'了承日と設計者の名前を入れてください',ry_btn:'🏅 了承',ry_edit_t:'お客様了承済みにする'});
+  ry_hint:'了承日と設計者の名前を入れると、このページに「お客様了承済み」の印が出ます',ry_need:'了承日と設計者の名前を入れてください',ry_btn:'＋ 了承を付ける',ry_btn_on:'🏅 了承済み',ry_edit_t:'お客様了承済みにする'});
 Object.assign(T.vi,{ry_chk:'Khách hàng đã chấp thuận',ry_chk2:'Nội dung đã được khách hàng chấp thuận',ry_d:'Ngày chấp thuận',ry_by2:'Tên người thiết kế',ry_by_ph:'VD: 山田様',
-  ry_hint:'Nhập ngày và tên người thiết kế thì trang này sẽ có dấu「お客様了承済み」',ry_need:'Hãy nhập ngày và tên người thiết kế',ry_btn:'🏅 Chấp thuận',ry_edit_t:'Đánh dấu khách hàng đã chấp thuận'});
+  ry_hint:'Nhập ngày và tên người thiết kế thì trang này sẽ có dấu「お客様了承済み」',ry_need:'Hãy nhập ngày và tên người thiết kế',ry_btn:'＋ Thêm chấp thuận',ry_btn_on:'🏅 Đã chấp thuận',ry_edit_t:'Đánh dấu khách hàng đã chấp thuận'});
 Object.assign(T.id,{ry_chk:'Sudah disetujui pelanggan',ry_chk2:'Isi ini sudah disetujui pelanggan',ry_d:'Tanggal setuju',ry_by2:'Nama desainer',ry_by_ph:'Contoh: 山田様',
-  ry_hint:'Jika tanggal dan nama desainer diisi, halaman ini diberi tanda「お客様了承済み」',ry_need:'Isi tanggal dan nama desainer',ry_btn:'🏅 Disetujui',ry_edit_t:'Tandai sudah disetujui pelanggan'});
+  ry_hint:'Jika tanggal dan nama desainer diisi, halaman ini diberi tanda「お客様了承済み」',ry_need:'Isi tanggal dan nama desainer',ry_btn:'＋ Tandai disetujui',ry_btn_on:'🏅 Sudah disetujui',ry_edit_t:'Tandai sudah disetujui pelanggan'});
 Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
   ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
@@ -1648,7 +1651,7 @@ function mediaCard(p,r,m,title){
   return `<section class="card c-media${ra?' ry-on':''}" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
     <div class="chip-pn">${esc(p.pn)}</div><div class="card-btns">${(()=>{const ix=parseMedia(r.media).findIndex(x=>(x.id||x.local)===(m.id||m.local));
       return m.k==='p'?`<button class="expand" onclick="event.stopPropagation();editMedia('${esc(r.id)}',${ix})">✎ ${esc(t('edit_ann'))}</button>`
-        :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}${r.type!=='不良'?`<button class="expand" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t('ry_btn'))}</button>`:''}</div>${ryStamp(ra)}
+        :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}${r.type!=='不良'?`<button class="expand" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t(ra?'ry_btn_on':'ry_btn'))}</button>`:''}</div>${ryStamp(ra)}
     <div class="media-cap"><div class="ttl">${title?title:`<span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>`}</div>${pinNotes(m)}${vidNotes(m)}
       ${r.cond||r.machine?`<div class="txt"><b>${esc([r.cond,r.machine].filter(Boolean).join('  ·  '))}</b></div>`:''}
       ${r.body?`<div class="txt">${esc(trPlain(r,'body'))}</div>`:''}
@@ -1675,7 +1678,7 @@ function histCard(p,recs){
     <div class="big-label" style="font-size:24px">≡ ${esc(t('hist'))}</div>
     ${recs.slice(0,7).map(r=>`<div class="hist-row"><span class="tag t-${esc(r.type)}">${esc(tv(r.type))}</span>
       <div style="flex:1;min-width:0"><div>${esc([r.cond,r.machine].filter(Boolean).join(' · '))} ${esc(trPlain(r,'body'))}</div><div class="d">${esc(r.date)} · ${esc(r.by)}${r.type===M3D_TYPE?' · 🧊':parseMedia(r.media).length?' · 📷'+parseMedia(r.media).length:''}</div></div>
-      ${r.type!=='不良'&&r.type!==M3D_TYPE?`<button class="ryb" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t('ry_btn'))}</button>`:''}<button class="x" onclick="event.stopPropagation();askDelete('${esc(r.id)}')">${esc(t('delete'))}</button></div>`).join('')}
+      ${r.type!=='不良'&&r.type!==M3D_TYPE?(ra=>`<button class="ryb${ra?' on':''}" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t(ra?'ry_btn_on':'ry_btn'))}</button>`)(ryPageOf(p,r)):''}<button class="x" onclick="event.stopPropagation();askDelete('${esc(r.id)}')">${esc(t('delete'))}</button></div>`).join('')}
     </div></section>`;
 }
 /* 最初の画面：仕事を始める前に CAD用バーコードをスキャン */
