@@ -1073,6 +1073,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.querySelector('.overlay:not(.hidden)')||document.getElementById('ryFx'))return;
   refreshQuiet()});
 function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn);
+  if(curPn&&bg3){const m3=model3dOf(curPn);if(!m3)bg3dEnd();else if((m3.m.id||'')!==bg3.mid)bg3dIntro(curPn)} // 後ろで回す立体図も、新しく届いたデータの立体図に合わせる（古い控えのデータで開いた時）
   if(curPn){const pn=curPn;setTimeout(()=>ryMaybe(pn),400)}} // 開いている品番に新しく了承が入っていたら演出
 async function post(payload){const d=await(await fetch(gasU(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
   if(gasMoved(d)){setTimeout(()=>location.reload(),2500);throw new Error('データの置き場が引っ越しました。開き直すので、もう一度保存してください')}
@@ -1904,9 +1905,10 @@ async function bg3dIntro(pn){
   try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
   bg3dEnd();const t0=Date.now();
   const host=document.createElement('div');host.className='m3bg';
-  const b=bg3={host,raf:0,tm:0,stop:()=>{if(bg3===b)bg3dEnd()}};
+  const b=bg3={host,raf:0,tm:0,mid:m3.m.id||'',stop:()=>{if(bg3===b)bg3dEnd()}};
   let data;try{[,data]=await Promise.all([loadThree(),loadModel(m3.m)])}catch(e){if(bg3===b)bg3=null;return}
   if(bg3!==b||curPn!==pn||Date.now()-t0>4000){if(bg3===b)bg3=null;return} // 読み込みに時間がかかった時は出さない
+  {const now=model3dOf(pn);if(!now||(now.m.id||'')!==b.mid){bg3=null;if(now)bg3dIntro(pn);return}} // 読み込み中に新しい立体図が届いていたら、そちらで出し直す
   const fx=document.getElementById('ryFx');
   if(fx&&!fx.classList.contains('out')){const bgd=fx.querySelector('.ry-bg');bgd?bgd.after(host):fx.prepend(host)}
   else{host.classList.add('solo');document.body.appendChild(host);b.tm=setTimeout(b.stop,3500);addEventListener('pointerdown',b.stop,true)}
