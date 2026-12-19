@@ -558,11 +558,21 @@ body.clean .c-media .card-btns{opacity:0;pointer-events:none}
   padding:14px 14px 10px;font-family:ui-monospace,"SF Mono",Menlo,monospace;color:#cffafe}
 #holo.on .holo-frame{animation:hopen .5s cubic-bezier(.2,.9,.2,1) both}
 @keyframes hopen{0%{clip-path:inset(49.5% 0 49.5% 0)}40%{clip-path:inset(49.5% 0 49.5% 0)}100%{clip-path:inset(0 0 0 0)}}
-/* 閉じるとき：タップは真ん中の線にしぼんで消える、スワイプはその向きに飛んでいく */
+/* 閉じるとき：タップは真ん中の線にしぼんで消える、スワイプは昔のブラウン管テレビの電源を切ったように消える */
 #holo.off{animation:hbgout .3s ease-in both;pointer-events:none} @keyframes hbgout{to{opacity:0}}
 #holo.off.tap .holo-frame{animation:hclose .28s cubic-bezier(.6,0,.8,.4) both}
 @keyframes hclose{0%{clip-path:inset(0 0 0 0)}60%{clip-path:inset(49.5% 0 49.5% 0);transform:scaleX(1)}100%{clip-path:inset(49.5% 0 49.5% 0);transform:scaleX(0)}}
-#holo.off.fly .holo-frame{transition:transform .26s cubic-bezier(.5,0,.9,.5),opacity .26s;opacity:0}
+/* テレビOFF：白く光る→縦につぶれて白い横線→横に縮んで光の点→消える（撫でた位置から） */
+#holo.off.tv{animation:hbgout .3s .28s ease-in both}
+#holo.off.tv .holo-frame{animation:htvoff .56s linear both;transform-origin:50% 50%}
+#holo.off.tv .holo-frame::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;animation:htvglow .56s linear both}
+@keyframes htvoff{
+  0%{transform:translate(var(--tx,0),var(--ty,0)) scale(1,1);animation-timing-function:cubic-bezier(.7,0,1,.6)}
+  38%{transform:translate(var(--tx,0),var(--ty,0)) scale(1.04,.008)}
+  52%{transform:translate(var(--tx,0),var(--ty,0)) scale(1.04,.008);animation-timing-function:cubic-bezier(.6,0,1,.4)}
+  78%{transform:translate(var(--tx,0),var(--ty,0)) scale(.012,.012);opacity:1}
+  100%{transform:translate(var(--tx,0),var(--ty,0)) scale(0,0);opacity:0}}
+@keyframes htvglow{0%{opacity:0;box-shadow:none}25%{opacity:.85}38%,100%{opacity:1;box-shadow:0 0 30px 8px #fff,0 0 70px 20px rgba(0,229,255,.7)}}
 .holo-frame .cn{position:absolute;width:22px;height:22px;border:3px solid var(--c);filter:drop-shadow(0 0 6px var(--c))}
 .cn.tl{left:-4px;top:-4px;border-right:0;border-bottom:0}.cn.tr{right:-4px;top:-4px;border-left:0;border-bottom:0}
 .cn.bl{left:-4px;bottom:-4px;border-right:0;border-top:0}.cn.br{right:-4px;bottom:-4px;border-left:0;border-top:0}
@@ -1308,7 +1318,7 @@ function rySound(sc){
 let uiLast=0;
 function uiSE(k){
   const a=ryCtx();if(!a)return;const now=Date.now();if(k==='shu'&&now-uiLast<140)return;uiLast=now;
-  const go=()=>{try{const t=a.currentTime+.01;(k==='hyuin'?uiHyuin:k==='pyu'?uiPyu:uiShu)(a,t)}catch(e){}};
+  const go=()=>{try{const t=a.currentTime+.01;(k==='hyuin'?uiHyuin:k==='pyu'?uiPyu:k==='putsun'?uiPutsun:uiShu)(a,t)}catch(e){}};
   if(a.state!=='running'){a.resume().then(()=>{if(Date.now()-now<300)go()}).catch(()=>{});return}
   go();
 }
@@ -1332,6 +1342,18 @@ function uiPyu(a,t){ // 閉じる「ピューン」：ヒュイーンの逆。�
   const s=ryNoise(a,.3),f=a.createBiquadFilter(),ng=a.createGain();f.type='bandpass';f.Q.value=1.5; // 風が吸い込まれる音
   f.frequency.setValueAtTime(6000,t);f.frequency.exponentialRampToValueAtTime(900,t+.28);
   ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.3,t+.04);ng.gain.exponentialRampToValueAtTime(.0001,t+.28);s.connect(f);f.connect(ng);ng.connect(a._out);s.start(t);s.stop(t+.3);
+}
+function uiPutsun(a,t){ // テレビが切れる「プツン」：ブツッという小さな音→キーンが下がって消える→残りのジジッ
+  const s=ryNoise(a,.06),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=2200;f.Q.value=.9; // ブツッ
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(a._out);s.start(t);s.stop(t+.06);
+  ryTone(a,t,110,.12,'sine',.35,45); // 低いボンッ
+  const o=a.createOscillator(),og=a.createGain();o.type='sine'; // キーン↓（線になって点になるあいだ）
+  o.frequency.setValueAtTime(3200,t+.02);o.frequency.exponentialRampToValueAtTime(380,t+.5);
+  og.gain.setValueAtTime(.0001,t+.02);og.gain.exponentialRampToValueAtTime(.09,t+.06);og.gain.setValueAtTime(.09,t+.3);og.gain.exponentialRampToValueAtTime(.0001,t+.55);
+  o.connect(og);og.connect(a._out);og.connect(ryRev(a));o.start(t+.02);o.stop(t+.57);
+  const z=ryNoise(a,.4),hp=a.createBiquadFilter(),zg=a.createGain();hp.type='highpass';hp.frequency.value=4000; // 残りのジジッ
+  zg.gain.setValueAtTime(.0001,t+.05);zg.gain.exponentialRampToValueAtTime(.07,t+.1);zg.gain.exponentialRampToValueAtTime(.0001,t+.45);
+  z.connect(hp);hp.connect(zg);zg.connect(a._out);z.start(t+.05);z.stop(t+.45);
 }
 function uiShu(a,t){ // 短い風切り音
   const s=ryNoise(a,.2),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=2;
@@ -1580,15 +1602,15 @@ function openHolo(n,text,src,note){holo._g=null;
   </div>`;
   holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');uiSE('hyuin');
 }
-function closeHolo(){clearTimeout(holo._tm);holo._g=null;holo.classList.remove('off','tap','fly');holo.classList.add('hidden');holo.innerHTML=''}
+function closeHolo(){clearTimeout(holo._tm);holo._g=null;holo.classList.remove('off','tap','fly','tv');holo.classList.add('hidden');holo.innerHTML=''}
 /* 写真のウィンドウを閉じる：外をタップ（tap）でもスワイプ（dx,dy）でも「ピューン」と鳴らして閉じる */
 function holoAway(dx,dy){
   if(holo.classList.contains('hidden')||holo.classList.contains('off'))return;
   const f=holo.querySelector('.holo-frame');holo.classList.remove('on');
-  if(dx===undefined){holo.classList.add('off','tap')}
-  else{const L=Math.hypot(dx,dy)||1,k=Math.max(innerWidth,innerHeight)*1.2/L;holo.classList.add('off','fly');
-    if(f)f.style.transform=`translate(${dx*k}px,${dy*k}px) rotate(${dx/L*12}deg)`}
-  uiSE('pyu');holo._tm=setTimeout(closeHolo,300);
+  if(dx===undefined){holo.classList.add('off','tap');uiSE('pyu');holo._tm=setTimeout(closeHolo,300);return}
+  // 撫でて閉じる：指で動かした所で、昔のテレビの電源を切ったように「プツン」と消える（傾きは戻す）
+  if(f){f.style.transition='none';f.style.transform='';f.style.setProperty('--tx',dx+'px');f.style.setProperty('--ty',dy+'px')}
+  holo.classList.add('off','tv');uiSE('putsun');holo._tm=setTimeout(closeHolo,620);
 }
 (()=>{let x0,y0,t0,on=false,ax='';const fr=()=>holo.querySelector('.holo-frame'),gim=()=>document.getElementById('gMain');
   // ゲージ写真が2枚以上の時：横にスワイプ＝写真を送る（左→次、右→前）、縦にスワイプ・外タップ＝閉じる
