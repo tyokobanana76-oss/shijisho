@@ -604,6 +604,12 @@ body.clean .c-media .card-btns{opacity:0;pointer-events:none}
 .ann-item .ref img{width:100%;height:100%;object-fit:cover}
 .ann-item .ref.has{border:2px solid #00e5ff;box-shadow:0 0 10px rgba(0,229,255,.5)}
 .ann-item .ref input{display:none}
+.morebox{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center}
+.morebox .mth{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #00e5ff}
+.morebox .mth img{width:100%;height:100%;object-fit:cover}
+.morebox .mth button{position:absolute;right:0;top:0;width:20px;height:20px;border:0;border-radius:0 0 0 8px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:0;cursor:pointer}
+.morebox .addmore{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border-radius:10px;border:2px dashed #374151;color:#9ca3af;font-size:13px;cursor:pointer}
+.morebox .addmore input{display:none}
 #annDlg .pin{pointer-events:none} #annDlg .pin .hit{display:none} #annDlg .pin .num{opacity:1}
 #annDlg .pin .ring,#annDlg .pin .num{pointer-events:auto;cursor:grab;touch-action:none} #annDlg .pin.moving .ring{transform:scale(1.4)}
 .ann-item .pos{display:flex;gap:6px;align-items:center;font-size:13px;color:#9ca3af;margin-top:6px}
@@ -1542,10 +1548,13 @@ document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IM
   if(n===0){el.dataset.retry=1;el.src=`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;return}
   if(n===1){el.dataset.retry=2;gasImg(id).then(u=>{el.src=u}).catch(()=>{})}},true);
 const refSrc=pn=>pn._refUrl||(pn.ref&&(pn.ref.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(pn.ref.id)}&sz=w1600`))||'';
+// 1つのピンに見本写真を2枚以上：1枚目は pin.ref、2枚目からは pin.more=[{id,w,h,name}]（古いアプリでは1枚目だけ出る）
+const moreSrc=x=>x._url||x.local||(x.id?`https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w1600`:'');
+const refSrcs=pn=>{const a=refSrc(pn);return a?[a,...(pn.more||[]).map(moreSrc).filter(Boolean)]:[]};
 function annotatedFrame(m,src,editable=false){
   const w=m.w||1000,h=m.h||750;
   const strokes=(m.strokes||[]).map(s=>`<polyline points="${s.map(p=>(p[0]*w).toFixed(1)+','+(p[1]*h).toFixed(1)).join(' ')}" fill="none" stroke="#ff3b30" stroke-opacity=".8" stroke-width="${(Math.max(w,h)/320).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-  const pins=(m.pins||[]).map((pn,i)=>`<button class="pin ${pn.x>.8?'l':''} ${pn.y<.12?'d':''}" style="left:${pn.x*100}%;top:${pn.y*100}%" onclick="event.stopPropagation();togglePin(this)" data-i="${i}" data-text="${esc(pinText(pn))}" ${pn.ref||pn._refUrl?`data-ref="${esc(refSrc(pn))}" data-note="${esc(refNote(pn))}"`:''}><span class="ring"></span><span class="lead"></span><span class="num">${i+1}${pn.ref||pn._refUrl?'<i class="camdot"></i>':''}</span><span class="hit"></span>${!editable&&pinText(pn)?`<span class="bubble">${esc(pinText(pn))}</span>`:''}</button>`).join('');
+  const pins=(m.pins||[]).map((pn,i)=>`<button class="pin ${pn.x>.8?'l':''} ${pn.y<.12?'d':''}" style="left:${pn.x*100}%;top:${pn.y*100}%" onclick="event.stopPropagation();togglePin(this)" data-i="${i}" data-text="${esc(pinText(pn))}" ${pn.ref||pn._refUrl?`data-ref="${esc(refSrc(pn))}" data-refs="${esc(JSON.stringify(refSrcs(pn)))}" data-note="${esc(refNote(pn))}"`:''}><span class="ring"></span><span class="lead"></span><span class="num">${i+1}${pn.ref||pn._refUrl?'<i class="camdot"></i>':''}</span><span class="hit"></span>${!editable&&pinText(pn)?`<span class="bubble">${esc(pinText(pn))}</span>`:''}</button>`).join('');
   return `<div class="frame" data-w="${w}" data-h="${h}"><img src="${esc(src)}" alt="" onload="frameLoaded(this)"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${strokes}</svg>${pins}</div>`;
 }
 function frameLoaded(img){const f=img.parentElement;if(!f.dataset.real){f.dataset.real=1;if(img.naturalWidth){const r=img.naturalHeight/img.naturalWidth,h0=+f.dataset.h/+f.dataset.w;if(Math.abs(r-h0)>.02){f.dataset.h=Math.round(+f.dataset.w*r);f.querySelector('svg').setAttribute('viewBox',`0 0 ${f.dataset.w} ${f.dataset.h}`)}}}fitFrame(f)}
@@ -1569,7 +1578,7 @@ function cardTap(e){
 function eyeHint(){const h=document.getElementById('eyeHint');h.textContent=t('hint_next');h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1400)}
 function togglePin(b){
   if(b.closest('#annDlg'))return;
-  if(b.dataset.ref){closeBubbles();const eb=b.closest('.card')&&b.closest('.card').querySelector('.card-btns .expand');holoEdit=eb?{eb,i:+b.dataset.i}:null;openHolo(+b.dataset.i+1,b.dataset.text,b.dataset.ref,b.dataset.note);return}
+  if(b.dataset.ref){closeBubbles();const eb=b.closest('.card')&&b.closest('.card').querySelector('.card-btns .expand');holoEdit=eb?{eb,i:+b.dataset.i}:null;let rs=b.dataset.ref;try{if(b.dataset.refs)rs=JSON.parse(b.dataset.refs)}catch(e){}openHolo(+b.dataset.i+1,b.dataset.text,rs,b.dataset.note);return}
   const o=b.classList.contains('open');b.closest('.frame').querySelectorAll('.pin.open').forEach(x=>x.classList.remove('open'));if(!o&&b.querySelector('.bubble')){b.classList.add('open');placeBubble(b)}}
 // 吹き出しを見える範囲に収める：左右は画面の端から12px、右のボタン列（#rail）に重なるならその手前まで。上下ははみ出す側の反対へ返す
 function placeBubble(pin){
@@ -1588,19 +1597,22 @@ function placeBubble(pin){
   let dx=0;if(r.left<M)dx=M-r.left;else if(r.right>R)dx=R-r.right;
   if(dx)bb.style.transform=`translateX(calc(-50% + ${Math.round(dx)}px))`;
 }
-const pinNotes=m=>(m.pins||[]).some(pinText)?`<div class="pin-notes">${m.pins.map((pn,i)=>pinText(pn)?`<div><b>${i+1}</b>${esc(pinText(pn))}${pn.ref?' <span class="hasref">📷 '+esc(t('ref'))+'</span>':''}</div>`:'').join('')}</div>`:'';
+const pinNotes=m=>(m.pins||[]).some(pinText)?`<div class="pin-notes">${m.pins.map((pn,i)=>pinText(pn)?`<div><b>${i+1}</b>${esc(pinText(pn))}${pn.ref?' <span class="hasref">📷 '+esc(t('ref'))+((pn.more||[]).length?' ×'+(1+pn.more.length):'')+'</span>':''}</div>`:'').join('')}</div>`:'';
 /* 見本写真：SF風のホログラムパネルで出す */
 let holoEdit=null; // 写真の窓の「✎ 説明を書く」：その写真の書き込み編集を開いて、そのピンの説明欄へ
 function holoNoteEdit(){const h=holoEdit;if(!h)return;closeHolo();h.eb.click();
   setTimeout(()=>{const ta=annList.querySelector(`textarea.rn[data-i="${h.i}"]:not([data-l])`);if(ta){ta.scrollIntoView({block:'center'});ta.focus()}},60)}
 function openHolo(n,text,src,note){holo._g=null;
+  const ss=(Array.isArray(src)?src:[src]).filter(Boolean),k=ss.length;src=ss[0]||'';
   holo.innerHTML=`<div class="holo-frame" onclick="event.stopPropagation()">
     <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
-    <div class="holo-head"><span class="hn">${String(n).padStart(2,'0')}</span><span class="ht">${esc(t('ref'))} / REFERENCE</span><span class="hb">● LIVE</span>${holoEdit?`<button class="holo-edit" onclick="holoNoteEdit()">${esc(t('edit_note'))}</button>`:''}</div>
-    <div class="holo-img"><img src="${esc(src)}" alt=""></div>
+    <div class="holo-head"><span class="hn">${String(n).padStart(2,'0')}</span><span class="ht">${esc(t('ref'))} / REFERENCE</span><span class="hb">${k>1?'1 / '+k:'● LIVE'}</span>${holoEdit?`<button class="holo-edit" onclick="holoNoteEdit()">${esc(t('edit_note'))}</button>`:''}</div>
+    <div class="holo-img"><img ${k>1?'id="gMain" ':''}src="${esc(src)}" alt="">${k>1?`<button class="gnav l" onclick="gStep(-1)" aria-label="prev">‹</button><button class="gnav r" onclick="gStep(1)" aria-label="next">›</button><div class="gdots">${ss.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="gcount">1 / ${k}</div>`:''}</div>
+    ${k>1?`<div class="gthumbs">${ss.map((x,i)=>`<button class="${i?'':'on'}" onclick="gGo(${i})"><img src="${esc(x)}"></button>`).join('')}</div>`:''}
     ${text?`<div class="holo-text"><b>${n}</b>${esc(text)}</div>`:''}${note?`<div class="holo-note">${esc(note)}</div>`:''}
-    <div class="holo-foot"><span>SHIJISHO // REF-${String(n).padStart(3,'0')}</span><span>${esc(t('tap_close'))}</span></div>
+    <div class="holo-foot"><span>${k>1?'‹ › '+esc(t('g_swipe')):'SHIJISHO // REF-'+String(n).padStart(3,'0')}</span><span>${esc(t('tap_close'))}</span></div>
   </div>`;
+  holo._g=k>1?{src:ss,i:0}:null;
   holo.classList.remove('hidden');holo.classList.remove('on');void holo.offsetWidth;holo.classList.add('on');uiSE('hyuin');
 }
 function closeHolo(){clearTimeout(holo._tm);holo._g=null;holo.classList.remove('off','tap','fly','tv');holo.classList.add('hidden');holo.innerHTML=''}
@@ -2344,9 +2356,10 @@ function renderAnn(){
   const m=ann.m;renderAnnStage();
   annList.innerHTML=m.pins.map((pn,i)=>`<div class="ann-item"><span class="n">${i+1}</span><div class="txt"><textarea data-i="${i}" placeholder="${esc(t('pin_ph'))}">${esc(pn.text||'')}</textarea>${trInputs(pn,i)}
     ${refSrc(pn)?`<div class="rnbox"><div class="rl">${esc(t('ref_note'))}</div><textarea class="rn" data-i="${i}" placeholder="${esc(t('ref_note_ph'))}">${esc(pn.note||'')}</textarea>${trInputs({text_vi:pn.note_vi,text_id:pn.note_id},i).replace(/<textarea /g,'<textarea class="rn" ')}</div>`:''}
+    ${refSrc(pn)?`<div class="morebox">${(pn.more||[]).map((x,k)=>`<span class="mth"><img src="${esc(moreSrc(x))}"><button type="button" title="この写真を外す" onclick="rmMore(${i},${k})">✕</button></span>`).join('')}<label class="addmore">＋📷 ${esc(t('g_add'))}<input type="file" accept="image/*" multiple onchange="pickMore(${i},this)"></label></div>`:''}
     <div class="pos">${esc(t('pos_x'))}<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="${i}" data-ax="x" value="${+(pn.x*100).toFixed(1)}">%　${esc(t('pos_y'))}<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="${i}" data-ax="y" value="${+(pn.y*100).toFixed(1)}">%</div></div>
     <label class="ref ${refSrc(pn)?'has':''}" title="${esc(t('ref'))}">${refSrc(pn)?`<img src="${esc(refSrc(pn))}">`:'📷'}<input type="file" accept="image/*" onchange="pickRef(${i},this)"></label>
-    ${refSrc(pn)?`<button class="rm" title="見本写真を外す" onclick="delete ann.m.pins[${i}].ref;delete ann.m.pins[${i}]._refUrl;delete ann.m.pins[${i}]._refFile;renderAnn()">🗑</button>`:''}
+    ${refSrc(pn)?`<button class="rm" title="見本写真を外す" onclick="rmRef(${i})">🗑</button>`:''}
     <button class="rm" onclick="annRemove(${i})">✕</button></div>`).join('')+`<div class="hint" style="margin-top:8px">${esc(t('ref_hint'))}</div>`;
   m.pins.forEach(keepOrig);m.pins.forEach(keepNote);
   annList.querySelectorAll('textarea[data-l]:not(.rn)').forEach(ta=>ta.oninput=()=>{m.pins[+ta.dataset.i]['text_'+ta.dataset.l]=ta.value});
@@ -2388,14 +2401,29 @@ function annUp(){if(pinMove){pinMove=null;renderAnnStage();return}if(!drawing)re
 function annUndo(){const a=annHist.pop();if(a==='pin')ann.m.pins.pop();else if(a==='stroke')ann.m.strokes.pop();else if(ann.m.strokes.length)ann.m.strokes.pop();else ann.m.pins.pop();renderAnn()}
 async function pickRef(i,input){const f=input.files[0];input.value='';if(!f)return;
   try{const s=await shrink(f);const p=ann.m.pins[i];p._refFile=s.blob;p._refUrl=URL.createObjectURL(s.blob);p._refW=s.w;p._refH=s.h;renderAnn()}catch(e){}}
+/* 2枚目からの見本写真（pin.more）：足す・外す。1枚目を外したら2枚目が1枚目になる */
+async function pickMore(i,input){const fs=[...input.files];input.value='';if(!fs.length)return;const p=ann.m.pins[i];p.more=p.more||[];
+  for(const f of fs){try{const s=await shrink(f);p.more.push({_file:s.blob,_url:URL.createObjectURL(s.blob),w:s.w,h:s.h})}catch(e){}}renderAnn()}
+function rmMore(i,k){const p=ann.m.pins[i];(p.more||[]).splice(k,1);if(p.more&&!p.more.length)delete p.more;renderAnn()}
+function rmRef(i){const p=ann.m.pins[i];delete p.ref;delete p._refUrl;delete p._refFile;
+  const x=p.more&&p.more.shift();if(p.more&&!p.more.length)delete p.more;
+  if(x){if(x._file){p._refFile=x._file;p._refUrl=x._url;p._refW=x.w;p._refH=x.h}else{const{_file,_url,...r}=x;p.ref=r}}
+  renderAnn()}
 /* 見本写真をアップロードして pin.ref にする（デモではこの端末の中だけ） */
 async function uploadRefs(pins,pn){
-  for(const p of pins){if(!p._refFile)continue;
+  for(const p of pins){
+    if(p._refFile){
     if(!GAS_URL){p.ref={local:p._refUrl,w:p._refW,h:p._refH}}
-    else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH,name}}}
+    else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH,name}}
+    delete p._refFile}
+    for(const x of (p.more||[])){if(!x._file)continue;
+      if(!GAS_URL){x.local=x._url}
+      else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(x._file)});x.id=d.id;x.name=name}
+      delete x._file}}
   busy(false);
 }
-const cleanPin=p=>Object.fromEntries(Object.entries(p).filter(([k])=>k[0]!=='_'));
+const cleanPin=p=>{const o=Object.fromEntries(Object.entries(p).filter(([k])=>k[0]!=='_'));
+  if(o.more){o.more=o.ref?o.more.filter(x=>x.id||x.local).map(x=>Object.fromEntries(Object.entries(x).filter(([k])=>k[0]!=='_'))):[];if(!o.more.length)delete o.more}return o};
 function keepNote(x){if(x._onote===undefined){x._onote=x.note||'';x._onotevi=x.note_vi||'';x._onoteid=x.note_id||''}}
 function fixNote(x){const txt=(x.note||'').trim(),changed=x._onote!==undefined&&x._onote!==txt;
   if(txt)x.note=txt;else delete x.note;
