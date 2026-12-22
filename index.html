@@ -437,9 +437,23 @@ body:has(#annDlg:not(.hidden)) #homeBtn,body:has(#vidDlg:not(.hidden)) #homeBtn{
 .ord-pn{font-size:14px;opacity:.7;margin-bottom:6px}
 .ord-fixed{margin:10px 0;padding:10px 14px;border-radius:12px;border:2px dashed #374151;font-size:14px;font-weight:700;opacity:.55}
 #ordList{display:flex;flex-direction:column;gap:8px}
-.ord-row{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 4px;border-radius:14px;background:#1f2937;position:relative;user-select:none;-webkit-user-select:none}
-.ord-row.drag{z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.6);background:#273449;outline:2px solid var(--accent)}
-.ord-row.moved{animation:ordflash .6s}
+.ord-row{border-radius:14px;background:#b91c1c;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.ord-c{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 4px;border-radius:14px;background:#1f2937;position:relative;z-index:1;transition:transform .2s}
+.ord-c.sw{transition:none}
+.ord-del{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;padding:0 22px;color:#fff;font-weight:900;font-size:17px}
+.ord-row.drag{z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.6);outline:2px solid var(--accent);overflow:visible}
+.ord-row.drag .ord-c{background:#273449}
+.ord-row.moved .ord-c{animation:ordflash .6s}
+.ord-hid-t{margin:18px 0 4px;font-weight:900;font-size:15px;color:#fca5a5}
+.ord-hid-h{font-size:12px;opacity:.6;margin-bottom:8px}
+#ordHid{display:flex;flex-direction:column;gap:6px}
+.ord-hrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;border:2px dashed #4b5563;opacity:.75}
+.ord-hrow .ord-x{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.6)}
+.ord-back{flex:none;padding:12px 14px;border-radius:12px;background:#1f2937;font-weight:900;font-size:15px;color:#bfdbfe}
+.ord-undo{position:sticky;bottom:10px;z-index:5;display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px 10px 16px;border-radius:14px;background:#111827;border:2px solid #f87171;box-shadow:0 8px 24px rgba(0,0,0,.6);font-weight:700;font-size:15px}
+.ord-undo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord-undo button{flex:none;padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;font-weight:900;font-size:15px}
+.ord-undo.hidden{display:none}
 @keyframes ordflash{from{background:rgba(255,106,26,.35)}to{background:#1f2937}}
 .ord-h{flex:none;width:44px;height:56px;display:grid;place-items:center;font-size:26px;opacity:.6;touch-action:none;cursor:grab}
 .ord-no{flex:none;width:26px;text-align:center;font-weight:900;font-size:16px;opacity:.7}
@@ -776,7 +790,9 @@ body.bare .c-media .vsub{opacity:0!important}
   <div class="ord-fixed">⤒ <span data-t="ord_first"></span></div>
   <div id="ordList"></div>
   <div class="ord-fixed">⤓ <span data-t="ord_last"></span></div>
+  <div id="ordHidWrap" class="hidden"><div class="ord-hid-t" id="ordHidT"></div><div class="ord-hid-h" data-t="ord_hid_h"></div><div id="ordHid"></div></div>
   <div class="row"><button type="button" class="b-sub" onclick="ordReset()" data-t="ord_reset"></button><button type="button" class="b-sub" onclick="closeSheet('ordDlg')" data-t="cancel"></button><button type="button" class="b-main" onclick="saveOrd()" data-t="save"></button></div>
+  <div id="ordUndoBar" class="ord-undo hidden"><span id="ordUndoTx"></span><button type="button" onclick="ordUndo()" data-t="ord_undo"></button></div>
 </div></div>
 
 <!-- 立体図を大きく見る -->
@@ -984,12 +1000,15 @@ Object.assign(T.vi,{ry_chk:'Khách hàng đã chấp thuận',ry_chk2:'Nội dun
   ry_hint:'Nhập ngày và tên người thiết kế thì trang này sẽ có dấu「お客様了承済み」',ry_need:'Hãy nhập ngày và tên người thiết kế',ry_btn:'＋ Thêm chấp thuận',ry_btn_on:'🏅 Đã chấp thuận',ry_edit_t:'Đánh dấu khách hàng đã chấp thuận'});
 Object.assign(T.id,{ry_chk:'Sudah disetujui pelanggan',ry_chk2:'Isi ini sudah disetujui pelanggan',ry_d:'Tanggal setuju',ry_by2:'Nama desainer',ry_by_ph:'Contoh: 山田様',
   ry_hint:'Jika tanggal dan nama desainer diisi, halaman ini diberi tanda「お客様了承済み」',ry_need:'Isi tanggal dan nama desainer',ry_btn:'＋ Tandai disetujui',ry_btn_on:'🏅 Sudah disetujui',ry_edit_t:'Tandai sudah disetujui pelanggan'});
-Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
+Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。左にスワイプすると、そのページを消せます。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
+  ord_del:'🗑 削除',ord_deleted:'「{s}」を消しました',ord_undo:'元に戻す',ord_hid:'🗑 消したページ（{n}）',ord_hid_h:'保存すると、スワイプに出なくなります。「戻す」を押すと戻せます。記録そのものは消えないので、記録の一覧には残ります',ord_back:'↩ 戻す',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
   ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
-Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi vuốt',ord_hint:'Bấm ▲▼ hoặc giữ ≡ kéo lên xuống, rồi bấm Lưu. Thứ tự được lưu theo từng 品番',
+Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi vuốt',ord_hint:'Bấm ▲▼ hoặc giữ ≡ kéo lên xuống, rồi bấm Lưu. Vuốt sang trái để xóa trang đó. Thứ tự được lưu theo từng 品番',
+  ord_del:'🗑 Xóa',ord_deleted:'Đã xóa「{s}」',ord_undo:'Hoàn tác',ord_hid:'🗑 Trang đã xóa ({n})',ord_hid_h:'Sau khi Lưu, trang này không hiện khi vuốt nữa. Bấm "Khôi phục" để đưa lại. Ghi chép không bị xóa, vẫn còn trong danh sách ghi chép',ord_back:'↩ Khôi phục',
   ord_first:'Trang đầu (luôn đầu tiên)',ord_last:'Đã xác nhận (luôn cuối)',ord_reset:'Thứ tự ban đầu',ord_saved:'Đã lưu thứ tự',ord_none:'Không có trang để đổi',ord_note:'Lưu ý (dài)',ord_photos:'{n} ảnh',ord_hist:'Danh sách ghi chép ({n})'});
-Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Urutan disimpan per 品番',
+Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Geser ke kiri untuk menghapus halaman itu. Urutan disimpan per 品番',
+  ord_del:'🗑 Hapus',ord_deleted:'「{s}」dihapus',ord_undo:'Batalkan',ord_hid:'🗑 Halaman yang dihapus ({n})',ord_hid_h:'Setelah Simpan, halaman ini tidak muncul lagi saat digeser. Tekan "Kembalikan" untuk menampilkannya lagi. Catatannya tidak terhapus, tetap ada di daftar catatan',ord_back:'↩ Kembalikan',
   ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto',ord_hist:'Daftar catatan ({n})'});
 Object.assign(T.vi,{m3d:'Hình 3D',m3d_note:'Đây là hình tham khảo do AI làm đơn giản, chỉ để hiểu hình dạng. Kích thước và hình dạng có thể không đúng. Đừng tin hoàn toàn, hãy luôn kiểm tra bản vẽ.',
   m3d_hint:'1 ngón: xoay・2 ngón: phóng to',m3d_loading:'Đang tải hình 3D…',m3d_fail:'Không tải được hình 3D',v_立体図:'Hình 3D (立体図)',m3d_big:'Xem lớn',m3d_hint_s:'Chạm: xem lớn・Kéo: xoay',
@@ -1137,8 +1156,20 @@ function pagesFor(p){
   return {items,badN:bad.length,longNote,nCheck};
 }
 /* 保存した順番に並べる。保存の後で増えたページは、元の並びで1つ前にあるページのすぐ後ろに入れる */
+/* 並べ替えの画面で左スワイプして消したページ（hide）。記録そのものは消さず、スワイプに出さないだけ。
+   入れ直されて id が変わっても、写真のファイル（hfps）と文（hfts）で同じページを見つける */
+function hiddenOf(items,ord){
+  const H=new Set(),h=ord&&!Array.isArray(ord)&&Array.isArray(ord.hide)?ord.hide:[];if(!h.length)return H;
+  const have=new Set(items.map(x=>x.key)),vis=new Set(Array.isArray(ord.keys)?ord.keys:[]),used=new Set();
+  items.forEach(x=>{const i=h.indexOf(x.key);if(i>=0){H.add(x);used.add(i)}});
+  [['hfps',fpOf],['hfts',ftOf]].forEach(([n,f])=>{const a=Array.isArray(ord[n])?ord[n]:null;if(!a)return;
+    const free=new Map();a.forEach((v,i)=>{if(v&&!have.has(h[i])&&!used.has(i)&&!free.has(v))free.set(v,i)});
+    items.forEach(x=>{if(H.has(x)||vis.has(x.key))return;const i=free.get(f(x));if(i!==undefined){H.add(x);used.add(i);free.delete(f(x))}})});
+  return H;
+}
 function applyOrder(items,ord){
   const keys=Array.isArray(ord)?ord:(ord&&ord.keys);
+  {const H=hiddenOf(items,ord);if(H.size)items=items.filter(x=>!H.has(x))}
   if(!keys||!keys.length)return items.slice();
   const pos=new Map(keys.map((k,i)=>[k,i])), have=new Set(items.map(x=>x.key)), at=new Map();
   items.forEach(x=>{if(pos.has(x.key))at.set(x,pos.get(x.key))});
@@ -1151,7 +1182,8 @@ function applyOrder(items,ord){
   return out;
 }
 function cardsFor(p){
-  const {items,badN,longNote,nCheck}=pagesFor(p), list=applyOrder(items,orderKeysOf(p.pn));
+  const {items,longNote}=pagesFor(p), list=applyOrder(items,orderKeysOf(p.pn));
+  const badN=new Set(list.filter(x=>x.kind==='bm'||x.kind==='bt').map(x=>x.r.id)).size, nCheck=list.filter(x=>x.kind==='cm'||x.kind==='ct').length+badN; // 消したページは数えない
   const nCm=list.filter(x=>x.kind==='cm').length;let iCm=0;
   return [heroCard(p,badN,longNote,nCheck),...list.map(x=>x.html(x.kind==='cm'?++iCm:0,nCm)),finalCard(p)];
 }
@@ -1978,10 +2010,11 @@ async function apply3d(pn,by){ // 新しい立体図を足してから、古い�
 
 /* ========= スワイプの順番を入れ替える =========
    品番ごとに、トップと確認完了のあいだのページの順番を「並び順」の記録として保存する（どの端末でも同じ順番になる） */
-let ordItems=[],ordKeys=[],ordDefault=[];
+let ordItems=[],ordKeys=[],ordDefault=[],ordHidden=[],ordLastDel=null,ordUndoT=null,ordSwiping=false;
 function openOrd(){
   const p=curProduct();if(!p)return;
-  const {items}=pagesFor(p);ordItems=items;ordDefault=items.map(x=>x.key);ordKeys=applyOrder(items,orderKeysOf(p.pn)).map(x=>x.key);
+  const {items}=pagesFor(p),ord=orderKeysOf(p.pn);ordItems=items;ordDefault=items.map(x=>x.key);ordKeys=applyOrder(items,ord).map(x=>x.key);
+  {const H=hiddenOf(items,ord);ordHidden=items.filter(x=>H.has(x)).map(x=>x.key)}ordLastDel=null;ordUndoBar.classList.add('hidden');
   ordPn.textContent=p.pn+'　'+(p.name||'');renderOrd();
   document.querySelector('#ordDlg .sheet').scrollTop=0;openSheet('ordDlg');
 }
@@ -2001,13 +2034,41 @@ function ordInfo(x){
 function renderOrd(moved){
   const by=new Map(ordItems.map(x=>[x.key,x])), n=ordKeys.length;
   ordList.innerHTML=n?ordKeys.map((k,i)=>{const x=by.get(k),f=ordInfo(x);
-    return `<div class="ord-row${k===moved?' moved':''}" data-k="${esc(k)}"><span class="ord-h" aria-label="つかんで動かす">≡</span><span class="ord-no">${i+1}</span>
+    return `<div class="ord-row${k===moved?' moved':''}" data-k="${esc(k)}"><span class="ord-del">${esc(t('ord_del'))}</span><div class="ord-c"><span class="ord-h" aria-label="つかんで動かす">≡</span><span class="ord-no">${i+1}</span>
       <span class="ord-th">${f.th}</span><div class="ord-x">${f.tag}<span class="s">${esc(f.s||'—')}</span>${f.d?`<span class="d">${esc(f.d)}</span>`:''}</div>
-      <button type="button" class="ord-b" ${i?'':'disabled'} onclick="ordMove(${i},-1)" aria-label="上へ">▲</button><button type="button" class="ord-b" ${i<n-1?'':'disabled'} onclick="ordMove(${i},1)" aria-label="下へ">▼</button></div>`}).join('')
+      <button type="button" class="ord-b" ${i?'':'disabled'} onclick="ordMove(${i},-1)" aria-label="上へ">▲</button><button type="button" class="ord-b" ${i<n-1?'':'disabled'} onclick="ordMove(${i},1)" aria-label="下へ">▼</button></div></div>`}).join('')
     :`<div class="hint" style="padding:12px 4px">${esc(t('ord_none'))}</div>`;
+  ordHidWrap.classList.toggle('hidden',!ordHidden.length);ordHidT.textContent=t('ord_hid').replace('{n}',ordHidden.length);
+  ordHid.innerHTML=ordHidden.map(k=>{const x=by.get(k);if(!x)return '';const f=ordInfo(x);
+    return `<div class="ord-hrow" data-k="${esc(k)}"><span class="ord-th">${f.th}</span><div class="ord-x">${f.tag}<span class="s">${esc(f.s||'—')}</span>${f.d?`<span class="d">${esc(f.d)}</span>`:''}</div>
+      <button type="button" class="ord-back" onclick="ordRestore(this.closest('.ord-hrow').dataset.k)">${esc(t('ord_back'))}</button></div>`}).join('');
 }
+/* 左にスワイプして消す（保存を押すまでは何も変わらない。消したページは下の「消したページ」から戻せる） */
+function ordDel(k){const i=ordKeys.indexOf(k);if(i<0)return;ordKeys.splice(i,1);ordHidden.push(k);ordLastDel={k,i};renderOrd();
+  const x=ordItems.find(y=>y.key===k),s=x?String(ordInfo(x).s||'').slice(0,24):'';
+  ordUndoTx.textContent=t('ord_deleted').replace('{s}',s||'—');ordUndoBar.classList.remove('hidden');clearTimeout(ordUndoT);ordUndoT=setTimeout(()=>ordUndoBar.classList.add('hidden'),6000)}
+function ordUndo(){clearTimeout(ordUndoT);ordUndoBar.classList.add('hidden');const d=ordLastDel;ordLastDel=null;if(!d||!ordHidden.includes(d.k))return;
+  ordHidden=ordHidden.filter(k=>k!==d.k);ordKeys.splice(Math.min(d.i,ordKeys.length),0,d.k);renderOrd(d.k)}
+function ordRestore(k){if(!ordHidden.includes(k))return;ordHidden=ordHidden.filter(x=>x!==k);if(ordLastDel&&ordLastDel.k===k){ordLastDel=null;clearTimeout(ordUndoT);ordUndoBar.classList.add('hidden')}
+  // 元の並びで1つ前にあるページのすぐ後ろに戻す
+  const di=ordDefault.indexOf(k);let at=0;for(let j=di-1;j>=0;j--){const q=ordKeys.indexOf(ordDefault[j]);if(q>=0){at=q+1;break}}
+  ordKeys.splice(at,0,k);renderOrd(k)}
+ordList.addEventListener('pointerdown',e=>{
+  if(e.button>0||e.target.closest('.ord-h,.ord-b'))return;const row=e.target.closest('.ord-row');if(!row)return;
+  const c=row.querySelector('.ord-c'),x0=e.clientX,y0=e.clientY,id=e.pointerId;let mode=null,tx=0;
+  const mv=ev=>{if(ev.pointerId!==id)return;const dx=ev.clientX-x0,dy=ev.clientY-y0;
+    if(!mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){mode='h';ordSwiping=true;c.classList.add('sw');try{row.setPointerCapture(id)}catch(_){}}else if(Math.abs(dy)>10){mode='v';end();return}else return}
+    tx=dx<0?dx:dx/4;c.style.transform=`translateX(${tx}px)`;ev.preventDefault()};
+  const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel)};
+  const back=()=>{c.classList.remove('sw');c.style.transform='';setTimeout(()=>{ordSwiping=false},50)};
+  const up=ev=>{if(ev.pointerId!==id)return;end();if(mode!=='h')return;
+    if(tx<-Math.max(70,Math.min(120,row.offsetWidth*.3))){c.classList.remove('sw');c.style.transform='translateX(-110%)';setTimeout(()=>{ordSwiping=false;ordDel(row.dataset.k)},180)}else back()};
+  const cancel=ev=>{if(ev.pointerId!==id)return;end();if(mode==='h')back()};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',cancel);
+});
+ordList.addEventListener('click',e=>{if(ordSwiping){e.stopPropagation();e.preventDefault()}},true);
 function ordMove(i,d){const j=i+d;if(j<0||j>=ordKeys.length)return;const k=ordKeys[i];[ordKeys[i],ordKeys[j]]=[ordKeys[j],ordKeys[i]];renderOrd(k)}
-function ordReset(){ordKeys=ordDefault.slice();renderOrd()}
+function ordReset(){ordKeys=ordDefault.filter(k=>!ordHidden.includes(k));renderOrd()}
 /* ≡ をつかんで上下に動かす（指でもマウスでも） */
 ordList.addEventListener('pointerdown',e=>{
   const h=e.target.closest('.ord-h');if(!h)return;e.preventDefault();
@@ -2029,12 +2090,14 @@ ordList.addEventListener('pointerdown',e=>{
   h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
 });
 // ≡ を下に動かしても、シートが閉じないようにする
-['touchstart','touchmove'].forEach(ev=>ordList.addEventListener(ev,e=>{if(e.target.closest('.ord-h'))e.stopPropagation()},{passive:true}));
+['touchstart','touchmove'].forEach(ev=>ordList.addEventListener(ev,e=>{if(e.target.closest('.ord-h')||ordSwiping)e.stopPropagation()},{passive:true})); // 左スワイプ中も閉じない
 async function saveOrd(){
   const p=curProduct();if(!p){closeSheet('ordDlg');return}
-  const old=orderRecs(p.pn).map(r=>r.id), isDefault=ordKeys.join('\n')===ordDefault.join('\n');
+  const old=orderRecs(p.pn).map(r=>r.id), isDefault=ordKeys.join('\n')===ordDefault.join('\n')&&!ordHidden.length;
+  const fp=ks=>ks.map(k=>{const x=ordItems.find(y=>y.key===k);return x?fpOf(x):''}), ft=ks=>ks.map(k=>{const x=ordItems.find(y=>y.key===k);return x?ftOf(x):''});
   if(!isDefault){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:ORDER_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([{k:'order',keys:ordKeys,fps:ordKeys.map(k=>{const x=ordItems.find(y=>y.key===k);return x?fpOf(x):''}),fts:ordKeys.map(k=>{const x=ordItems.find(y=>y.key===k);return x?ftOf(x):''})}]),by:me()}})))return}
+    const m={k:'order',keys:ordKeys,fps:fp(ordKeys),fts:ft(ordKeys)};if(ordHidden.length)Object.assign(m,{hide:ordHidden,hfps:fp(ordHidden),hfts:ft(ordHidden)});
+    if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:ORDER_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([m]),by:me()}})))return}
   for(const id of old)if(!(await send({action:'deleteRecord',id})))break; // 消せなくても、新しい方が使われる
   closeSheet('ordDlg');curPn=p.pn;afterLoad();toast(t('ord_saved'));
 }
