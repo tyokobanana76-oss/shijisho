@@ -437,10 +437,12 @@ body:has(#annDlg:not(.hidden)) #homeBtn,body:has(#vidDlg:not(.hidden)) #homeBtn{
 .ord-pn{font-size:14px;opacity:.7;margin-bottom:6px}
 .ord-fixed{margin:10px 0;padding:10px 14px;border-radius:12px;border:2px dashed #374151;font-size:14px;font-weight:700;opacity:.55}
 #ordList{display:flex;flex-direction:column;gap:8px}
-.ord-row{border-radius:14px;background:#b91c1c;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.ord-row{border-radius:14px;background:transparent;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .ord-c{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 4px;border-radius:14px;background:#1f2937;position:relative;z-index:1;transition:transform .2s}
 .ord-c.sw{transition:none}
-.ord-del{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;padding:0 22px;color:#fff;font-weight:900;font-size:17px}
+.ord-row.swp .ord-del{display:flex}
+.ord-row.swp{background:#b91c1c}
+.ord-del{position:absolute;right:0;top:0;bottom:0;display:none;align-items:center;padding:0 22px;color:#fff;font-weight:900;font-size:17px}
 .ord-row.drag{z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.6);outline:2px solid var(--accent);overflow:visible}
 .ord-row.drag .ord-c{background:#273449}
 .ord-row.moved .ord-c{animation:ordflash .6s}
@@ -1160,7 +1162,7 @@ function pagesFor(p){
    入れ直されて id が変わっても、写真のファイル（hfps）と文（hfts）で同じページを見つける */
 function hiddenOf(items,ord){
   const H=new Set(),h=ord&&!Array.isArray(ord)&&Array.isArray(ord.hide)?ord.hide:[];if(!h.length)return H;
-  const have=new Set(items.map(x=>x.key)),vis=new Set(Array.isArray(ord.keys)?ord.keys:[]),used=new Set();
+  const have=new Set(items.map(x=>x.key)),vis=new Set((Array.isArray(ord.keys)?ord.keys:[]).filter(k=>!h.includes(k))),used=new Set();
   items.forEach(x=>{const i=h.indexOf(x.key);if(i>=0){H.add(x);used.add(i)}});
   [['hfps',fpOf],['hfts',ftOf]].forEach(([n,f])=>{const a=Array.isArray(ord[n])?ord[n]:null;if(!a)return;
     const free=new Map();a.forEach((v,i)=>{if(v&&!have.has(h[i])&&!used.has(i)&&!free.has(v))free.set(v,i)});
@@ -2010,11 +2012,13 @@ async function apply3d(pn,by){ // 新しい立体図を足してから、古い�
 
 /* ========= スワイプの順番を入れ替える =========
    品番ごとに、トップと確認完了のあいだのページの順番を「並び順」の記録として保存する（どの端末でも同じ順番になる） */
-let ordItems=[],ordKeys=[],ordDefault=[],ordHidden=[],ordLastDel=null,ordUndoT=null,ordSwiping=false;
+let ordItems=[],ordKeys=[],ordDefault=[],ordHidden=[],ordAnchor={},ordLastDel=null,ordUndoT=null,ordSwiping=false;
 function openOrd(){
   const p=curProduct();if(!p)return;
   const {items}=pagesFor(p),ord=orderKeysOf(p.pn);ordItems=items;ordDefault=items.map(x=>x.key);ordKeys=applyOrder(items,ord).map(x=>x.key);
-  {const H=hiddenOf(items,ord);ordHidden=items.filter(x=>H.has(x)).map(x=>x.key)}ordLastDel=null;ordUndoBar.classList.add('hidden');
+  {const H=hiddenOf(items,ord);ordHidden=items.filter(x=>H.has(x)).map(x=>x.key);ordAnchor={};
+    // 消したページを戻す位置：消す前の並びで、すぐ上にあった（消していない）ページの後ろ
+    if(H.size){const all=applyOrder(items,ord&&!Array.isArray(ord)?{...ord,hide:[]}:ord).map(x=>x.key);let prev=null;all.forEach(k=>{if(ordHidden.includes(k))ordAnchor[k]=prev;else prev=k})}}ordLastDel=null;ordUndoBar.classList.add('hidden');
   ordPn.textContent=p.pn+'　'+(p.name||'');renderOrd();
   document.querySelector('#ordDlg .sheet').scrollTop=0;openSheet('ordDlg');
 }
@@ -2044,23 +2048,24 @@ function renderOrd(moved){
       <button type="button" class="ord-back" onclick="ordRestore(this.closest('.ord-hrow').dataset.k)">${esc(t('ord_back'))}</button></div>`}).join('');
 }
 /* 左にスワイプして消す（保存を押すまでは何も変わらない。消したページは下の「消したページ」から戻せる） */
-function ordDel(k){const i=ordKeys.indexOf(k);if(i<0)return;ordKeys.splice(i,1);ordHidden.push(k);ordLastDel={k,i};renderOrd();
+function ordDel(k){const i=ordKeys.indexOf(k);if(i<0)return;ordAnchor[k]=i?ordKeys[i-1]:null;ordKeys.splice(i,1);ordHidden.push(k);ordLastDel={k,i};renderOrd();
   const x=ordItems.find(y=>y.key===k),s=x?String(ordInfo(x).s||'').slice(0,24):'';
   ordUndoTx.textContent=t('ord_deleted').replace('{s}',s||'—');ordUndoBar.classList.remove('hidden');clearTimeout(ordUndoT);ordUndoT=setTimeout(()=>ordUndoBar.classList.add('hidden'),6000)}
 function ordUndo(){clearTimeout(ordUndoT);ordUndoBar.classList.add('hidden');const d=ordLastDel;ordLastDel=null;if(!d||!ordHidden.includes(d.k))return;
   ordHidden=ordHidden.filter(k=>k!==d.k);ordKeys.splice(Math.min(d.i,ordKeys.length),0,d.k);renderOrd(d.k)}
 function ordRestore(k){if(!ordHidden.includes(k))return;ordHidden=ordHidden.filter(x=>x!==k);if(ordLastDel&&ordLastDel.k===k){ordLastDel=null;clearTimeout(ordUndoT);ordUndoBar.classList.add('hidden')}
-  // 元の並びで1つ前にあるページのすぐ後ろに戻す
-  const di=ordDefault.indexOf(k);let at=0;for(let j=di-1;j>=0;j--){const q=ordKeys.indexOf(ordDefault[j]);if(q>=0){at=q+1;break}}
+  // 消した時にすぐ上にあったページの後ろに戻す（そのページも消えていたら、元の並びで1つ前にあるページの後ろ）
+  let at=-1;const an=ordAnchor[k];if(an===null)at=0;else if(an!==undefined&&ordKeys.includes(an))at=ordKeys.indexOf(an)+1;
+  if(at<0){const di=ordDefault.indexOf(k);at=0;for(let j=di-1;j>=0;j--){const q=ordKeys.indexOf(ordDefault[j]);if(q>=0){at=q+1;break}}}
   ordKeys.splice(at,0,k);renderOrd(k)}
 ordList.addEventListener('pointerdown',e=>{
   if(e.button>0||e.target.closest('.ord-h,.ord-b'))return;const row=e.target.closest('.ord-row');if(!row)return;
   const c=row.querySelector('.ord-c'),x0=e.clientX,y0=e.clientY,id=e.pointerId;let mode=null,tx=0;
   const mv=ev=>{if(ev.pointerId!==id)return;const dx=ev.clientX-x0,dy=ev.clientY-y0;
-    if(!mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){mode='h';ordSwiping=true;c.classList.add('sw');try{row.setPointerCapture(id)}catch(_){}}else if(Math.abs(dy)>10){mode='v';end();return}else return}
+    if(!mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){mode='h';ordSwiping=true;c.classList.add('sw');row.classList.add('swp');try{row.setPointerCapture(id)}catch(_){}}else if(Math.abs(dy)>10){mode='v';end();return}else return}
     tx=dx<0?dx:dx/4;c.style.transform=`translateX(${tx}px)`;ev.preventDefault()};
   const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel)};
-  const back=()=>{c.classList.remove('sw');c.style.transform='';setTimeout(()=>{ordSwiping=false},50)};
+  const back=()=>{c.classList.remove('sw');c.style.transform='';setTimeout(()=>{ordSwiping=false;row.classList.remove('swp')},220)};
   const up=ev=>{if(ev.pointerId!==id)return;end();if(mode!=='h')return;
     if(tx<-Math.max(70,Math.min(120,row.offsetWidth*.3))){c.classList.remove('sw');c.style.transform='translateX(-110%)';setTimeout(()=>{ordSwiping=false;ordDel(row.dataset.k)},180)}else back()};
   const cancel=ev=>{if(ev.pointerId!==id)return;end();if(mode==='h')back()};
@@ -2096,7 +2101,9 @@ async function saveOrd(){
   const old=orderRecs(p.pn).map(r=>r.id), isDefault=ordKeys.join('\n')===ordDefault.join('\n')&&!ordHidden.length;
   const fp=ks=>ks.map(k=>{const x=ordItems.find(y=>y.key===k);return x?fpOf(x):''}), ft=ks=>ks.map(k=>{const x=ordItems.find(y=>y.key===k);return x?ftOf(x):''});
   if(!isDefault){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const m={k:'order',keys:ordKeys,fps:fp(ordKeys),fts:ft(ordKeys)};if(ordHidden.length)Object.assign(m,{hide:ordHidden,hfps:fp(ordHidden),hfts:ft(ordHidden)});
+    // 消したページも、消した場所に入れて残す（戻した時に同じ場所に出るように）
+    const all=ordKeys.slice();ordHidden.forEach(k=>{const an=ordAnchor[k];const i=an===null?0:all.indexOf(an)+1;i>0||an===null?all.splice(i,0,k):all.push(k)});
+    const m={k:'order',keys:all,fps:fp(all),fts:ft(all)};if(ordHidden.length)Object.assign(m,{hide:ordHidden,hfps:fp(ordHidden),hfts:ft(ordHidden)});
     if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:ORDER_TYPE,machine:'',cond:'',body:'',media:JSON.stringify([m]),by:me()}})))return}
   for(const id of old)if(!(await send({action:'deleteRecord',id})))break; // 消せなくても、新しい方が使われる
   closeSheet('ordDlg');curPn=p.pn;afterLoad();toast(t('ord_saved'));
