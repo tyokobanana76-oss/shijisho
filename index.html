@@ -563,15 +563,17 @@ body.bare .c-media .pin,body.bare .c-media .frame svg{opacity:0;pointer-events:n
 .vrip b{font-size:44px;letter-spacing:-6px;line-height:1}
 .vrip.show{opacity:1;transition:opacity .05s}
 .vbtns{position:absolute;left:50%;bottom:calc(58px + var(--vb0) + var(--sb));transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:clamp(8px,2vw,18px);opacity:0;pointer-events:none;transition:opacity .2s}
-.vpaused .vbtns{opacity:1;pointer-events:auto}
+.vpaused:not(.vbhide) .vbtns{opacity:1;pointer-events:auto}
+/* 止めて3秒さわらないとボタンを消して絵だけにする（画面をタップするとまた出る） */
+.vbtns{transition:opacity .3s}
 .vpaused .vbig{display:none}
 /* 止めた時：ボタンとバーは絵の下の黒い帯に並べ、動画の絵はその上に縮めて出す（ボタンが絵にかぶらない） */
 .vhost{--vb0:0px;--vdock:calc(118px + var(--vb0) + var(--sb))}
 .card.ry-on.vhost{--vb0:30px}
 .vhost video.main{transition:height .2s}
-.vhost.vpaused video.main{height:calc(100% - var(--vdock))}
-.vhost.vpaused .vsub{bottom:calc(var(--vdock) + 12px)}
-.c-media.vhost.vpaused .media-cap{padding-bottom:calc(var(--vdock) + 10px)}
+.vhost.vpaused:not(.vbhide) video.main{height:calc(100% - var(--vdock))}
+.vhost.vpaused:not(.vbhide) .vsub{bottom:calc(var(--vdock) + 12px)}
+.c-media.vhost.vpaused:not(.vbhide) .media-cap{padding-bottom:calc(var(--vdock) + 10px)}
 .vbtns button{min-width:clamp(58px,11vw,78px);height:54px;padding:0 10px;border-radius:14px;border:0;background:rgba(0,0,0,.62);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(20px,4vw,28px);font-weight:900;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 .vbtns button small{font-size:clamp(10px,1.8vw,12px);font-weight:800;opacity:.9;white-space:nowrap}
 .vbtns button:active{transform:scale(.92);background:rgba(255,106,26,.8)}
@@ -1784,7 +1786,10 @@ function vidMeta(v){const c=v.closest(VH);if(!c)return;const tk=c.querySelector(
   vidBar(v)}
 function vidUI(v){const c=v.closest(VH);if(!c)return;
   if(!v.paused)v._uPause=false;else if(v.ended)v._uPause=true; // 最後まで行って止まった時も、ボタンを出す
-  c.classList.toggle('vpaused',!!(v.paused&&v._uPause));
+  const pz=!!(v.paused&&v._uPause);
+  if(pz&&!c.classList.contains('vpaused')){c.classList.remove('vbhide');vidBtnTimer(c)} // 止めた時はボタンを出し、3秒で消す
+  if(!pz){clearTimeout(c._bt);c.classList.remove('vbhide')}
+  c.classList.toggle('vpaused',pz);
   const pb=c.querySelector('.vbtns .vplay span');if(pb)pb.textContent='▶';
   vidBar(v);
   if(!v.paused&&!v._raf){const go=()=>{if(v.paused||!v.isConnected){v._raf=0;return}vidBar(v);v._raf=requestAnimationFrame(go)};v._raf=requestAnimationFrame(go)}}
@@ -1792,7 +1797,12 @@ function vidBig(v,ic){const b=v.closest(VH)&&v.closest(VH).querySelector('.vbig'
 function vidPlay(v){v._uPause=false;if(!(v.src||v.currentSrc)){loadVid(v);return}
   v.play().catch(()=>{v.muted=true;wantSound=false;sndBadge(v);v.play().catch(()=>{})});vidUI(v)}
 function vidPause(v){v._uPause=true;v.pause();vidUI(v)}
-function vidToggle(v){if(v.paused){vidPlay(v);vidBig(v,'▶')}else{vidPause(v)}}
+const VBTN_MS=3000;
+function vidBtnTimer(c){clearTimeout(c._bt);c._bt=setTimeout(()=>{if(c.classList.contains('vpaused'))c.classList.add('vbhide')},VBTN_MS)}
+function vidPoke(v){const c=v&&v.closest(VH);if(c&&c.classList.contains('vpaused')&&!c.classList.contains('vbhide'))vidBtnTimer(c)} // ボタンを使っている間は消さない
+function vidToggle(v){const c=v.closest(VH);
+  if(v.paused&&c&&c.classList.contains('vpaused')&&c.classList.contains('vbhide')){c.classList.remove('vbhide');vidBtnTimer(c);return} // ボタンが消えている時のタップは、ボタンを出すだけ
+  if(v.paused){vidPlay(v);vidBig(v,'▶')}else{vidPause(v)}}
 function vidTap(e,v){
   const c=v.closest(VH),r=c.getBoundingClientRect(),x=r.width?(e.clientX-r.left)/r.width:.5,now=Date.now(),side=x<.3?-1:x>.7?1:0;
   if(side&&v._sk&&v._sk.side===side&&now-v._sk.t<700){clearTimeout(v._tapT);v._tapT=0;vidSkip(v,side);return} // とばしている途中のタップは、さらに5秒
@@ -1803,10 +1813,10 @@ function vidTap(e,v){
 }
 function vidSkip(v,dir){
   const now=Date.now();if(!v._sk||v._sk.side!==dir||now-v._sk.t>=700)v._sk={side:dir,t:now,n:0};
-  v._sk.t=now;v._sk.n++;vidSeek(v,(v.currentTime||0)+dir*VSKIP);
+  v._sk.t=now;v._sk.n++;vidSeek(v,(v.currentTime||0)+dir*VSKIP);vidPoke(v);
   const rp=v.closest(VH).querySelector('.vrip.'+(dir<0?'l':'r'));
   if(rp){rp.querySelector('span').textContent=t('v_sec').replace('{n}',v._sk.n*VSKIP);rp.classList.add('show');clearTimeout(rp._t);rp._t=setTimeout(()=>rp.classList.remove('show'),650)}}
-function vidStep(v,dir){if(!v.paused||!v._uPause)vidPause(v);vidSeek(v,(v.currentTime||0)+dir*VSTEP)}
+function vidStep(v,dir){if(!v.paused||!v._uPause)vidPause(v);vidSeek(v,(v.currentTime||0)+dir*VSTEP);vidPoke(v)}
 function vidCtl(btn,k){const v=vidOf(btn);if(!v)return;
   if(k==='play')vidPlay(v);else if(k==='b5'){vidSkip(v,-1)}else if(k==='f5'){vidSkip(v,1)}}
 function vidHold(e,btn,dir){ // 1コマ送り：押したら1コマ、押し続けると連続で
@@ -1820,7 +1830,7 @@ function vbarDown(e,bar){ // 下のバー：なぞって好きな場面へ
   if(was){v._dragging=1;v.pause()}
   const at=ev=>{const r=tk.getBoundingClientRect();vidSeek(v,Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*vidDur(v))};at(e);
   const mv=ev=>at(ev),up=()=>{bar.classList.remove('drag');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);
-    v._dragging=0;if(was)vidPlay(v);else vidUI(v)};
+    v._dragging=0;if(was)vidPlay(v);else{vidUI(v);vidPoke(v)}};
   bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)}
 function vidHint(){const n=ls.get('shiji_vhint')||0;if(n>=3)return;ls.set('shiji_vhint',n+1);
   const h=document.getElementById('eyeHint');if(!h)return;h.textContent=t('v_hint');h.classList.add('show','up');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),2600);setTimeout(()=>{if(!h.classList.contains('show'))h.classList.remove('up')},3000)}
