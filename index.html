@@ -551,7 +551,35 @@ body.bare .c-media .pin,body.bare .c-media .frame svg{opacity:0;pointer-events:n
 .c-media img.bg{transition:opacity .25s}
 #top,#rail,.media-cap,.chip-pn,.pin,.frame svg,.expand{transition:opacity .2s}
 #lightbox.clean .pin,#lightbox.clean .frame svg,#lightbox.clean .x{opacity:0;pointer-events:none}
-.snd{position:absolute;left:calc(16px + var(--sl));top:calc(96px + var(--st));z-index:3;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;font-weight:800;pointer-events:none}
+.snd{position:absolute;left:calc(16px + var(--sl));top:calc(96px + var(--st));z-index:4;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;font-weight:800;cursor:pointer;touch-action:manipulation}
+/* 動画の操作（YouTube風）：タップで止める・左右ダブルタップで5秒・下のバーでなぞって移動・止めた時はコマ送りボタン */
+.c-media.has-vid{touch-action:manipulation}
+.c-media.has-vid .media-cap{padding-bottom:calc(62px + var(--sb))}
+.vbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.7);z-index:3;width:110px;height:110px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:52px;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.vbig.show{opacity:1;transform:translate(-50%,-50%) scale(1);transition:opacity .08s,transform .15s}
+.vrip{position:absolute;top:0;bottom:0;width:34%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:20px;font-weight:900;background:rgba(255,255,255,.14);opacity:0;pointer-events:none;transition:opacity .35s;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.vrip.l{left:0;border-radius:0 50% 50% 0/0 50% 50% 0}
+.vrip.r{right:0;border-radius:50% 0 0 50%/50% 0 0 50%}
+.vrip b{font-size:44px;letter-spacing:-6px;line-height:1}
+.vrip.show{opacity:1;transition:opacity .05s}
+.vbtns{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:flex;align-items:center;gap:clamp(8px,2vw,18px);opacity:0;pointer-events:none;transition:opacity .2s}
+.c-media.vpaused .vbtns{opacity:1;pointer-events:auto}
+.c-media.vpaused .vbig{display:none}
+.vbtns button{width:clamp(58px,13vw,84px);height:clamp(58px,13vw,84px);border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(20px,4vw,28px);font-weight:900;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.vbtns button small{font-size:clamp(10px,1.8vw,12px);font-weight:800;opacity:.9;white-space:nowrap}
+.vbtns button:active{transform:scale(.92);background:rgba(255,106,26,.8)}
+.vbtns .vplay{width:clamp(76px,17vw,108px);height:clamp(76px,17vw,108px);background:var(--accent);font-size:clamp(30px,6vw,44px)}
+.vbar{position:absolute;left:calc(14px + var(--sl));right:calc(14px + var(--sr));bottom:calc(8px + var(--sb));z-index:4;height:46px;display:flex;align-items:center;gap:10px;touch-action:none;color:#fff;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.8);user-select:none;-webkit-user-select:none}
+.vbar .vtk{position:relative;flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.3);transition:height .15s}
+.vbar .vfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:var(--accent)}
+.vbar .vkn{position:absolute;top:50%;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,255,255,.85);transition:transform .15s;z-index:2}
+.vbar .vnt{position:absolute;top:50%;z-index:1;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#facc15;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.c-media.vpaused .vbar .vtk,.vbar.drag .vtk{height:9px}
+.c-media.vpaused .vbar .vkn,.vbar.drag .vkn{transform:scale(1.35)}
+.vbar .vtm{min-width:48px}
+.eye-hint.up{bottom:auto;top:calc(150px + var(--st))}
+@media (max-width:600px){.vbtns .vb5,.vbtns .vf5{display:none}}
+.vbtns .vb1,.vbtns .vf1{touch-action:none}
 .snd .i{font-size:26px;line-height:1}
 .snd.on{background:var(--accent)}
 .sndflash{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.8);z-index:3;font-size:96px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-shadow:0 4px 24px rgba(0,0,0,.6)}
@@ -935,7 +963,7 @@ const T = {
     v_可:'可',v_一部可:'一部可',v_不可:'不可',v_未確認:'未確認',v_本図通り:'本図通り',v_勝手反対:'勝手反対',v_両方あり:'両方あり',v_注意点:'注意点',v_作業:'作業',v_不良:'不良',v_メモ:'メモ',
     key_title:'合言葉を入れてください',key_hint:'最初の1回だけです。このiPadが覚えます',key_wrong:'合言葉が違うか、変わりました。もう一度入れてください',key_ph:'合言葉',key_show:'文字を見せる',key_ok:'開く',saved:'保存しました',uploading:'アップロード中',offline:'通信できません（前回のデータを表示中）',loading:'データを読み込み中…',load_fail:'データを読み込めませんでした',retry:'もう一度読み込む',fail:'保存できませんでした',order_no:'受注No.のバーコードです。品番の横を読んでください',
     cam_ng:'カメラを使えません。設定で許可してください',too_big:'動画が大きすぎます（35MBまで）',demo_media:'デモでは写真は保存されません',updated:'更新',
-    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ（置いた印は押したまま動かせます）',pos_x:'横',pos_y:'縦',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',g_note:'ゲージの使い方（ゲージ欄と写真画面に出ます）',edit_vid:'説明・脚注を編集',ref_note:'📷 写真の説明（ピンを押したときの写真の窓に出ます）',ref_note_ph:'この写真の説明（例：ビードはこの幅にそろえる）',edit_note:'✎ 説明を書く',snd_off:'タップで音を出す',snd_on:'音あり（タップで消す）',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
+    t_pin:'ピン',t_pen:'ペン',t_undo:'戻す',t_done:'完了',help_pin:'書き込みたい場所をタップ（置いた印は押したまま動かせます）',pos_x:'横',pos_y:'縦',help_pen:'指でなぞって描く',pin_ph:'ここへの追加記載（例：連続溶接・脚長4）',tap_ann:'タップして書き込み',zoom:'拡大',gauge:'ゲージ',g_n:'個数',g_loc:'置き場所',g_photo:'ゲージの写真',g_add:'写真を追加',g_see:'写真',g_fac:'工場',g_note:'ゲージの使い方（ゲージ欄と写真画面に出ます）',edit_vid:'説明・脚注を編集',ref_note:'📷 写真の説明（ピンを押したときの写真の窓に出ます）',ref_note_ph:'この写真の説明（例：ビードはこの幅にそろえる）',edit_note:'✎ 説明を書く',snd_off:'タップで音を出す',snd_on:'音あり（タップで消す）',v_back5:'5秒戻る',v_fwd5:'5秒進む',v_prev:'1コマ戻る',v_next:'1コマ進む',v_sec:'{n}秒',v_hint:'タップで一時停止・左右をダブルタップで5秒とばす',vid_body:'動画の説明',vid_add:'今の時間（{t}）に脚注を追加',vid_ph:'この場面の説明（例：ここで角を回す）',vid_setnow:'今の時間に合わせる',
     vid_hint:'再生して止めた場面で「＋」を押すと、その時間に脚注が付きます。再生するとその時間に字幕のように出ます',tap_vnote:'タップで脚注',read_panel:'溶接機の画面を撮って読み取る',mf_wire:'ワイヤ送り速度',mf_power:'レーザ出力',mf_wobf:'ウォブル周波数',mf_wobw:'ウォブル幅',mf_pulse:'パルス幅',mf_wob:'ウォブル',mf_wt:'ワイヤ（材質・径）',mf_wt_s:'ワイヤ',
     'v_SUS1.0':'ステンレス 1.0mm','v_SUS1.2':'ステンレス 1.2mm','v_鉄1.0':'鉄 1.0mm','v_鉄1.2':'鉄 1.2mm','v_鉄1.6':'鉄 1.6mm',v_なめ付け:'なめ付け（ワイヤ無し）',from_photo:'写真フォルダから読み取る',photo_ng:'写真から品番を読み取れませんでした。品番を入力してください',show:'表示',manual_t:'カメラを使えません',manual_p:'品番を入力してください（設定でカメラを許可すると読み取れます）',demo_new:'← 未登録の品番（新規登録を試す）',ref:'見本',tap_close:'タップで閉じる',g_swipe:'左右にスワイプで写真を送る',ref_hint:'📷 を押すと、その番号に見本写真を付けられます（例：仕上がりの見本）',hint_next:'タップするたびに表示が切り替わります',post:'後処理',atoake:'あと開け',add_weld:'＋ 溶接機を追加',read_sheet:'チェックシートから読み取る',read_hint:'チェックシートを撮ると、品番・品名・得意先・後処理・支給品を自動で入れます。確認してから保存',
     reading:'読み取り中…',read_ok:'読み取りました。内容を確認してください',read_ng:'読み取れませんでした',demo_read:'デモ：見本の値を入れました',pn_diff:'写真の品番が違います：',
@@ -954,7 +982,7 @@ const T = {
     v_可:'Được (可)',v_一部可:'Một phần (一部可)',v_不可:'Không (不可)',v_未確認:'Chưa rõ',v_本図通り:'Theo bản vẽ (本図通り)',v_勝手反対:'Ngược chiều (勝手反対)',v_両方あり:'Cả hai (両方あり)',v_注意点:'Lưu ý',v_作業:'Công việc',v_不良:'Lỗi',v_メモ:'Ghi chú',
     key_title:'Nhập mật khẩu (合言葉)',key_hint:'Chỉ lần đầu. Máy này sẽ nhớ',key_wrong:'Sai mật khẩu hoặc đã đổi. Nhập lại',key_ph:'Mật khẩu',key_show:'Hiện chữ',key_ok:'Mở',saved:'Đã lưu',uploading:'Đang tải lên',offline:'Không kết nối được (dữ liệu cũ)',loading:'Đang tải dữ liệu…',load_fail:'Không tải được dữ liệu',retry:'Tải lại',fail:'Không lưu được',order_no:'Đây là mã 受注No. Hãy quét mã cạnh 品番',
     cam_ng:'Không dùng được camera. Hãy cho phép trong Cài đặt',too_big:'Video quá lớn (tối đa 35MB)',demo_media:'Bản demo không lưu ảnh',updated:'Cập nhật',
-    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú (giữ và kéo để di chuyển ghim)',pos_x:'Ngang',pos_y:'Dọc',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',g_note:'Cách dùng đồ gá',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',ref_note:'📷 Giải thích ảnh (hiện trong cửa sổ ảnh khi chạm ghim)',ref_note_ph:'Giải thích cho ảnh này',edit_note:'✎ Viết giải thích',snd_off:'Chạm để bật tiếng',snd_on:'Đang có tiếng (chạm để tắt)',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
+    t_pin:'Ghim',t_pen:'Bút',t_undo:'Hoàn tác',t_done:'Xong',help_pin:'Chạm vào chỗ muốn ghi chú (giữ và kéo để di chuyển ghim)',pos_x:'Ngang',pos_y:'Dọc',help_pen:'Vẽ bằng ngón tay',pin_ph:'Ghi chú cho chỗ này',tap_ann:'Chạm để ghi chú',zoom:'Phóng to',gauge:'Đồ gá (ゲージ)',g_n:'Số lượng',g_loc:'Nơi để',g_photo:'Ảnh đồ gá',g_add:'Thêm ảnh',g_see:'Ảnh',g_fac:'Nhà máy',g_note:'Cách dùng đồ gá',fac_pre:'Nhà máy ',fac_hq:'Trụ sở Honsha',edit_vid:'Sửa mô tả・chú thích',ref_note:'📷 Giải thích ảnh (hiện trong cửa sổ ảnh khi chạm ghim)',ref_note_ph:'Giải thích cho ảnh này',edit_note:'✎ Viết giải thích',snd_off:'Chạm để bật tiếng',snd_on:'Đang có tiếng (chạm để tắt)',v_back5:'Lùi 5 giây',v_fwd5:'Tới 5 giây',v_prev:'Lùi 1 hình',v_next:'Tới 1 hình',v_sec:'{n} giây',v_hint:'Chạm để dừng・Chạm 2 lần bên trái/phải để lùi/tới 5 giây',vid_body:'Mô tả video',vid_add:'Thêm chú thích tại ({t})',vid_ph:'Giải thích cảnh này',vid_setnow:'Đặt theo thời điểm hiện tại',
     vid_hint:'Dừng video ở cảnh cần rồi bấm「＋」. Khi phát, chú thích hiện như phụ đề',tap_vnote:'Chạm để chú thích',read_panel:'Chụp màn hình máy hàn để đọc',mf_wire:'Tốc độ cấp dây',mf_power:'Công suất laser',mf_wobf:'Tần số wobble',mf_wobw:'Biên độ wobble',mf_pulse:'Độ rộng xung',mf_wob:'Wobble',mf_wt:'Dây hàn (vật liệu・đường kính)',mf_wt_s:'Dây',
     'v_SUS1.0':'Inox 1.0mm','v_SUS1.2':'Inox 1.2mm','v_鉄1.0':'Sắt 1.0mm','v_鉄1.2':'Sắt 1.2mm','v_鉄1.6':'Sắt 1.6mm',v_なめ付け:'Hàn không dây (なめ付け)',from_photo:'Đọc từ ảnh trong album',photo_ng:'Không đọc được 品番 từ ảnh. Hãy nhập 品番',show:'Xem',manual_t:'Không dùng được camera',manual_p:'Hãy nhập 品番 (cho phép camera trong Cài đặt để quét)',demo_new:'← Mã chưa đăng ký (thử đăng ký mới)',ref:'Mẫu',tap_close:'Chạm để đóng',g_swipe:'Vuốt trái/phải để xem ảnh khác',ref_hint:'Bấm 📷 để gắn ảnh mẫu cho số này',hint_next:'Mỗi lần chạm sẽ đổi cách hiển thị',post:'Xử lý sau (後処理)',atoake:'Khoan sau hàn (あと開け)',add_weld:'＋ Thêm máy hàn',read_sheet:'Đọc từ phiếu kiểm tra',read_hint:'Chụp phiếu kiểm tra để tự điền 品番・品名・khách hàng・後処理・支給品. Kiểm tra rồi lưu',
     reading:'Đang đọc…',read_ok:'Đã đọc. Hãy kiểm tra nội dung',read_ng:'Không đọc được',demo_read:'Demo: đã điền giá trị mẫu',pn_diff:'品番 trong ảnh khác:',
@@ -973,7 +1001,7 @@ const T = {
     v_可:'Boleh (可)',v_一部可:'Sebagian (一部可)',v_不可:'Tidak (不可)',v_未確認:'Belum dicek',v_本図通り:'Sesuai gambar (本図通り)',v_勝手反対:'Kebalikan (勝手反対)',v_両方あり:'Keduanya (両方あり)',v_注意点:'Perhatian',v_作業:'Kerja',v_不良:'Cacat',v_メモ:'Catatan',
     key_title:'Masukkan kata sandi (合言葉)',key_hint:'Hanya pertama kali. Perangkat ini akan mengingatnya',key_wrong:'Kata sandi salah atau sudah diganti. Masukkan lagi',key_ph:'Kata sandi',key_show:'Tampilkan',key_ok:'Buka',saved:'Tersimpan',uploading:'Mengunggah',offline:'Tidak terhubung (data lama)',loading:'Memuat data…',load_fail:'Data tidak dapat dimuat',retry:'Muat ulang',fail:'Gagal menyimpan',order_no:'Ini barcode 受注No. Scan yang di samping 品番',
     cam_ng:'Kamera tidak bisa dipakai. Izinkan di Pengaturan',too_big:'Video terlalu besar (maks. 35MB)',demo_media:'Mode demo tidak menyimpan foto',updated:'Diperbarui',
-    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat (tahan dan geser untuk memindah pin)',pos_x:'Horizontal',pos_y:'Vertikal',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',g_note:'Cara pakai jig',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',ref_note:'📷 Penjelasan foto (muncul di jendela foto saat pin diketuk)',ref_note_ph:'Penjelasan untuk foto ini',edit_note:'✎ Tulis penjelasan',snd_off:'Ketuk untuk menyalakan suara',snd_on:'Suara menyala (ketuk untuk mematikan)',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
+    t_pin:'Pin',t_pen:'Pena',t_undo:'Urungkan',t_done:'Selesai',help_pin:'Ketuk tempat yang ingin dicatat (tahan dan geser untuk memindah pin)',pos_x:'Horizontal',pos_y:'Vertikal',help_pen:'Gambar dengan jari',pin_ph:'Catatan untuk tempat ini',tap_ann:'Ketuk untuk menulis',zoom:'Perbesar',gauge:'Jig (ゲージ)',g_n:'Jumlah',g_loc:'Tempat simpan',g_photo:'Foto jig',g_add:'Tambah foto',g_see:'Foto',g_fac:'Pabrik',g_note:'Cara pakai jig',fac_pre:'Pabrik ',fac_hq:'Kantor pusat Honsha',edit_vid:'Ubah deskripsi・catatan',ref_note:'📷 Penjelasan foto (muncul di jendela foto saat pin diketuk)',ref_note_ph:'Penjelasan untuk foto ini',edit_note:'✎ Tulis penjelasan',snd_off:'Ketuk untuk menyalakan suara',snd_on:'Suara menyala (ketuk untuk mematikan)',v_back5:'Mundur 5 detik',v_fwd5:'Maju 5 detik',v_prev:'Mundur 1 gambar',v_next:'Maju 1 gambar',v_sec:'{n} detik',v_hint:'Ketuk untuk berhenti・Ketuk 2x kiri/kanan untuk mundur/maju 5 detik',vid_body:'Deskripsi video',vid_add:'Tambah catatan di ({t})',vid_ph:'Penjelasan adegan ini',vid_setnow:'Samakan dengan waktu sekarang',
     vid_hint:'Hentikan video di adegan lalu tekan「＋」. Saat diputar, catatan muncul seperti subtitle',tap_vnote:'Ketuk untuk catatan',read_panel:'Foto layar mesin las untuk dibaca',mf_wire:'Kecepatan kawat',mf_power:'Daya laser',mf_wobf:'Frekuensi wobble',mf_wobw:'Lebar wobble',mf_pulse:'Lebar pulsa',mf_wob:'Wobble',mf_wt:'Kawat (bahan・diameter)',mf_wt_s:'Kawat',
     'v_SUS1.0':'Stainless 1.0mm','v_SUS1.2':'Stainless 1.2mm','v_鉄1.0':'Besi 1.0mm','v_鉄1.2':'Besi 1.2mm','v_鉄1.6':'Besi 1.6mm',v_なめ付け:'Las tanpa kawat (なめ付け)',from_photo:'Baca dari foto di album',photo_ng:'品番 tidak terbaca dari foto. Masukkan 品番',show:'Lihat',manual_t:'Kamera tidak bisa dipakai',manual_p:'Masukkan 品番 (izinkan kamera di Pengaturan untuk scan)',demo_new:'← Nomor belum terdaftar (coba daftar baru)',ref:'Contoh',tap_close:'Ketuk untuk tutup',g_swipe:'Geser kiri/kanan untuk ganti foto',ref_hint:'Tekan 📷 untuk menambah foto contoh pada nomor ini',hint_next:'Setiap ketuk, tampilan berganti',post:'Proses akhir (後処理)',atoake:'Bor setelah las (あと開け)',add_weld:'＋ Tambah mesin las',read_sheet:'Baca dari lembar cek',read_hint:'Foto lembar cek untuk isi otomatis 品番・品名・pelanggan・後処理・支給品. Cek lalu simpan',
     reading:'Membaca…',read_ok:'Sudah dibaca. Cek isinya',read_ng:'Tidak bisa dibaca',demo_read:'Demo: diisi nilai contoh',pn_diff:'品番 di foto berbeda:',
@@ -1604,10 +1632,10 @@ function cardTap(e){
   if(e.target.closest('.pin,.card-btns'))return;
   if(document.querySelector('#feed .pin.open')){closeBubbles();return}
   const v=e.currentTarget&&e.currentTarget.querySelector('video.main');
-  if(v){toggleSound(v);return} // 動画のカードは、タップで音を出す／消す
+  if(v){vidTap(e,v);return} // 動画のカードは、タップで一時停止／再生（左右の端のダブルタップで5秒とばす）。音は左上のボタン
   setMode((mode+1)%MODES.length);if(mode===1)eyeHint();
 }
-function eyeHint(){const h=document.getElementById('eyeHint');h.textContent=t('hint_next');h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1400)}
+function eyeHint(){const h=document.getElementById('eyeHint');h.textContent=t('hint_next');h.classList.remove('up');h.classList.add('show');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),1400)}
 function togglePin(b){
   if(b.closest('#annDlg'))return;
   if(b.dataset.ref){closeBubbles();const eb=b.closest('.card')&&b.closest('.card').querySelector('.card-btns .expand');holoEdit=eb?{eb,i:+b.dataset.i}:null;let rs=b.dataset.ref;try{if(b.dataset.refs)rs=JSON.parse(b.dataset.refs)}catch(e){}openHolo(+b.dataset.i+1,b.dataset.text,rs,b.dataset.note);return}
@@ -1713,25 +1741,93 @@ function sndFlash(v){const f=v.closest('.card')&&v.closest('.card').querySelecto
   f.textContent=v.muted?'🔇':'🔊';f.classList.add('show');clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('show'),700)}
 function toggleSound(v){
   wantSound=v.muted;v.muted=!v.muted;
-  if(v.src||v.currentSrc)v.play().catch(()=>{v.muted=true;wantSound=false;v.play().catch(()=>{});sndBadge(v)});
+  if((v.src||v.currentSrc)&&!v._uPause)v.play().catch(()=>{v.muted=true;wantSound=false;v.play().catch(()=>{});sndBadge(v)});
   sndBadge(v);sndFlash(v);
 }
 function vidShow(v,on){if(!v)return;v.dataset.vis=on?'1':'';
-  if(on){loadVid(v);if(v.src||v.currentSrc){v.muted=!wantSound;v.play().catch(()=>{v.muted=true;sndBadge(v);v.play().catch(()=>{})})}sndBadge(v)}
+  if(on){v._uPause=false;vidUI(v);vidHint();loadVid(v);if(v.src||v.currentSrc){v.muted=!wantSound;v.play().catch(()=>{v.muted=true;sndBadge(v);v.play().catch(()=>{})})}sndBadge(v)}
   else{v.pause();v.muted=true;sndBadge(v)}}
+/* ========= 動画の操作（YouTubeのように） =========
+   ・画面をタップ：一時停止 ⇔ 再生（真ん中に ⏸ / ▶ が一瞬出る）
+   ・左右の端（3割ずつ）をダブルタップ：5秒戻る／5秒進む。続けてタップするとさらに5秒ずつ
+   ・下のバー：指でなぞると好きな場面へ（なぞっている間は止めて、離すと元の状態に戻す）。黄色い点は脚注の場所
+   ・止めている時：真ん中に「5秒戻る・1コマ戻る・再生・1コマ進む・5秒進む」。コマのボタンは押し続けると連続で送る
+   ページの上下スワイプはスクロールなので、タップ（click）だけを拾ってぶつからないようにしている。バーの上だけは指の動きをバーが取る */
+const VSTEP=1/30,VSKIP=5;
+function vidCtlHTML(){
+  const b=(cls,ic,lb,act)=>`<button type="button" class="${cls}" ${act}><span>${ic}</span>${lb?`<small>${esc(lb)}</small>`:''}</button>`;
+  return `<div class="vbig">▶</div><div class="vrip l"><b>◀◀</b><span></span></div><div class="vrip r"><b>▶▶</b><span></span></div>
+  <div class="vbtns" onclick="event.stopPropagation()">${b('vb5','⏪',t('v_back5'),'onclick="vidCtl(this,\'b5\')"')}${b('vb1','◀|',t('v_prev'),'onpointerdown="vidHold(event,this,-1)"')}${b('vplay','▶','','onclick="vidCtl(this,\'play\')"')}${b('vf1','|▶',t('v_next'),'onpointerdown="vidHold(event,this,1)"')}${b('vf5','⏩',t('v_fwd5'),'onclick="vidCtl(this,\'f5\')"')}</div>
+  <div class="vbar" onclick="event.stopPropagation()" onpointerdown="vbarDown(event,this)"><span class="vtm">0:00</span><div class="vtk"><i class="vfill"></i><i class="vkn"></i></div><span class="vdu">0:00</span></div>`;
+}
+const vidOf=el=>{const c=el&&el.closest('.card');return c&&c.querySelector('video.main')};
+function vidDur(v){const d=v.duration;return isFinite(d)&&d>0?d:0}
+function vidSeek(v,tm){const d=vidDur(v);if(!d)return;v.currentTime=Math.max(0,Math.min(d-.03,tm));vidBar(v);vidTick(v)}
+function vidFmt(x,fine){if(!fine)return fmtT(x);x=Math.max(0,+x||0);const s=Math.floor(x);return fmtT(s)+'.'+Math.floor((x-s)*10)}
+function vidBar(v){const c=v.closest('.card');if(!c)return;const bar=c.querySelector('.vbar');if(!bar)return;
+  const d=vidDur(v),ct=v.currentTime||0,f=d?Math.min(1,ct/d):0,fine=v.paused&&v._uPause;
+  bar.querySelector('.vfill').style.width=f*100+'%';bar.querySelector('.vkn').style.left=f*100+'%';
+  bar.querySelector('.vtm').textContent=vidFmt(ct,fine);bar.querySelector('.vdu').textContent=fmtT(Math.round(d))}
+function vidMeta(v){const c=v.closest('.card');if(!c)return;const tk=c.querySelector('.vbar .vtk'),d=vidDur(v);if(!tk)return;
+  tk.querySelectorAll('.vnt').forEach(x=>x.remove());
+  if(d){let ns;try{ns=sortNotes(JSON.parse(v.dataset.notes||'[]'))}catch(e){ns=[]}
+    ns.forEach(n=>{if(n.t>=0&&n.t<=d)tk.insertAdjacentHTML('beforeend',`<i class="vnt" style="left:${n.t/d*100}%"></i>`)})}
+  vidBar(v)}
+function vidUI(v){const c=v.closest('.card');if(!c)return;
+  if(!v.paused)v._uPause=false;
+  c.classList.toggle('vpaused',!!(v.paused&&v._uPause));
+  const pb=c.querySelector('.vbtns .vplay span');if(pb)pb.textContent='▶';
+  vidBar(v);
+  if(!v.paused&&!v._raf){const go=()=>{if(v.paused||!v.isConnected){v._raf=0;return}vidBar(v);v._raf=requestAnimationFrame(go)};v._raf=requestAnimationFrame(go)}}
+function vidBig(v,ic){const b=v.closest('.card')&&v.closest('.card').querySelector('.vbig');if(!b)return;b.textContent=ic;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),450)}
+function vidPlay(v){v._uPause=false;if(!(v.src||v.currentSrc)){loadVid(v);return}
+  v.play().catch(()=>{v.muted=true;wantSound=false;sndBadge(v);v.play().catch(()=>{})});vidUI(v)}
+function vidPause(v){v._uPause=true;v.pause();vidUI(v)}
+function vidToggle(v){if(v.paused){vidPlay(v);vidBig(v,'▶')}else{vidPause(v)}}
+function vidTap(e,v){
+  const c=v.closest('.card'),r=c.getBoundingClientRect(),x=r.width?(e.clientX-r.left)/r.width:.5,now=Date.now(),side=x<.3?-1:x>.7?1:0;
+  if(side&&v._sk&&v._sk.side===side&&now-v._sk.t<700){clearTimeout(v._tapT);v._tapT=0;vidSkip(v,side);return} // とばしている途中のタップは、さらに5秒
+  if(side){
+    if(v._tapT&&v._tapSide===side){clearTimeout(v._tapT);v._tapT=0;v._sk={side,t:now,n:0};vidSkip(v,side);return}
+    clearTimeout(v._tapT);v._tapSide=side;v._tapT=setTimeout(()=>{v._tapT=0;vidToggle(v)},260);return}
+  clearTimeout(v._tapT);v._tapT=0;v._sk=null;vidToggle(v);
+}
+function vidSkip(v,dir){
+  const now=Date.now();if(!v._sk||v._sk.side!==dir||now-v._sk.t>=700)v._sk={side:dir,t:now,n:0};
+  v._sk.t=now;v._sk.n++;vidSeek(v,(v.currentTime||0)+dir*VSKIP);
+  const rp=v.closest('.card').querySelector('.vrip.'+(dir<0?'l':'r'));
+  if(rp){rp.querySelector('span').textContent=t('v_sec').replace('{n}',v._sk.n*VSKIP);rp.classList.add('show');clearTimeout(rp._t);rp._t=setTimeout(()=>rp.classList.remove('show'),650)}}
+function vidStep(v,dir){if(!v.paused||!v._uPause)vidPause(v);vidSeek(v,(v.currentTime||0)+dir*VSTEP)}
+function vidCtl(btn,k){const v=vidOf(btn);if(!v)return;
+  if(k==='play')vidPlay(v);else if(k==='b5'){vidSkip(v,-1)}else if(k==='f5'){vidSkip(v,1)}}
+function vidHold(e,btn,dir){ // 1コマ送り：押したら1コマ、押し続けると連続で
+  e.preventDefault();e.stopPropagation();const v=vidOf(btn);if(!v)return;
+  vidStep(v,dir);let iv=0;const to=setTimeout(()=>{iv=setInterval(()=>vidStep(v,dir),90)},420);
+  const end=()=>{clearTimeout(to);clearInterval(iv);['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.removeEventListener(ev,end))};
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,end))}
+function vbarDown(e,bar){ // 下のバー：なぞって好きな場面へ
+  const v=vidOf(bar);if(!v||!vidDur(v))return;e.preventDefault();e.stopPropagation();
+  const tk=bar.querySelector('.vtk'),was=!v.paused;bar.classList.add('drag');try{bar.setPointerCapture(e.pointerId)}catch(_){}
+  if(was){v._dragging=1;v.pause()}
+  const at=ev=>{const r=tk.getBoundingClientRect();vidSeek(v,Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*vidDur(v))};at(e);
+  const mv=ev=>at(ev),up=()=>{bar.classList.remove('drag');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);
+    v._dragging=0;if(was)vidPlay(v);else vidUI(v)};
+  bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)}
+function vidHint(){const n=ls.get('shiji_vhint')||0;if(n>=3)return;ls.set('shiji_vhint',n+1);
+  const h=document.getElementById('eyeHint');if(!h)return;h.textContent=t('v_hint');h.classList.add('show','up');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('show'),2600);setTimeout(()=>{if(!h.classList.contains('show'))h.classList.remove('up')},3000)}
 function vidFail(v){ // 動画をどうしても読めない時は、サムネイル＋再生ボタン（拡大して再生）
   const card=v.closest('.card');if(!card||v.dataset.failed)return;
   if(!v.dataset.ld&&v.dataset.vid){loadVid(v);return} // まだApps Script経由を試していなければ、先にそちらで読む
   if(v.dataset.src&&!v.dataset.tried&&(v.getAttribute('src')||'')!==v.dataset.src){v.dataset.tried=1;v.src=v.dataset.src;v.load();if(v.dataset.vis==='1')v.play().catch(()=>{});return} // 次にドライブの直リンク
   v.dataset.failed=1;
   let m;try{m=JSON.parse(card.dataset.m)}catch(e){return}
-  card.querySelectorAll('.snd,.sndflash').forEach(x=>x.remove());v.insertAdjacentHTML('afterend',`<img class="main" src="${esc(thumb(m,1200))}" alt=""><button class="play" onclick="event.stopPropagation();openLb(JSON.parse(this.closest('.card').dataset.m))">▶</button>`);v.remove();
+  card.querySelectorAll('.snd,.sndflash,.vbig,.vrip,.vbtns,.vbar').forEach(x=>x.remove());card.classList.remove('has-vid','vpaused');v.insertAdjacentHTML('afterend',`<img class="main" src="${esc(thumb(m,1200))}" alt=""><button class="play" onclick="event.stopPropagation();openLb(JSON.parse(this.closest('.card').dataset.m))">▶</button>`);v.remove();
 }
 function mediaCard(p,r,m,title){
   const src=thumb(m), ra=ryPageOf(p,r);
-  const inner=m.k==='v'?`<video class="main" ${m.id?`data-vid="${esc(m.id)}" data-src="${esc(vidSrc(m))}" poster="${esc(thumb(m,800))}"`:`src="${esc(vidSrc(m))}"`} muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture data-notes="${esc(JSON.stringify(m.notes||[]))}" ontimeupdate="vidTick(this)" onerror="vidFail(this)"></video><div class="vsub"></div><div class="snd"><span class="i">🔇</span><span class="l">${esc(t('snd_off'))}</span></div><div class="sndflash">🔊</div>`
+  const inner=m.k==='v'?`<video class="main" ${m.id?`data-vid="${esc(m.id)}" data-src="${esc(vidSrc(m))}" poster="${esc(thumb(m,800))}"`:`src="${esc(vidSrc(m))}"`} muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture data-notes="${esc(JSON.stringify(m.notes||[]))}" ontimeupdate="vidTick(this);vidBar(this)" onplay="vidUI(this)" onpause="vidUI(this)" onloadedmetadata="vidMeta(this)" ondurationchange="vidMeta(this)" onerror="vidFail(this)"></video><div class="vsub"></div><button type="button" class="snd" onclick="event.stopPropagation();toggleSound(this.closest('.card').querySelector('video.main'))"><span class="i">🔇</span><span class="l">${esc(t('snd_off'))}</span></button><div class="sndflash">🔊</div>${vidCtlHTML()}`
     :`<img class="bg" src="${esc(thumb(m,400))}" alt=""><div class="stage">${annotatedFrame(m,src)}</div>`;
-  return `<section class="card c-media${ra?' ry-on':''}" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
+  return `<section class="card c-media${m.k==='v'?' has-vid':''}${ra?' ry-on':''}" data-pn="${esc(p.pn)}" data-m="${esc(JSON.stringify(m))}" onclick="cardTap(event)">${inner}
     <div class="chip-pn">${esc(p.pn)}</div><div class="card-btns">${(()=>{const ix=parseMedia(r.media).findIndex(x=>(x.id||x.local)===(m.id||m.local));
       return m.k==='p'?`<button class="expand" onclick="event.stopPropagation();editMedia('${esc(r.id)}',${ix})">✎ ${esc(t('edit_ann'))}</button>`
         :`<button class="expand" onclick="event.stopPropagation();editVideo('${esc(r.id)}',${ix})">✎ ${esc(t('edit_vid'))}</button>`})()}${r.type!=='不良'?`<button class="expand" onclick="event.stopPropagation();openRy('${esc(r.id)}')">${esc(t(ra?'ry_btn_on':'ry_btn'))}</button>`:''}</div>${ryStamp(ra)}
