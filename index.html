@@ -2054,7 +2054,7 @@ function ordRestore(k){if(!ordHidden.includes(k))return;ordHidden=ordHidden.filt
   const di=ordDefault.indexOf(k);let at=0;for(let j=di-1;j>=0;j--){const q=ordKeys.indexOf(ordDefault[j]);if(q>=0){at=q+1;break}}
   ordKeys.splice(at,0,k);renderOrd(k)}
 ordList.addEventListener('pointerdown',e=>{
-  if(e.button>0||e.target.closest('.ord-h,.ord-b'))return;const row=e.target.closest('.ord-row');if(!row)return;
+  if(e.button>0||ordDragging||e.target.closest('.ord-h,.ord-b'))return;const row=e.target.closest('.ord-row');if(!row)return;
   const c=row.querySelector('.ord-c'),x0=e.clientX,y0=e.clientY,id=e.pointerId;let mode=null,tx=0;
   const mv=ev=>{if(ev.pointerId!==id)return;const dx=ev.clientX-x0,dy=ev.clientY-y0;
     if(!mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){mode='h';ordSwiping=true;c.classList.add('sw');try{row.setPointerCapture(id)}catch(_){}}else if(Math.abs(dy)>10){mode='v';end();return}else return}
@@ -2069,26 +2069,31 @@ ordList.addEventListener('pointerdown',e=>{
 ordList.addEventListener('click',e=>{if(ordSwiping){e.stopPropagation();e.preventDefault()}},true);
 function ordMove(i,d){const j=i+d;if(j<0||j>=ordKeys.length)return;const k=ordKeys[i];[ordKeys[i],ordKeys[j]]=[ordKeys[j],ordKeys[i]];renderOrd(k)}
 function ordReset(){ordKeys=ordDefault.filter(k=>!ordHidden.includes(k));renderOrd()}
-/* ≡ をつかんで上下に動かす（指でもマウスでも） */
+/* ≡ をつかんで上下に動かす（指でもマウスでも）
+   ・つかんでいる行そのものはDOMから抜き差ししない（となりの行を動かす）。iPadのSafariは、抜き差しした時点で指の追跡（pointer capture）が切れ、
+     指が≡から少しずれると動きが止まったり、指を離しても「つかんだまま」になったりしていた
+   ・指の動き・離したことは window で受ける（≡の上から指が外れても取りこぼさない） */
+let ordDragging=false;
 ordList.addEventListener('pointerdown',e=>{
-  const h=e.target.closest('.ord-h');if(!h)return;e.preventDefault();
-  const row=h.closest('.ord-row'),sheet=ordList.closest('.sheet');row.classList.add('drag');
-  try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const h=e.target.closest('.ord-h');if(!h||ordDragging||ordSwiping||e.button>0)return;e.preventDefault();
+  const id=e.pointerId,row=h.closest('.ord-row'),sheet=ordList.closest('.sheet');ordDragging=true;row.classList.add('drag');
+  try{h.setPointerCapture(id)}catch(_){}
   let y0=e.clientY,sc=sheet.scrollTop,lastY=e.clientY,timer=null;
   const place=()=>{
     for(let g=0;g<20;g++){const dy=lastY-y0+(sheet.scrollTop-sc),prev=row.previousElementSibling,next=row.nextElementSibling,top0=row.offsetTop;
-      if(dy<0&&prev&&-dy>prev.offsetHeight/2)ordList.insertBefore(row,prev);
+      if(dy<0&&prev&&-dy>prev.offsetHeight/2)ordList.insertBefore(prev,next); // 上の行を下へ回す（next が無ければ最後へ）
       else if(dy>0&&next&&dy>next.offsetHeight/2)ordList.insertBefore(next,row);
       else break;
       y0+=row.offsetTop-top0}
     row.style.transform=`translateY(${lastY-y0+(sheet.scrollTop-sc)}px)`};
   const edge=()=>{const b=sheet.getBoundingClientRect();const v=lastY<b.top+70?-12:lastY>b.bottom-70?12:0;if(v){sheet.scrollTop+=v;place()}};
-  const mv=ev=>{lastY=ev.clientY;place()};
-  const up=()=>{clearInterval(timer);h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
-    row.style.transform='';row.classList.remove('drag');ordKeys=[...ordList.querySelectorAll('.ord-row')].map(r=>r.dataset.k);renderOrd(row.dataset.k)};
+  const mv=ev=>{if(ev.pointerId!==id)return;lastY=ev.clientY;place();if(ev.cancelable)ev.preventDefault()};
+  const up=ev=>{if(ev.pointerId!==id)return;clearInterval(timer);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+    ordDragging=false;row.style.transform='';row.classList.remove('drag');ordKeys=[...ordList.querySelectorAll('.ord-row')].map(r=>r.dataset.k);renderOrd(row.dataset.k)};
   timer=setInterval(edge,30);
-  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
 });
+ordList.addEventListener('touchmove',e=>{if(ordDragging&&e.cancelable)e.preventDefault()},{passive:false}); // つかんでいる間は画面がスクロールしない
 // ≡ を下に動かしても、シートが閉じないようにする
 ['touchstart','touchmove'].forEach(ev=>ordList.addEventListener(ev,e=>{if(e.target.closest('.ord-h')||ordSwiping)e.stopPropagation()},{passive:true})); // 左スワイプ中も閉じない
 async function saveOrd(){
