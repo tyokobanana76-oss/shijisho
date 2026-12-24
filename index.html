@@ -499,6 +499,7 @@ body:has(#annDlg:not(.hidden)) #homeBtn,body:has(#vidDlg:not(.hidden)) #homeBtn{
 .list-item small{display:block;opacity:.5}
 .qhits{margin-top:10px}.qhits .list-item b{font-size:20px;letter-spacing:.5px}.qhits mark{background:none;color:var(--accent)}
 .qhits .qcount{font-size:13px;opacity:.55;margin:4px 0}
+.qhits .qsnip{opacity:.75;color:#fbbf24;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 #scanner{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;margin-top:12px}
 #scanner video,#scanner canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -871,7 +872,7 @@ body.bare .c-media .vsub{opacity:0!important}
   <div class="row"><button type="button" class="b-sub" onclick="closeSheet('ryDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
 </form></div>
 
-<div id="searchDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('searchDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('searchDlg');lookup(q.value)"><div class="grab"></div>
+<div id="searchDlg" class="overlay hidden" onclick="if(event.target===this)closeSheet('searchDlg')"><form class="sheet" onsubmit="event.preventDefault();closeSheet('searchDlg');searchGo(q.value)"><div class="grab"></div>
   <h3 data-t="search_t"></h3>
   <div style="display:flex;gap:10px;margin-top:12px"><input id="q" data-tp="search_ph" autocomplete="off" inputmode="numeric" style="flex:1" oninput="searchHits()"><button class="b-main" style="padding:0 22px;border-radius:14px;font-weight:900" data-t="show"></button></div>
   <datalist id="pnList"></datalist>
@@ -930,7 +931,7 @@ const GAS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnM
 const GAS_OK=u=>typeof u==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u);
 const GAS_URL = (()=>{try{const o=JSON.parse(localStorage.getItem('shiji_gas_url')||'null');if(o&&o.from===GAS_DEFAULT&&GAS_OK(o.to))return o.to}catch(e){}return GAS_DEFAULT})();
 function gasMoved(d){if(!d||!GAS_OK(d.moved)||d.moved===GAS_URL)return false;
-  try{localStorage.setItem('shiji_gas_url',JSON.stringify({from:GAS_DEFAULT,to:d.moved}));localStorage.removeItem('shiji_cache')}catch(e){}return true}
+  try{localStorage.setItem('shiji_gas_url',JSON.stringify({from:GAS_DEFAULT,to:d.moved}));localStorage.removeItem('shiji_cache')}catch(e){}try{dcClear()}catch(e){}return true}
 // 合言葉：データの置き場（Apps Script）は、合言葉が合わないと何も返さない。
 // 端末は一度入れた合言葉を覚えておき、毎回いっしょに送る。違う・変わった時は {need_key:true} が返るので、入力画面を出す。
 const KEY_LS='shiji_key';
@@ -943,6 +944,7 @@ function askKey(){
   const wrong=!!gasKey;gasKey='';
   try{localStorage.removeItem(KEY_LS);localStorage.removeItem('shiji_cache');
     Object.keys(localStorage).filter(k=>k.startsWith('shiji_3d_')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{dcClear();mcClear()}catch(e){} // 端末に残した写真・動画・データの控えも消す
   try{products=[];records=[];afterLoad()}catch(e){}
   const tried=sessionStorage.getItem('shiji_key_tried')==='1';sessionStorage.removeItem('shiji_key_tried');
   const o=document.createElement('div');o.className='keygate';
@@ -1058,6 +1060,60 @@ Object.assign(T.id,{m3d:'Gambar 3D',m3d_note:'Ini gambar referensi sederhana bua
 /* ========= データ ========= */
 let products=[],records=[],pending=[],curPn=null;
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ========= 端末の中の置き場（写真・動画・立体図・データの控え） =========
+   ・Apps Script から受け取った写真・動画・立体図の元ファイルを、この端末の「shiji-media-v1」に残す（画質はそのまま）。
+     2回目からは通信なしで出る。sw.js が、ドライブのサムネイルを読む時にも同じものを返す。
+   ・品番と記録の控え（前回のデータ）も「shiji-data-v1」に置く（localStorage は5MBまでで、品番が増えると入らなくなるため）。
+   ・合言葉が違う・変わった時は全部消す（askKey）。合計が上限（mcMax）を超えたら、長く見ていない物から消す。
+     上限は 500MB か、iPadの空き容量の1割の、小さい方。iPadが空きを作るために消しても、次に見る時に置き場から取り直すだけ。 */
+const MC='shiji-media-v1',DC='shiji-data-v1',MC_LS='shiji_mc';
+let MC_MAX=5e8;
+try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{if(e&&e.quota>0){
+  let mine=0;for(const k in mcIdx)mine+=+mcIdx[k][0]||0;const free=e.quota-(e.usage||0)+mine;MC_MAX=Math.max(5e7,Math.min(5e8,free*.1))}}).catch(()=>{})}catch(e){}
+const mcOk=(()=>{try{return typeof caches!=='undefined'&&window.isSecureContext===true}catch(e){return false}})();
+const mcBase=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+const mcKey=id=>mcBase+'__m/'+encodeURIComponent(id);
+let mcIdx=(()=>{try{return JSON.parse(localStorage.getItem(MC_LS)||'{}')||{}}catch(e){return {}}})(); // {ファイル番号:[バイト数,最後に使った時刻]}
+let mcIdxT=null;const mcSaveIdx=(later)=>{clearTimeout(mcIdxT);const f=()=>{try{localStorage.setItem(MC_LS,JSON.stringify(mcIdx))}catch(e){}};later?mcIdxT=setTimeout(f,1500):f()};
+async function mcGet(id){if(!mcOk||!id)return null;
+  try{const r=await(await caches.open(MC)).match(mcKey(id));
+    if(!r){if(mcIdx[id]){delete mcIdx[id];mcSaveIdx(true)}return null}
+    const b=await r.blob();mcIdx[id]=[b.size,Date.now()];mcSaveIdx(true);return b}catch(e){return null}}
+async function mcPut(id,blob){if(!mcOk||!id||!blob||!blob.size||mcIdx[id])return;
+  const put=async()=>{const c=await caches.open(MC);await mcTrim(c,blob.size);
+    await c.put(mcKey(id),new Response(blob,{headers:{'Content-Type':blob.type||'application/octet-stream'}}));
+    mcIdx[id]=[blob.size,Date.now()];mcSaveIdx();swPost({mcPut:id})};
+  try{await put()}catch(e){try{await mcTrim(await caches.open(MC),0,.5);await put()}catch(e2){}}} // 入らない時は古い方から半分消して1回だけやり直す
+async function mcTrim(c,add,keep=.8){let tot=add;const ids=Object.keys(mcIdx);for(const i of ids)tot+=+mcIdx[i][0]||0;
+  if(keep>=.8&&tot<=MC_MAX)return;ids.sort((a,b)=>(mcIdx[a][1]||0)-(mcIdx[b][1]||0));
+  const lim=keep<.8?tot*keep:MC_MAX*keep;for(const i of ids){if(tot<=lim)break;tot-=+mcIdx[i][0]||0;delete mcIdx[i];swPost({mcDel:i});try{await c.delete(mcKey(i))}catch(e){}}mcSaveIdx()}
+const swPost=m=>{try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage(m)}catch(e){}};
+function mcClear(){mcIdx={};swPost({mcClear:1});try{localStorage.removeItem(MC_LS);localStorage.removeItem('shiji_lh3ng');localStorage.removeItem('shiji_gasfiles')}catch(e){}if(mcOk)caches.delete(MC).catch(()=>{})}
+// この端末でドライブの lh3 の画像が読めなかったことがあるか（あれば、しばらくは lh3 を飛ばして Apps Script 経由にする）
+function lh3Ng(set){try{if(set){localStorage.setItem('shiji_lh3ng',String(Date.now()));return true}return Date.now()-(+localStorage.getItem('shiji_lh3ng')||0)<14*864e5}catch(e){return false}}
+// 品番と記録の控え
+let dcStr=''; // 控えの中身（Apps Script の返事と同じなら画面を作り直さない）
+const dcKey=mcBase+'__data/v1';
+async function dcGet(){
+  if(mcOk){try{const r=await(await caches.open(DC)).match(dcKey);if(r){const txt=await r.text();const d=JSON.parse(txt);dcStr=txt;return d}}catch(e){}}
+  const d=ls.get('shiji_cache');if(d){try{dcStr=localStorage.getItem('shiji_cache')||''}catch(e){}}return d}
+function dcSet(d,txt){txt=txt||JSON.stringify(d);dcStr=txt;
+  if(!mcOk){ls.set('shiji_cache',d);return}
+  caches.open(DC).then(c=>c.put(dcKey,new Response(txt,{headers:{'Content-Type':'application/json'}})))
+    .then(()=>{try{localStorage.removeItem('shiji_cache')}catch(e){}}).catch(()=>ls.set('shiji_cache',d))}
+function dcClear(){dcStr='';try{localStorage.removeItem('shiji_cache')}catch(e){}if(mcOk)caches.delete(DC).catch(()=>{})}
+// 品番を開いたら、その品番の写真を裏で端末に読み込んでおく（スワイプした時にすぐ出るように）。
+// この端末でドライブの画像が直接読めない時（lh3Ng）だけ。一度に2枚まで、別の品番を開いたらやめる
+function mediaIdsOf(pn){const ids=new Set(),p=findP(pn);
+  const add=x=>{if(x&&x.id&&!/^in/.test(x.id))ids.add(x.id)};
+  for(const r of recsOf(pn))for(const m of parseMedia(r.media)){if(m.k==='p'){add(m);for(const pin of (m.pins||[])){add(pin.ref);(pin.more||[]).forEach(add)}}}
+  if(p){try{JSON.parse(p.gauge_photos||'[]').forEach(add)}catch(e){}}
+  return [...ids]}
+let pfTok=0;
+function prefetchPn(pn){if(!GAS_URL||!mcOk||!lh3Ng())return;const tok=++pfTok;
+  const todo=mediaIdsOf(pn).filter(id=>!mcIdx[id]&&!gasBlobP[id]);if(!todo.length)return;
+  setTimeout(()=>{const next=()=>{if(tok!==pfTok||!todo.length)return;const id=todo.shift();gasBlob(id).catch(()=>{}).finally(next)};next();next()},1200)}
+
 let lang=ls.get('shiji_lang')||'ja';
 const t=k=>(T[lang]&&T[lang][k])||T.ja[k]||k, tv=v=>{const r=t('v_'+v);return r==='v_'+v?v:r};
 
@@ -1083,7 +1139,15 @@ const me=()=>ls.get('shiji_me')||'';
 const parseMedia=m=>{try{return m?JSON.parse(m):[]}catch(e){return []}};
 const localById={}; // 今アップした写真：ドライブの準備ができるまで端末の中の画像を使う
 const thumb=(m,w=1200)=>m.local||(m.id&&localById[m.id])||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w${w}`;
-const findP=pn=>products.find(p=>norm(p.pn)===norm(pn));
+/* 品番→製品・品番→記録の早見表。品番や記録が何千件になっても、開く・探すがすぐ終わるように、データが変わった時だけ作り直す */
+let ixP=null,ixR=null,ixSrcP=null,ixSrcR=null,ixLenP=-1,ixLenR=-1,ixVer=0,ixBuilt=-1;
+function ixFresh(){if(ixSrcP===products&&ixSrcR===records&&ixLenP===products.length&&ixLenR===records.length&&ixBuilt===ixVer)return;
+  ixP=new Map();for(const p of products)ixP.set(norm(p.pn),p);
+  ixR=new Map();for(const r of records){const k=norm(r.pn);let a=ixR.get(k);if(!a)ixR.set(k,a=[]);a.push(r)}
+  ixSrcP=products;ixSrcR=records;ixLenP=products.length;ixLenR=records.length;ixBuilt=ixVer;srchIx=null}
+const findP=pn=>{ixFresh();return ixP.get(norm(pn))};
+const recsAll=pn=>{ixFresh();return ixR.get(norm(pn))||[]};
+let srchIx=null; // 検索用：品番ごとに、品名・得意先・注意点・記録の本文・ピンの文をまとめた文字列
 const curProduct=()=>findP(curPn);
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function busy(m){let b=document.getElementById('busy');if(m===false){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='busy';b.className='busy';document.body.appendChild(b)}b.textContent=m}
@@ -1107,7 +1171,7 @@ const trInputs=(o,i)=>`<details class="trp" ${o.text_vi||o.text_id?'open':''}><s
 async function loadAll(){
   if(!GAS_URL){const d=ls.get('shiji_demo')||SEED;products=d.products;records=d.records;afterLoad();return}
   document.getElementById('mode').classList.add('live');
-  const c=ls.get('shiji_cache');if(c){products=c.products;records=c.records;afterLoad()}
+  const c=await dcGet();if(c&&Array.isArray(c.products)){products=c.products;records=c.records||[];afterLoad()}
   loadNote('wait',t('loading'));
   let r=null,txt='';
   try{r=await fetch(gasU());txt=await r.text();const d=JSON.parse(txt);
@@ -1115,7 +1179,9 @@ async function loadAll(){
     if(needKey(d)){loadNote();document.getElementById('mode').classList.remove('live');return}
     sessionStorage.removeItem('shiji_key_tried');
     if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
-    products=d.products;records=d.records||[];ls.set('shiji_cache',d);lastLoad=Date.now();afterLoad();window.__loaded=true;loadNote()}
+    lastLoad=Date.now();window.__loaded=true;loadNote();
+    if(c&&dcStr===txt)return; // 控えと同じなら作り直さない（見ている画面もそのまま）
+    products=d.products;records=d.records||[];dcSet(d,txt);afterLoad()}
   catch(e){document.getElementById('mode').classList.remove('live');
     // 理由を画面に残す（通信の失敗・ログイン画面が返ってきた・形が違う など）
     const body=txt&&!/^\s*\{/.test(txt)?' / '+txt.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,120):'';
@@ -1125,17 +1191,17 @@ async function loadAll(){
    中身が変わった時だけ画面を作り直す（見ているページはそのまま）。編集中の時はしない */
 let lastLoad=0;
 async function refreshQuiet(){
-  try{const d=await(await fetch(gasU())).json();
+  try{const txt=await(await fetch(gasU())).text(),d=JSON.parse(txt);
     if(gasMoved(d)){location.reload();return}
     if(!d||d.need_key===true||!Array.isArray(d.products))return;
-    lastLoad=Date.now();if(JSON.stringify(d)===JSON.stringify(ls.get('shiji_cache')))return;
-    products=d.products;records=d.records||[];ls.set('shiji_cache',d);
+    lastLoad=Date.now();if(txt===dcStr)return;
+    products=d.products;records=d.records||[];dcSet(d,txt);
     const keep=feed.clientHeight?Math.round(feed.scrollTop/feed.clientHeight):0;afterLoad();feed.scrollTop=keep*feed.clientHeight}catch(e){}}
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible'||!GAS_URL||!lastLoad||Date.now()-lastLoad<60000)return;
   if(document.querySelector('.overlay:not(.hidden)')||document.getElementById('ryFx'))return;
   refreshQuiet()});
-function afterLoad(){pnList.innerHTML=products.map(p=>`<option value="${esc(p.pn)}">${esc(p.name)}</option>`).join('');buildFeed(curPn);
+function afterLoad(){buildFeed(curPn);
   if(curPn&&bg3){const m3=model3dOf(curPn);if(!m3)bg3dEnd();else if((m3.m.id||'')!==bg3.mid)bg3dIntro(curPn)} // 後ろで回す立体図も、新しく届いたデータの立体図に合わせる（古い控えのデータで開いた時）
   if(curPn){const pn=curPn;setTimeout(()=>ryMaybe(pn),400)}} // 開いている品番に新しく了承が入っていたら演出
 async function post(payload){const d=await(await fetch(gasU(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})).json();
@@ -1144,6 +1210,7 @@ async function post(payload){const d=await(await fetch(gasU(),{method:'POST',hea
   if(!d.ok)throw new Error(d.error);return d}
 async function send(payload){
   if(!GAS_URL){
+    ixVer++;
     if(payload.action==='saveProduct'){const i=products.findIndex(p=>norm(p.pn)===norm(payload.data.pn));i>=0?products[i]=payload.data:products.push(payload.data)}
     if(payload.action==='addRecord')records.push(payload.data);
     if(payload.action==='deleteRecord')records=records.filter(r=>r.id!==payload.id);
@@ -1153,7 +1220,7 @@ async function send(payload){
     if(payload.action==='updateMedia'){const r=records.find(x=>x.id===payload.id);const ms=parseMedia(r.media);Object.assign(ms[payload.index],payload.data);r.media=JSON.stringify(ms)}
     ls.set('shiji_demo',{products,records:records.map(r=>({...r,media:parseMedia(r.media).some(m=>String(m.local||'').startsWith('blob:'))?'':r.media}))});return true;
   }
-  try{busy('…');const d=await post(payload);products=d.products;records=d.records;ls.set('shiji_cache',d);
+  try{busy('…');const d=await post(payload);products=d.products;records=d.records;dcSet(d);
     if(curPn){const pn=curPn;setTimeout(()=>ryMaybe(pn),450)} // 了承を登録・保存した直後にも演出
     return true}
   catch(e){toast(t('fail')+'：'+e.message);return false}finally{busy(false)}
@@ -1165,9 +1232,9 @@ async function send(payload){
 let io;
 const ORDER_TYPE='並び順'; // 記録の種類「並び順」の写真欄に {k:'order',keys:[...]} を入れて、品番ごとのスワイプの順番を残す（Apps Scriptは変更不要）
 const GNOTE_TYPE='ゲージ説明'; // 記録の種類「ゲージ説明」の本文（_vi/_id つき）を、ゲージ欄と写真画面に出す（Apps Scriptは変更不要、記録一覧には出ない）
-function recsOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type!==ORDER_TYPE&&r.type!==GNOTE_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
-function orderRecs(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
-function gnoteOf(pn){return records.filter(r=>norm(r.pn)===norm(pn)&&r.type===GNOTE_TYPE&&String(r.body||'').trim()).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))[0]||null}
+function recsOf(pn){return recsAll(pn).filter(r=>r.type!==ORDER_TYPE&&r.type!==GNOTE_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+function orderRecs(pn){return recsAll(pn).filter(r=>r.type===ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+function gnoteOf(pn){return recsAll(pn).filter(r=>r.type===GNOTE_TYPE&&String(r.body||'').trim()).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))[0]||null}
 function orderKeysOf(pn){for(const r of orderRecs(pn)){const m=parseMedia(r.media).find(x=>x.k==='order');if(m&&Array.isArray(m.keys))return m}return null}
 /* ページの「中身の目印」。記録が消されて入れ直されると id（key）は変わるので、写真のファイル（fp）と、種類・文・写真の何枚目か（ft）で元の位置を探す */
 function fpOf(x){return x.m?'m:'+(x.m.id||x.m.name||''):x.key}
@@ -1607,16 +1674,25 @@ function finalCard(p){
 const pinText=pn=>pn['text_'+lang]||pn.text||'';
 const refNote=pn=>pn['note_'+lang]||pn.note||''; // 見本写真の説明（写真の窓に出る）
 // ドライブ画像が出ない時の予備：thumbnail → lh3 → Apps Script経由（iPhone/iPadで直接読めない時もこれで出る）
-const gasImgCache={};
-function gasImg(id){if(!GAS_URL)return Promise.reject();
-  return gasImgCache[id]||(gasImgCache[id]=fetch(gasU('img='+encodeURIComponent(id))).then(r=>r.json()).then(d=>{
-    if(needKey(d)||!d.ok)throw new Error(d.error);const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    return URL.createObjectURL(new Blob([u],{type:d.mime||'image/jpeg'}))}).catch(e=>{delete gasImgCache[id];throw e}))}
+// Apps Script経由で受け取った元ファイルは端末に残す（mcPut）。2回目からは通信なしで出る（画質は元のまま）
+const gasImgCache={},gasBlobP={};
+function gasBlob(id){
+  return gasBlobP[id]||(gasBlobP[id]=(async()=>{
+    const hit=await mcGet(id);if(hit)return hit;
+    if(!GAS_URL)throw new Error('no data');
+    const d=await(await fetch(gasU('img='+encodeURIComponent(id)))).json();
+    if(needKey(d)||!d.ok)throw new Error(d.error);if(!d.b64)throw new Error('file');
+    const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const b=new Blob([u],{type:d.mime||'image/jpeg'});mcPut(id,b);return b})().catch(e=>{delete gasBlobP[id];throw e}))}
+function gasImg(id){
+  return gasImgCache[id]||(gasImgCache[id]=gasBlob(id).then(b=>URL.createObjectURL(b)).catch(e=>{delete gasImgCache[id];throw e}))}
 document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG')return;
   const src=el.getAttribute('src')||'';const m=src.match(/[?&]id=([^&]+)/)||src.match(/googleusercontent\.com\/d\/([^=?&]+)/);if(!m)return;
   const id=decodeURIComponent(m[1]),n=+(el.dataset.retry||0);const w=(src.match(/sz=w(\d+)/)||src.match(/=w(\d+)/)||[0,1200])[1];
-  if(n===0){el.dataset.retry=1;el.src=`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;return}
-  if(n===1){el.dataset.retry=2;gasImg(id).then(u=>{el.src=u}).catch(()=>{})}},true);
+  // この端末で lh3 も読めなかったことがあれば、lh3 は飛ばしてすぐ Apps Script 経由（端末に残っていればそれ）にする
+  if(n===0&&!(mcIdx[id]||lh3Ng())){el.dataset.retry=1;el.src=`https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;return}
+  if(n===1)lh3Ng(true);
+  if(n<=1){el.dataset.retry=2;gasImg(id).then(u=>{el.src=u}).catch(()=>{})}},true);
 const refSrc=pn=>pn._refUrl||(pn.ref&&(pn.ref.local||`https://drive.google.com/thumbnail?id=${encodeURIComponent(pn.ref.id)}&sz=w1600`))||'';
 // 1つのピンに見本写真を2枚以上：1枚目は pin.ref、2枚目からは pin.more=[{id,w,h,name}]（古いアプリでは1枚目だけ出る）
 const moreSrc=x=>x._url||x.local||(x.id?`https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w1600`:'');
@@ -1742,7 +1818,7 @@ function loadVid(v){
   const use=u=>{v.src=u;v.load();if(v.dataset.vis==='1'){v.muted=!wantSound;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})}).finally(()=>sndBadge(v))}};
   if(!id){if(direct)use(direct);return}
   if(vidBlob[id]){use(vidBlob[id]);return}
-  gasFiles().then(ok=>ok?gasImg(id):Promise.reject()).then(u=>{vidBlob[id]=u;use(u)}).catch(()=>{if(direct)use(direct);else vidFail(v)});
+  (mcIdx[id]?gasImg(id).catch(()=>gasFiles().then(ok=>ok?gasImg(id):Promise.reject())):gasFiles().then(ok=>ok?gasImg(id):Promise.reject())).then(u=>{vidBlob[id]=u;use(u)}).catch(()=>{if(direct)use(direct);else vidFail(v)});
 }
 let wantSound=false; // 一度タップで音を出したら、次の動画も音ありで流す（iPadが止めた時は音なしに戻す）
 function sndBadge(v){const c=v.closest(VH);if(!c)return;const b=c.querySelector('.snd');if(!b)return;
@@ -1959,11 +2035,9 @@ function loadModel(m){
   if(m.data)return Promise.resolve(m.data); // デモ・保存前
   const id=m.id;if(m3Data[id])return m3Data[id];
   return m3Data[id]=(async()=>{
-    const ck='shiji_3d_'+id;let txt=null;try{txt=localStorage.getItem(ck)}catch(e){}
-    if(!txt){if(!GAS_URL)throw new Error('no data');
-      const d=await(await fetch(gasU('img='+encodeURIComponent(id)))).json();if(needKey(d)||!d.ok)throw new Error(d.error);if(!d.b64)throw new Error('file');
-      const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-      txt=new TextDecoder().decode(u);try{if(txt.length<2e6)localStorage.setItem(ck,txt)}catch(e){}}
+    let txt=null;try{txt=localStorage.getItem('shiji_3d_'+id)}catch(e){} // 前の版がここに残した控え（あれば使って、端末の置き場へ移す）
+    if(txt){mcPut(id,new Blob([txt],{type:'application/json'}));try{localStorage.removeItem('shiji_3d_'+id)}catch(e){}}
+    else txt=await(await gasBlob(id)).text();
     const data=JSON.parse(txt);if(!isModel(data))throw new Error(t('m3d_bad'));return data;
   })().catch(e=>{delete m3Data[id];throw e});
 }
@@ -2102,7 +2176,9 @@ async function pick3d(input){const f=input.files[0];input.value='';if(!f)return;
 // Apps Scriptがドライブのファイルを返せるか（?img=__ping__ に {ok:true,img:true} と返す版か）を1回だけ確かめる
 let gasFilesP=null;
 function gasFiles(){if(!GAS_URL)return Promise.resolve(false);
-  return gasFilesP||(gasFilesP=fetch(gasU('img=__ping__')).then(r=>r.json()).then(d=>!needKey(d)&&!!(d&&d.ok&&d.img===true)).catch(()=>{gasFilesP=null;return false}))}
+  try{if(localStorage.getItem('shiji_gasfiles')===GAS_URL)return Promise.resolve(true)}catch(e){} // 一度確かめた置き場は、次からは確かめない
+  return gasFilesP||(gasFilesP=fetch(gasU('img=__ping__')).then(r=>r.json()).then(d=>{const ok=!needKey(d)&&!!(d&&d.ok&&d.img===true);
+    if(ok)try{localStorage.setItem('shiji_gasfiles',GAS_URL)}catch(e){}return ok}).catch(()=>{gasFilesP=null;return false}))}
 async function upload3d(pn,data){
   const name=upName(fmtPn(pn),'立体図.json'),json=JSON.stringify(data);
   // ふだんは立体図をドライブの写真フォルダに置き、品番を開いた時だけ読む（立体図が増えてもアプリを開くのは重くならない）
@@ -2226,10 +2302,11 @@ async function saveOrd(){
 function lookup(raw){
   const n=norm(raw);if(!n)return;q.value='';q.blur();
   if(/^Y\d+/.test(n)){toast(t('order_no'));return}
-  const p=products.find(p=>norm(p.pn)===n);
+  const p=findP(n);
   curPn=p?p.pn:null; p?buildFeed(p.pn):buildFeed(null,fmtPn(raw));
   if(p){ryDone={pn:null,sig:''};setTimeout(()=>ryMaybe(p.pn),350)} // お客様了承済み・ゲージありの品番は開いた時に演出（データが後から届いた時は afterLoad で出す）
   if(p&&model3dOf(p.pn))setTimeout(()=>{if(curPn===p.pn)bg3dIntro(p.pn)},360); // 立体図があれば、後ろで大きく回す
+  if(p)prefetchPn(p.pn);
 }
 function applyLang(){
   document.documentElement.lang=lang;langBtn.innerHTML=`🌐 <span class="llong">${esc(t('lang'))}</span><b class="lshort">${{ja:'JA',vi:'VI',id:'ID'}[lang]}</b>`;
@@ -2391,7 +2468,7 @@ async function uploadGauge(pn){
   for(const x of gPhotos){
     if(!x._blob){out.push({...(x.id?{id:x.id}:{local:x.local}),w:x.w,h:x.h,...(x.name?{name:x.name}:{})});continue}
     if(!GAS_URL){out.push({local:x.url,w:x.w,h:x.h});continue}
-    busy(t('uploading'));const name=upName(fmtPn(pn),'gauge.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(x._blob)});out.push({id:d.id,w:x.w,h:x.h,name});
+    busy(t('uploading'));const name=upName(fmtPn(pn),'gauge.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(x._blob)});mcPut(d.id,x._blob);out.push({id:d.id,w:x.w,h:x.h,name});
   }
   busy(false);return out;
 }
@@ -2598,11 +2675,11 @@ async function uploadRefs(pins,pn){
   for(const p of pins){
     if(p._refFile){
     if(!GAS_URL){p.ref={local:p._refUrl,w:p._refW,h:p._refH}}
-    else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(p._refFile)});p.ref={id:d.id,w:p._refW,h:p._refH,name}}
+    else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(p._refFile)});mcPut(d.id,p._refFile);p.ref={id:d.id,w:p._refW,h:p._refH,name}}
     delete p._refFile}
     for(const x of (p.more||[])){if(!x._file)continue;
       if(!GAS_URL){x.local=x._url}
-      else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(x._file)});x.id=d.id;x.name=name}
+      else{busy(t('uploading'));const name=upName(fmtPn(pn),'ref.jpg');const d=await post({action:'upload',name,mime:'image/jpeg',b64:await toB64(x._file)});mcPut(d.id,x._file);x.id=d.id;x.name=name}
       delete x._file}}
   busy(false);
 }
@@ -2632,7 +2709,7 @@ async function saveRecord(){
     const extra=m=>m.k==='p'?{w:m.w,h:m.h,...(m.pins.length?{pins:m.pins.map(cleanPin)}:{}),...(m.strokes.length?{strokes:m.strokes}:{})}:((m.notes||[]).length?{notes:m.notes}:{});
     if(!GAS_URL){media=pending.map(m=>({k:m.k,local:m.url,...extra(m)}));toast(t('demo_media'))}
     else{try{for(let i=0;i<pending.length;i++){busy(`${t('uploading')} ${i+1}/${pending.length}`);const m=pending[i];
-        const name=upName(fmtPn(p.pn),m.name);const d=await post({action:'upload',name,mime:m.mime,b64:await toB64(m.blob)});if(m.k==='p')localById[d.id]=m.url;media.push({k:m.k,id:d.id,name,...extra(m)})}}
+        const name=upName(fmtPn(p.pn),m.name);const d=await post({action:'upload',name,mime:m.mime,b64:await toB64(m.blob)});if(m.k==='p')localById[d.id]=m.url;mcPut(d.id,m.blob);media.push({k:m.k,id:d.id,name,...extra(m)})}}
       catch(e){busy(false);toast(t('fail')+'：'+e.message);return}busy(false)}
   }
   const data={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),pn:p.pn,date:r_date.value,type,
@@ -2654,9 +2731,15 @@ async function ryDlgSave(){const r=ryRec;if(!r)return;const a=ryGetBox('rd');if(
   if(await send(out)){closeSheet('ryDlg');ryRec=null;const keep=Math.round(feed.scrollTop/feed.clientHeight);buildFeed(curPn);feed.scrollTop=keep*feed.clientHeight;toast(t('saved'))}}
 function askDelete(id){openSheet('confirmDlg');confirmNo.onclick=()=>closeSheet('confirmDlg');
   confirmYes.onclick=async()=>{closeSheet('confirmDlg');if(await send({action:'deleteRecord',id}))afterLoad()}}
+// 一覧：品番が何千件あってもすぐ開くように、最初の150件だけ描いて、下まで見たら続きを描く
+let listRest=[];
+const listRow=p=>`<button class="list-item" onclick="closeSheet('listDlg');lookup('${esc(p.pn)}')"><b>${esc(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small></button>`;
+function listMore(){if(!listRest.length)return;const sh=listBody.closest('.sheet');
+  if(sh&&sh.scrollHeight-sh.scrollTop-sh.clientHeight>1200)return;listBody.insertAdjacentHTML('beforeend',listRest.splice(0,150).map(listRow).join(''))}
 function openList(){
   const s=[...products].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
-  listBody.innerHTML=s.map(p=>`<button class="list-item" onclick="closeSheet('listDlg');lookup('${esc(p.pn)}')"><b>${esc(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small></button>`).join('');
+  listBody.innerHTML=s.slice(0,150).map(listRow).join('');listRest=s.slice(150);
+  const sh=listBody.closest('.sheet');if(sh&&!sh._lm){sh._lm=1;sh.addEventListener('scroll',listMore,{passive:true})}
   openSheet('listDlg');
 }
 /* ========= まとめて取り込み =========
@@ -2705,7 +2788,7 @@ async function importFiles(input){
     }catch(e){fails.push(pn+' '+(p.name||'')+'：'+e.message)}
   }
   busy(false);try{lock&&lock.release()}catch(e){}
-  if(last){products=last.products;records=last.records;ls.set('shiji_cache',last);afterLoad()}
+  if(last){products=last.products;records=last.records;dcSet(last);afterLoad()}
   alert(fails.length?`途中で止まった品番があります。同じファイルをもう一度選ぶと続きから入ります。\n\n${fails.join('\n')}`
     :`${todo.length}品番の取り込みが終わりました。`+(skip.length?`\n\n飛ばした品番（登録済み）：\n${list(skip)}`:''));
 }
@@ -2734,17 +2817,65 @@ function startScan(){
     if(hits[c]>=3){stopScan();if(navigator.vibrate)navigator.vibrate(80);lookup(c)}}); // 同じ値を3回読んだら確定
 }
 /* カメラが使えない時：品番を手で入れる（デモでは見本の品番から選べる） */
+function searchGo(raw){if(findP(raw)||/^Y\d+/.test(norm(raw))){lookup(raw);return}const h=srchFind(raw.trim()).hits;if(h.length===1){lookup(h[0].pn);return}lookup(raw)}
+/* ========= 目録（?mokuroku） =========
+   全部の品番と記録を、文字だけの1ページに並べる（品番・品名・得意先・注意点・記録の番号・種類・日付・写真の数・ピンの文・本文）。
+   「ここ変えといて」「〇〇の記録」と言われた時に、ページ内検索ですぐ見つけるためのページ。見るだけで、何も変えない。 */
+async function mokuroku(){
+  document.title='簡易指図書 目録';
+  document.body.innerHTML=`<div id="mk" style="position:fixed;inset:0;overflow:auto;background:#fff;color:#111;font:15px/1.6 -apple-system,'Hiragino Sans',sans-serif;padding:16px 18px 60px;-webkit-user-select:text;user-select:text">
+    <h1 style="font-size:20px;margin:0 0 6px">簡易指図書 目録</h1><div id="mkInfo" style="color:#555;margin-bottom:8px">読み込み中…</div>
+    <input id="mkQ" placeholder="品番・品名・言葉で絞り込む" autocomplete="off" style="width:100%;max-width:520px;font-size:16px;padding:8px 10px;border:1px solid #999;border-radius:8px;color:#111;background:#fff">
+    <div id="mkBody" style="margin-top:12px"></div></div>`;
+  const draw=(d,note)=>{products=d.products||[];records=d.records||[];ixVer++;
+    const ps=[...products].sort((a,b)=>norm(a.pn).localeCompare(norm(b.pn)));
+    const cut=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n)+'…':x};
+    mkInfo.textContent=`品番 ${products.length}件・記録 ${records.length}件 ${note||''}`;
+    mkBody.innerHTML=ps.map(p=>{const rs=recsAll(p.pn).slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+      let gp=0;try{gp=JSON.parse(p.gauge_photos||'[]').length}catch(e){}
+      const head=`<div style="font-weight:700;font-size:17px">${esc(p.pn)}　${esc(p.name)}</div>
+        <div style="color:#555">${esc([p.cust,p.updated&&('更新 '+p.updated),p.by].filter(Boolean).join(' ／ '))}</div>
+        <div>${esc([p.tap&&('タップ溶接 '+p.tap),p.hand&&('勝手 '+p.hand),p.gauge&&('ゲージ '+p.gauge+(p.gauge_n?' '+p.gauge_n+'個':'')+(gp?' 写真'+gp:'')+(p.gauge_loc?' '+p.gauge_loc:'')),p.post&&('後処理 '+p.post)].filter(Boolean).join(' ／ '))}</div>
+        ${p.note?`<div>注意点：${esc(cut(p.note,300))}</div>`:''}`;
+      const rows=rs.map(r=>{const ms=parseMedia(r.media);const np=ms.filter(m=>m.k==='p').length,nv=ms.filter(m=>m.k==='v').length,n3=ms.filter(m=>m.k==='3d').length;
+        const pins=ms.flatMap(m=>(m.pins||[]).map((x,i)=>`ピン${i+1}${x.ref?'📷'+(1+(x.more||[]).length):''}：${cut(x.text,90)}`));
+        return `<li style="margin:3px 0"><code style="color:#666">${esc(r.id)}</code> ${esc(r.date)} 【${esc(r.type)}】${esc(r.by||'')}${np?' 📷'+np:''}${nv?' 🎞'+nv:''}${n3?' 立体図':''}${r.type===ORDER_TYPE?'':r.body?'｜'+esc(cut(r.body,140)):''}
+          ${pins.length?`<div style="color:#444;margin-left:1.5em">${pins.map(esc).join('<br>')}</div>`:''}</li>`}).join('');
+      return `<section class="mk-p" data-s="${esc((p.pn+' '+norm(p.pn)+' '+srchText(p)).toUpperCase())}" style="border-top:1px solid #ccc;padding:10px 0">${head}<ul style="margin:6px 0 0;padding-left:1.2em">${rows||'<li>記録なし</li>'}</ul></section>`}).join('');
+    mkFilter()};
+  window.mkFilter=()=>{const v=(mkQ.value||'').trim().toUpperCase(),k=norm(v);document.querySelectorAll('.mk-p').forEach(x=>{x.style.display=!v||x.dataset.s.includes(v)||(k&&x.dataset.s.includes(k))?'':'none'})};
+  mkQ.oninput=mkFilter;
+  const c=await dcGet();if(c&&Array.isArray(c.products))draw(c,'（前回の控え）');
+  if(!GAS_URL){draw(ls.get('shiji_demo')||SEED,'（デモ）');return}
+  try{const txt=await(await fetch(gasU())).text(),d=JSON.parse(txt);
+    if(d&&d.need_key){mkInfo.textContent='合言葉が入っていません。アプリを開いて合言葉を入れてから、もう一度開いてください。';return}
+    if(!d||!Array.isArray(d.products))throw new Error((d&&d.error)||'データの形が違います');
+    dcSet(d,txt);draw(d,'（'+new Date().toLocaleString('ja-JP')+' に読み込み）')}
+  catch(e){mkInfo.textContent+=' ／ 新しいデータを読めませんでした：'+((e&&e.message)||e)}
+}
 function openSearch(){q.value='';searchHits();openSheet('searchDlg');setTimeout(()=>q.focus(),50)}
-// 入れた数字で始まる品番を全部出す（ハイフンは無視。数字以外を入れたら品名でも探す）
+// 品番：入れた数字で始まる品番を先に、途中に含む品番（例：0090）を後に出す（ハイフンは無視）。
+// 数字以外も入れたら、品名・得意先・注意点・記録の本文・ピンの文でも探す（例：ヘアライン）
+function srchText(p){const a=[p.name,p.cust,p.note,p.note_vi,p.note_id,p.post];
+  for(const r of recsAll(p.pn)){a.push(r.type,r.body,r.body_vi,r.body_id,r.cond,r.machine);
+    for(const m of parseMedia(r.media)){(m.pins||[]).forEach(x=>a.push(x.text,x.text_vi,x.text_id,x.note,x.note_vi,x.note_id));(m.notes||[]).forEach(x=>a.push(x&&(x.text||x.t)))}}
+  return a.filter(Boolean).join('\n').toUpperCase()}
+function srchFind(raw){ixFresh();const k=norm(raw),up=raw.toUpperCase(),byText=/[^0-9\-\s]/.test(raw);
+  if(byText&&!srchIx){srchIx=new Map();for(const p of products)srchIx.set(p,srchText(p))}
+  const pre=[],mid=[],txt=[];
+  for(const p of products){const n=norm(p.pn);
+    if(k&&n.startsWith(k))pre.push(p);else if(k&&k.length>=3&&n.includes(k))mid.push(p);
+    else if(byText&&srchIx.get(p).includes(up))txt.push(p)}
+  const by=(a,b)=>norm(a.pn).localeCompare(norm(b.pn));return {k,up,byText,hits:[...pre.sort(by),...mid.sort(by),...txt.sort(by)],txt:new Set(txt)}}
 function searchHits(){
   const raw=q.value.trim(),k=norm(raw);
-  if(!k){qHits.innerHTML='';return}
-  const byName=/[^0-9\-\s]/.test(raw);
-  const hits=products.filter(p=>norm(p.pn).startsWith(k)||(byName&&String(p.name||'').toUpperCase().includes(raw.toUpperCase())))
-    .sort((a,b)=>norm(a.pn).localeCompare(norm(b.pn)));
+  if(!k&&!raw){qHits.innerHTML='';return}
+  const f=srchFind(raw),hits=f.hits;
+  const snip=p=>{if(!f.txt.has(p))return '';const s=srchIx.get(p),i=s.indexOf(f.up);if(i<0)return '';const a=Math.max(0,i-18),line=s.slice(a,i+f.up.length+30).replace(/\n/g,' ／ ');
+    return `<small class="qsnip">${a?'…':''}${esc(line)}…</small>`};
   // 品番の表示で、入れた数字の部分だけ色をつける（ハイフンは数えない）
   const mark=pn=>{let n=0,out='';for(const ch of String(pn)){const hit=/[0-9A-Z]/i.test(ch)&&n<k.length&&norm(pn).startsWith(k);if(/[0-9A-Z]/i.test(ch))n++;out+=hit?`<mark>${esc(ch)}</mark>`:esc(ch)}return out.replace(/<\/mark>(-?)<mark>/g,'$1')};
-  qHits.innerHTML=`<div class="qcount">${hits.length}件</div>`+hits.slice(0,100).map(p=>`<button type="button" class="list-item" onclick="closeSheet('searchDlg');lookup('${esc(p.pn)}')"><b>${mark(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small></button>`).join('');
+  qHits.innerHTML=`<div class="qcount">${hits.length}件</div>`+hits.slice(0,100).map(p=>`<button type="button" class="list-item" onclick="closeSheet('searchDlg');lookup('${esc(p.pn)}')"><b>${mark(p.pn)}</b>　${esc(p.name)}<small>${esc(p.cust)}</small>${snip(p)}</button>`).join('');
 }
 function openManual(){
   manualList.innerHTML=(DEMO_MEDIA?[...products.map(p=>({pn:p.pn,name:p.name})),{pn:'710-016-9999-00',name:t('demo_new')}]:[])
@@ -2765,7 +2896,14 @@ function goHome(){
 function stopScan(){if(scanning){Quagga.stop();scanning=false}closeSheet('scanDlg')}
 
 document.querySelectorAll('[data-rybox]').forEach(el=>{el.outerHTML=ryBoxHtml(el.dataset.rybox)});
-applyLang();loadAll();
+applyLang();
+if(/[?&]mokuroku\b/.test(location.search))mokuroku();else loadAll();
+// 写真・動画を端末から返す係（sw.js）を入れる。入れられない端末でも、今までどおり通信で読む
+if(mcOk&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+// 前の版が localStorage に残した立体図の控え（1つ1.5MBほど）を端末の置き場へ移して、localStorage を空ける
+if(mcOk)try{Object.keys(localStorage).filter(k=>k.startsWith('shiji_3d_')).forEach(k=>{const id=k.slice(9),txt=localStorage.getItem(k);
+  if(txt)mcPut(id,new Blob([txt],{type:'application/json'})).then(()=>{if(mcIdx[id])localStorage.removeItem(k)})})}catch(e){}
 </script>
 </body>
 </html>
