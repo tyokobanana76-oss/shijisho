@@ -26,7 +26,49 @@ row('端末', navigator.userAgent);
 row('画面', screen.width + '×' + screen.height + ' / ' + window.innerWidth + '×' + window.innerHeight);
 var ls = '使える'; try { localStorage.setItem('shiji_check', '1'); localStorage.removeItem('shiji_check'); } catch (e) { ls = '使えない：' + e; }
 row('端末の保存', ls);
-try { var c = JSON.parse(localStorage.getItem('shiji_cache') || 'null'); row('前回のデータ', c ? ('品番 ' + ((c.products || []).length) + '件・記録 ' + ((c.records || []).length) + '件') : 'なし'); } catch (e) { row('前回のデータ', '読めない：' + e); }
+/* 前回のデータの控え：新しい版は端末の置き場（shiji-data-v1）、古い版は localStorage に置く */
+var prevCell = row('前回のデータ', '…');
+function showPrev(c, where) { prevCell.textContent = c ? ('品番 ' + ((c.products || []).length) + '件・記録 ' + ((c.records || []).length) + '件（' + where + '）') : 'なし'; }
+var BASE = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+var HAS_CACHES = typeof caches !== 'undefined';
+(function () {
+  var fromLs = function () { try { showPrev(JSON.parse(localStorage.getItem('shiji_cache') || 'null'), '端末の保存'); } catch (e) { prevCell.textContent = '読めない：' + e; } };
+  if (!HAS_CACHES) { fromLs(); return; }
+  caches.open('shiji-data-v1').then(function (c) { return c.match(BASE + '__data/v1'); })
+    .then(function (r) { return r ? r.json().then(function (d) { showPrev(d, '端末の置き場'); }) : fromLs(); }).catch(fromLs);
+})();
+/* 端末に残した写真・動画・立体図 */
+(function () {
+  var cell = row('端末に残した写真', '…');
+  var idx = {}; try { idx = JSON.parse(localStorage.getItem('shiji_mc') || '{}') || {}; } catch (e) {}
+  var n = 0, b = 0; for (var k in idx) { n++; b += +idx[k][0] || 0; }
+  var txt = HAS_CACHES ? (n + '件・' + (b / 1048576).toFixed(1) + 'MB') : 'この端末では使えない';
+  cell.textContent = txt;
+  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) {
+    cell.textContent = txt + '（空き ' + ((e.quota - e.usage) / 1073741824).toFixed(1) + 'GB）'; }).catch(function () {});
+  row('写真を返す係', !('serviceWorker' in navigator) ? 'この端末では使えない' : (navigator.serviceWorker.controller ? '動いている' : 'まだ動いていない（アプリを開き直すと動く）'));
+})();
+/* 写真1枚の読み込みの速さ：置き場（Apps Script）からと、端末からを比べる */
+function timeImage(d) {
+  var id = '', recs = d.records || [];
+  for (var i = 0; i < recs.length && !id; i++) { try { var ms = JSON.parse(recs[i].media || '[]'); for (var j = 0; j < ms.length; j++) if (ms[j].k === 'p' && ms[j].id && !/^in/.test(ms[j].id)) { id = ms[j].id; break; } } catch (e) {} }
+  if (!id) return;
+  var c1 = row('写真1枚（置き場から）', '読み込み中…'), t1 = Date.now();
+  var x2 = new XMLHttpRequest(); x2.open('GET', GAS_URL + '?k=' + encodeURIComponent(KEY) + '&img=' + encodeURIComponent(id), true); x2.timeout = 60000;
+  x2.onload = function () { var sec = ((Date.now() - t1) / 1000).toFixed(1), ok = false, kb = 0;
+    try { var j = JSON.parse(x2.responseText); ok = !!(j && j.ok && j.b64); kb = Math.round((j.b64 || '').length * 0.75 / 1024); } catch (e) {}
+    c1.textContent = ok ? (sec + '秒（' + kb + 'KB・元の画質）') : ('読めなかった（' + sec + '秒）'); c1.className = ok ? 'ok' : 'ng';
+    if (!HAS_CACHES) return;
+    var c2 = row('写真1枚（端末から）', '…'), t2 = Date.now();
+    caches.open('shiji-media-v1').then(function (c) { return c.match(BASE + '__m/' + encodeURIComponent(id)); }).then(function (r) {
+      if (!r) { c2.textContent = 'まだ端末に残っていない（アプリでこの写真を一度見ると残る）'; return; }
+      return r.blob().then(function (b) { c2.textContent = ((Date.now() - t2) / 1000).toFixed(2) + '秒（' + Math.round(b.size / 1024) + 'KB）'; c2.className = 'ok'; });
+    }).catch(function (e) { c2.textContent = '読めない：' + e; });
+  };
+  x2.onerror = function () { c1.textContent = 'つながらなかった'; c1.className = 'ng'; };
+  x2.ontimeout = function () { c1.textContent = '60秒たっても返事がない'; c1.className = 'ng'; };
+  x2.send();
+}
 var st = row('読み込み', '読み込み中…'), t0 = Date.now();
 var x = new XMLHttpRequest();
 x.open('GET', GAS_URL + '?k=' + encodeURIComponent(KEY), true);
@@ -45,6 +87,7 @@ x.onload = function () {
     if (d.need_key) row('合言葉', 'アプリで合言葉を入れてください（違う・変わった）', 'ng');
     if (d.error) row('エラー', String(d.error), 'ng');
     if (np) row('最初の品番', (d.products[0].pn || '') + ' ' + (d.products[0].name || ''));
+    if (np && !d.need_key) timeImage(d);
   } catch (e) {
     st.textContent = 'データの形で返ってこなかった（' + sec + '）'; st.className = 'ng';
     row('返事の中身', txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300), 'ng');
