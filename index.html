@@ -2859,19 +2859,20 @@ function openSearch(){q.value='';searchHits();openSheet('searchDlg');setTimeout(
 function srchText(p){const a=[p.name,p.cust,p.note,p.note_vi,p.note_id,p.post];
   for(const r of recsAll(p.pn)){a.push(r.type,r.body,r.body_vi,r.body_id,r.cond,r.machine);
     for(const m of parseMedia(r.media)){(m.pins||[]).forEach(x=>a.push(x.text,x.text_vi,x.text_id,x.note,x.note_vi,x.note_id));(m.notes||[]).forEach(x=>a.push(x&&(x.text||x.t)))}}
-  return a.filter(Boolean).join('\n').toUpperCase()}
+  return a.filter(Boolean).join('\n')}
 function srchFind(raw){ixFresh();const k=norm(raw),up=raw.toUpperCase(),byText=/[^0-9\-\s]/.test(raw);
-  if(byText&&!srchIx){srchIx=new Map();for(const p of products)srchIx.set(p,srchText(p))}
+  if(byText&&!srchIx){srchIx=new Map();for(const p of products){const o=srchText(p);srchIx.set(p,{o,u:o.toUpperCase()})}}
   const pre=[],mid=[],txt=[];
   for(const p of products){const n=norm(p.pn);
     if(k&&n.startsWith(k))pre.push(p);else if(k&&k.length>=3&&n.includes(k))mid.push(p);
-    else if(byText&&srchIx.get(p).includes(up))txt.push(p)}
+    else if(byText&&srchIx.get(p).u.includes(up))txt.push(p)}
   const by=(a,b)=>norm(a.pn).localeCompare(norm(b.pn));return {k,up,byText,hits:[...pre.sort(by),...mid.sort(by),...txt.sort(by)],txt:new Set(txt)}}
 function searchHits(){
   const raw=q.value.trim(),k=norm(raw);
   if(!k&&!raw){qHits.innerHTML='';return}
   const f=srchFind(raw),hits=f.hits;
-  const snip=p=>{if(!f.txt.has(p))return '';const s=srchIx.get(p),i=s.indexOf(f.up);if(i<0)return '';const a=Math.max(0,i-18),line=s.slice(a,i+f.up.length+30).replace(/\n/g,' ／ ');
+  const snip=p=>{if(!f.txt.has(p))return '';const x=srchIx.get(p),i=x.u.indexOf(f.up);if(i<0)return '';const s=x.o.length===x.u.length?x.o:x.u; // 元の大文字・小文字のまま見せる
+    const a=Math.max(0,i-18),line=s.slice(a,i+f.up.length+30).replace(/\n/g,' ／ ');
     return `<small class="qsnip">${a?'…':''}${esc(line)}…</small>`};
   // 品番の表示で、入れた数字の部分だけ色をつける（ハイフンは数えない）
   const mark=pn=>{let n=0,out='';for(const ch of String(pn)){const hit=/[0-9A-Z]/i.test(ch)&&n<k.length&&norm(pn).startsWith(k);if(/[0-9A-Z]/i.test(ch))n++;out+=hit?`<mark>${esc(ch)}</mark>`:esc(ch)}return out.replace(/<\/mark>(-?)<mark>/g,'$1')};

@@ -51,6 +51,9 @@ var HAS_CACHES = typeof caches !== 'undefined';
 /* 写真1枚の読み込みの速さ：置き場（Apps Script）からと、端末からを比べる */
 function timeImage(d) {
   var id = '', recs = d.records || [];
+  /* 端末に残っている写真があれば、それで比べる（置き場から・端末からの両方が測れるように） */
+  var idx = {}; try { idx = JSON.parse(localStorage.getItem('shiji_mc') || '{}') || {}; } catch (e) {}
+  for (var i = 0; i < recs.length && !id; i++) { try { var ms0 = JSON.parse(recs[i].media || '[]'); for (var j0 = 0; j0 < ms0.length; j0++) if (ms0[j0].k === 'p' && ms0[j0].id && idx[ms0[j0].id]) { id = ms0[j0].id; break; } } catch (e) {} }
   for (var i = 0; i < recs.length && !id; i++) { try { var ms = JSON.parse(recs[i].media || '[]'); for (var j = 0; j < ms.length; j++) if (ms[j].k === 'p' && ms[j].id && !/^in/.test(ms[j].id)) { id = ms[j].id; break; } } catch (e) {} }
   if (!id) return;
   var c1 = row('写真1枚（置き場から）', '読み込み中…'), t1 = Date.now();
