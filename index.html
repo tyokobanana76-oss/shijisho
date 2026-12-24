@@ -1064,8 +1064,12 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
    ・Apps Script から受け取った写真・動画・立体図の元ファイルを、この端末の「shiji-media-v1」に残す（画質はそのまま）。
      2回目からは通信なしで出る。sw.js が、ドライブのサムネイルを読む時にも同じものを返す。
    ・品番と記録の控え（前回のデータ）も「shiji-data-v1」に置く（localStorage は5MBまでで、品番が増えると入らなくなるため）。
-   ・合言葉が違う・変わった時は全部消す（askKey）。合計が MC_MAX を超えたら、長く使っていない物から消す。 */
-const MC='shiji-media-v1',DC='shiji-data-v1',MC_MAX=1.2e9,MC_LS='shiji_mc';
+   ・合言葉が違う・変わった時は全部消す（askKey）。合計が上限（mcMax）を超えたら、長く見ていない物から消す。
+     上限は 500MB か、iPadの空き容量の1割の、小さい方。iPadが空きを作るために消しても、次に見る時に置き場から取り直すだけ。 */
+const MC='shiji-media-v1',DC='shiji-data-v1',MC_LS='shiji_mc';
+let MC_MAX=5e8;
+try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{if(e&&e.quota>0){
+  let mine=0;for(const k in mcIdx)mine+=+mcIdx[k][0]||0;const free=e.quota-(e.usage||0)+mine;MC_MAX=Math.max(5e7,Math.min(5e8,free*.1))}}).catch(()=>{})}catch(e){}
 const mcOk=(()=>{try{return typeof caches!=='undefined'&&window.isSecureContext===true}catch(e){return false}})();
 const mcBase=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
 const mcKey=id=>mcBase+'__m/'+encodeURIComponent(id);
