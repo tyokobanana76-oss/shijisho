@@ -928,7 +928,7 @@ body.bare .c-media .vsub{opacity:0!important}
    Google Apps Script をデプロイしたURLを貼る。空ならデモモード（このiPadだけに保存・写真は保存されない） */
 // データの置き場（Apps Script）のアドレス。
 // 引っ越しの時は、古い置き場が {moved:'新しいアドレス'} と返すと、各端末が自動で新しい方へ切り替わる（このファイルを直すまでの間も困らない）。
-const GAS_DEFAULT = 'https://script.google.com/macros/s/AKfycbwP12j6EYfUufMcrhnMTHyDXrqIu-hc9RByRXeJW2RH7vboRV8fCOhzZHHcx57v1SdtQA/exec';
+const GAS_DEFAULT = '';
 const GAS_OK=u=>typeof u==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u);
 const GAS_URL = (()=>{try{const o=JSON.parse(localStorage.getItem('shiji_gas_url')||'null');if(o&&o.from===GAS_DEFAULT&&GAS_OK(o.to))return o.to}catch(e){}return GAS_DEFAULT})();
 function gasMoved(d){if(!d||!GAS_OK(d.moved)||d.moved===GAS_URL)return false;
