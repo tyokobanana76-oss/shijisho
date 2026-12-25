@@ -430,7 +430,7 @@ body:has(#annDlg:not(.hidden)) #homeBtn,body:has(#vidDlg:not(.hidden)) #homeBtn{
 .seg button.on{border-color:var(--accent);background:rgba(255,106,26,.15);color:#ffb08a}
 .row{display:flex;gap:10px;margin-top:22px}
 .row button{flex:1;padding:17px;border-radius:16px;font-weight:900;font-size:18px}
-.b-main{background:var(--accent);color:#fff} .b-sub{background:#1f2937} .b-danger{background:rgba(239,68,68,.2);color:#f87171}
+.prod-del{display:block;width:100%;margin:22px 0 0;padding:14px;border-radius:14px;background:transparent;border:2px dashed rgba(239,68,68,.55);color:#f87171;font-weight:900;font-size:16px} .prod-del.hidden{display:none} .b-main{background:var(--accent);color:#fff} .b-sub{background:#1f2937} .b-danger{background:rgba(239,68,68,.2);color:#f87171}
 .ord-open{display:block;width:100%;margin:10px 0 4px;padding:14px;border-radius:14px;background:rgba(59,130,246,.15);border:2px solid rgba(59,130,246,.45);color:#bfdbfe;font-weight:900;font-size:17px}
 .ord-open.hidden{display:none}
 .ord-pill{align-self:center;margin-top:12px;font-size:13px;opacity:.85}
@@ -820,6 +820,7 @@ body.bare .c-media .vsub{opacity:0!important}
   <label data-t="f_cust"></label><input id="f_cust" list="custList">
   <datalist id="custList"><option value="株式会社 イシダ滋賀"><option value="(株)イシダエンジニアリング"></datalist>
   <label data-t="by"></label><input id="f_by" list="staffList" required>
+  <button type="button" id="prodDel" class="prod-del hidden" onclick="deleteProduct()" data-t="del_prod"></button>
   <div class="row"><button type="button" class="b-sub" onclick="closeSheet('prodDlg')" data-t="cancel"></button><button class="b-main" data-t="save"></button></div>
 </form></div>
 
@@ -1040,13 +1041,16 @@ Object.assign(T.vi,{ry_chk:'Khách hàng đã chấp thuận',ry_chk2:'Nội dun
   ry_hint:'Nhập ngày và tên người thiết kế thì trang này sẽ có dấu「お客様了承済み」',ry_need:'Hãy nhập ngày và tên người thiết kế',ry_btn:'＋ Thêm chấp thuận',ry_btn_on:'🏅 Đã chấp thuận',ry_edit_t:'Đánh dấu khách hàng đã chấp thuận'});
 Object.assign(T.id,{ry_chk:'Sudah disetujui pelanggan',ry_chk2:'Isi ini sudah disetujui pelanggan',ry_d:'Tanggal setuju',ry_by2:'Nama desainer',ry_by_ph:'Contoh: 山田様',
   ry_hint:'Jika tanggal dan nama desainer diisi, halaman ini diberi tanda「お客様了承済み」',ry_need:'Isi tanggal dan nama desainer',ry_btn:'＋ Tandai disetujui',ry_btn_on:'🏅 Sudah disetujui',ry_edit_t:'Tandai sudah disetujui pelanggan'});
+Object.assign(T.ja,{del_prod:'🗑 この品番を削除する',del_prod_q:'品番 {pn} を削除します。\nこの品番の記録 {n}件（写真・動画・立体図・並び順など）も全部消えます。元に戻せません。\n\n削除しますか？',del_prod_done:'品番を削除しました',del_prod_part:'途中で止まりました。品番は一覧から消えています。残りは開き直してから、もう一度削除してください'});
 Object.assign(T.ja,{ord_btn:'↕ スワイプの順番を入れ替える',ord_t:'スワイプの順番',ord_hint:'▲▼ を押すか、≡ をつかんで上下に動かして、保存を押してください。左にスワイプすると、そのページを消せます。順番は品番ごとに保存され、iPadでもスマホでも同じになります',
   ord_del:'🗑 削除',ord_deleted:'「{s}」を消しました',ord_undo:'元に戻す',ord_hid:'🗑 消したページ（{n}）',ord_hid_h:'保存すると、スワイプに出なくなります。「戻す」を押すと戻せます。記録そのものは消えないので、記録の一覧には残ります',ord_back:'↩ 戻す',
   ord_first:'トップ（いつも最初）',ord_last:'確認完了（いつも最後）',ord_reset:'元の順番',ord_saved:'順番を保存しました',ord_none:'入れ替えられるページがありません',
   ord_note:'注意点（長い文）',ord_photos:'写真 {n}枚',ord_hist:'記録の一覧（{n}件）',v_並び順:'並び順'});
+Object.assign(T.vi,{del_prod:'🗑 Xóa mã hàng này',del_prod_q:'Sẽ xóa mã hàng {pn}.\nToàn bộ {n} ghi chép của mã này (ảnh, video, mô hình 3D, thứ tự trang...) cũng bị xóa. Không thể khôi phục.\n\nXóa không?',del_prod_done:'Đã xóa mã hàng',del_prod_part:'Bị dừng giữa chừng. Mã hàng đã biến mất khỏi danh sách. Hãy mở lại rồi xóa lần nữa'});
 Object.assign(T.vi,{ord_btn:'↕ Đổi thứ tự trang',ord_t:'Thứ tự khi vuốt',ord_hint:'Bấm ▲▼ hoặc giữ ≡ kéo lên xuống, rồi bấm Lưu. Vuốt sang trái để xóa trang đó. Thứ tự được lưu theo từng 品番',
   ord_del:'🗑 Xóa',ord_deleted:'Đã xóa「{s}」',ord_undo:'Hoàn tác',ord_hid:'🗑 Trang đã xóa ({n})',ord_hid_h:'Sau khi Lưu, trang này không hiện khi vuốt nữa. Bấm "Khôi phục" để đưa lại. Ghi chép không bị xóa, vẫn còn trong danh sách ghi chép',ord_back:'↩ Khôi phục',
   ord_first:'Trang đầu (luôn đầu tiên)',ord_last:'Đã xác nhận (luôn cuối)',ord_reset:'Thứ tự ban đầu',ord_saved:'Đã lưu thứ tự',ord_none:'Không có trang để đổi',ord_note:'Lưu ý (dài)',ord_photos:'{n} ảnh',ord_hist:'Danh sách ghi chép ({n})'});
+Object.assign(T.id,{del_prod:'🗑 Hapus nomor part ini',del_prod_q:'Nomor part {pn} akan dihapus.\nSemua {n} catatan part ini (foto, video, model 3D, urutan halaman, dll.) juga terhapus. Tidak bisa dikembalikan.\n\nHapus?',del_prod_done:'Nomor part sudah dihapus',del_prod_part:'Berhenti di tengah jalan. Nomor part sudah hilang dari daftar. Buka lagi lalu hapus sekali lagi'});
 Object.assign(T.id,{ord_btn:'↕ Ubah urutan halaman',ord_t:'Urutan geser',ord_hint:'Tekan ▲▼ atau tahan ≡ lalu geser naik turun, lalu tekan Simpan. Geser ke kiri untuk menghapus halaman itu. Urutan disimpan per 品番',
   ord_del:'🗑 Hapus',ord_deleted:'「{s}」dihapus',ord_undo:'Batalkan',ord_hid:'🗑 Halaman yang dihapus ({n})',ord_hid_h:'Setelah Simpan, halaman ini tidak muncul lagi saat digeser. Tekan "Kembalikan" untuk menampilkannya lagi. Catatannya tidak terhapus, tetap ada di daftar catatan',ord_back:'↩ Kembalikan',
   ord_first:'Halaman awal (selalu pertama)',ord_last:'Selesai dicek (selalu terakhir)',ord_reset:'Urutan awal',ord_saved:'Urutan disimpan',ord_none:'Tidak ada halaman untuk diubah',ord_note:'Perhatian (panjang)',ord_photos:'{n} foto',ord_hist:'Daftar catatan ({n})'});
@@ -1140,12 +1144,15 @@ const parseMedia=m=>{try{return m?JSON.parse(m):[]}catch(e){return []}};
 const localById={}; // 今アップした写真：ドライブの準備ができるまで端末の中の画像を使う
 const thumb=(m,w=1200)=>m.local||(m.id&&localById[m.id])||`https://drive.google.com/thumbnail?id=${encodeURIComponent(m.id)}&sz=w${w}`;
 /* 品番→製品・品番→記録の早見表。品番や記録が何千件になっても、開く・探すがすぐ終わるように、データが変わった時だけ作り直す */
-let ixP=null,ixR=null,ixSrcP=null,ixSrcR=null,ixLenP=-1,ixLenR=-1,ixVer=0,ixBuilt=-1;
+let ixLive=[],ixP=null,ixR=null,ixSrcP=null,ixSrcR=null,ixLenP=-1,ixLenR=-1,ixVer=0,ixBuilt=-1;
 function ixFresh(){if(ixSrcP===products&&ixSrcR===records&&ixLenP===products.length&&ixLenR===records.length&&ixBuilt===ixVer)return;
-  ixP=new Map();for(const p of products)ixP.set(norm(p.pn),p);
-  ixR=new Map();for(const r of records){const k=norm(r.pn);let a=ixR.get(k);if(!a)ixR.set(k,a=[]);a.push(r)}
+  ixR=new Map();const del=new Set();for(const r of records){const k=norm(r.pn);let a=ixR.get(k);if(!a)ixR.set(k,a=[]);a.push(r);if(r.type===DEL_TYPE)del.add(k)}
+  ixLive=products.filter(p=>!del.has(norm(p.pn))); // 削除の印がある品番は、無いものとして扱う
+  ixP=new Map();for(const p of ixLive)ixP.set(norm(p.pn),p);
   ixSrcP=products;ixSrcR=records;ixLenP=products.length;ixLenR=records.length;ixBuilt=ixVer;srchIx=null}
 const findP=pn=>{ixFresh();return ixP.get(norm(pn))};
+const liveProducts=()=>{ixFresh();return ixLive};
+const delMarks=pn=>recsAll(pn).filter(r=>r.type===DEL_TYPE).map(r=>r.id);
 const recsAll=pn=>{ixFresh();return ixR.get(norm(pn))||[]};
 let srchIx=null; // 検索用：品番ごとに、品名・得意先・注意点・記録の本文・ピンの文をまとめた文字列
 const curProduct=()=>findP(curPn);
@@ -1231,8 +1238,9 @@ async function send(payload){
    [トップ → 注意点（写真・動画）→ 不良 → 前回の仕上がり・前回の作業 → 記録 → 確認完了] */
 let io;
 const ORDER_TYPE='並び順'; // 記録の種類「並び順」の写真欄に {k:'order',keys:[...]} を入れて、品番ごとのスワイプの順番を残す（Apps Scriptは変更不要）
+const DEL_TYPE='削除済み'; // 品番を消した印の記録。Apps Scriptに品番を消す働きが無いので、この印がある品番は一覧・検索・スキャンに出さない（登録し直すと印は消える）
 const GNOTE_TYPE='ゲージ説明'; // 記録の種類「ゲージ説明」の本文（_vi/_id つき）を、ゲージ欄と写真画面に出す（Apps Scriptは変更不要、記録一覧には出ない）
-function recsOf(pn){return recsAll(pn).filter(r=>r.type!==ORDER_TYPE&&r.type!==GNOTE_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
+function recsOf(pn){return recsAll(pn).filter(r=>r.type!==ORDER_TYPE&&r.type!==GNOTE_TYPE&&r.type!==DEL_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
 function orderRecs(pn){return recsAll(pn).filter(r=>r.type===ORDER_TYPE).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))}
 function gnoteOf(pn){return recsAll(pn).filter(r=>r.type===GNOTE_TYPE&&String(r.body||'').trim()).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id))[0]||null}
 function orderKeysOf(pn){for(const r of orderRecs(pn)){const m=parseMedia(r.media).find(x=>x.k==='order');if(m&&Array.isArray(m.keys))return m}return null}
@@ -2395,7 +2403,7 @@ function openProduct(p){
   glocList.innerHTML=[...new Set(products.map(x=>x.gauge_loc).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
   gnOrig=p.pn?gnoteOf(p.pn):null;f_gnote.value=gnOrig?gnOrig.body||'':'';setTr('f_gnote',gnOrig,'body');
   prodOrig={note:p.note||'',post:p.post||'',gauge_loc:p.gauge_loc||''};setTr('f_note',p,'note');prodOrig.noteMain=f_note.value=ryOpen('f_note','f',p.note||'');setTr('f_post',p,'post');setTr('f_gloc',p,'gauge_loc');
-  m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();ordOpen.classList.toggle('hidden',!(p.pn&&findP(p.pn)));
+  m3Pending=null;m3Field.classList.toggle('hidden',!p.name);renderM3Edit();ordOpen.classList.toggle('hidden',!(p.pn&&findP(p.pn)));prodDel.classList.toggle('hidden',!(p.pn&&findP(p.pn)));
   document.querySelector('#prodDlg .sheet').scrollTop=0;openSheet('prodDlg');
 }
 /* チェックシートの写真 → 品番・品名・得意先・後処理・支給品を自動入力（Apps Script側で読み取り） */
@@ -2517,6 +2525,7 @@ async function saveProduct(){
   ls.set('shiji_me',data.by);
   try{data.gauge_photos=data.gauge==='有'?JSON.stringify(await uploadGauge(data.pn)):'[]'}catch(e){busy(false);toast(t('fail')+'：'+e.message);return}
   if(await send({action:'saveProduct',data})){
+    for(const id of delMarks(data.pn))if(!(await send({action:'deleteRecord',id})))return; // 消した品番を登録し直した時は、削除の印を外す
     if(m3Pending&&!(await apply3d(data.pn,data.by)))return;
     if(!(await saveGnote(data.pn,data.gauge==='有',data.by)))return;
     closeSheet('prodDlg');curPn=data.pn;afterLoad();toast(t('saved'))}
@@ -2737,7 +2746,7 @@ const listRow=p=>`<button class="list-item" onclick="closeSheet('listDlg');looku
 function listMore(){if(!listRest.length)return;const sh=listBody.closest('.sheet');
   if(sh&&sh.scrollHeight-sh.scrollTop-sh.clientHeight>1200)return;listBody.insertAdjacentHTML('beforeend',listRest.splice(0,150).map(listRow).join(''))}
 function openList(){
-  const s=[...products].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  const s=[...liveProducts()].sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
   listBody.innerHTML=s.slice(0,150).map(listRow).join('');listRest=s.slice(150);
   const sh=listBody.closest('.sheet');if(sh&&!sh._lm){sh._lm=1;sh.addEventListener('scroll',listMore,{passive:true})}
   openSheet('listDlg');
@@ -2777,7 +2786,8 @@ async function importFiles(input){
     try{
       if(x.isNew){busy(`取り込み中 ${++done}/${total}`);
         const data={...p,pn,updated:today(),by:p.by||by};delete data.photos;
-        last=await post({action:'saveProduct',data})}
+        last=await post({action:'saveProduct',data});
+        for(const id of delMarks(pn))last=await post({action:'deleteRecord',id})} // 消した品番を取り込み直した時は、削除の印を外す
       for(let i=0;i<x.recs.length;i++){const r=x.recs[i];busy(`取り込み中 ${++done}/${total}`);
         const media=[];
         for(const ph of (r.photos||[])){const name=upName(pn,'import.jpg');const d=await post({action:'upload',name,mime:ph.mime||'image/jpeg',b64:ph.b64});media.push({k:'p',id:d.id,name,w:ph.w,h:ph.h,...(Array.isArray(ph.pins)&&ph.pins.length?{pins:ph.pins.map(x=>fixTr({...x}))}:{})})}
@@ -2828,9 +2838,9 @@ async function mokuroku(){
     <input id="mkQ" placeholder="品番・品名・言葉で絞り込む" autocomplete="off" style="width:100%;max-width:520px;font-size:16px;padding:8px 10px;border:1px solid #999;border-radius:8px;color:#111;background:#fff">
     <div id="mkBody" style="margin-top:12px"></div></div>`;
   const draw=(d,note)=>{products=d.products||[];records=d.records||[];ixVer++;
-    const ps=[...products].sort((a,b)=>norm(a.pn).localeCompare(norm(b.pn)));
+    const ps=[...liveProducts()].sort((a,b)=>norm(a.pn).localeCompare(norm(b.pn)));
     const cut=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,n)+'…':x};
-    mkInfo.textContent=`品番 ${products.length}件・記録 ${records.length}件 ${note||''}`;
+    mkInfo.textContent=`品番 ${ps.length}件・記録 ${records.length}件 ${note||''}`;
     mkBody.innerHTML=ps.map(p=>{const rs=recsAll(p.pn).slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
       let gp=0;try{gp=JSON.parse(p.gauge_photos||'[]').length}catch(e){}
       const head=`<div style="font-weight:700;font-size:17px">${esc(p.pn)}　${esc(p.name)}</div>
@@ -2861,9 +2871,9 @@ function srchText(p){const a=[p.name,p.cust,p.note,p.note_vi,p.note_id,p.post];
     for(const m of parseMedia(r.media)){(m.pins||[]).forEach(x=>a.push(x.text,x.text_vi,x.text_id,x.note,x.note_vi,x.note_id));(m.notes||[]).forEach(x=>a.push(x&&(x.text||x.t)))}}
   return a.filter(Boolean).join('\n')}
 function srchFind(raw){ixFresh();const k=norm(raw),up=raw.toUpperCase(),byText=/[^0-9\-\s]/.test(raw);
-  if(byText&&!srchIx){srchIx=new Map();for(const p of products){const o=srchText(p);srchIx.set(p,{o,u:o.toUpperCase()})}}
+  if(byText&&!srchIx){srchIx=new Map();for(const p of ixLive){const o=srchText(p);srchIx.set(p,{o,u:o.toUpperCase()})}}
   const pre=[],mid=[],txt=[];
-  for(const p of products){const n=norm(p.pn);
+  for(const p of ixLive){const n=norm(p.pn);
     if(k&&n.startsWith(k))pre.push(p);else if(k&&k.length>=3&&n.includes(k))mid.push(p);
     else if(byText&&srchIx.get(p).u.includes(up))txt.push(p)}
   const by=(a,b)=>norm(a.pn).localeCompare(norm(b.pn));return {k,up,byText,hits:[...pre.sort(by),...mid.sort(by),...txt.sort(by)],txt:new Set(txt)}}
@@ -2884,6 +2894,18 @@ function openManual(){
   manualIn.value='';openSheet('manualDlg');
 }
 let shT;function scanHint(){const h=document.querySelector('#scanDlg .hint');h.textContent=t('order_no');h.style.color='#fbbf24';clearTimeout(shT);shT=setTimeout(()=>{h.textContent=t('scan_hint');h.style.color=''},2000)}
+/* 品番を削除する：先に「削除済み」の印の記録を足して一覧・検索から消し、そのあと品番の記録を全部消す。
+   Apps Scriptには品番の行を消す働きが無いので、品番の行はシートに残る（印があるので出てこない）。ドライブの写真・動画のファイルは消さない */
+async function deleteProduct(){
+  const p=findP(fmtPn(f_pn.value));if(!p)return;
+  const ids=recsAll(p.pn).filter(r=>r.type!==DEL_TYPE).map(r=>r.id);
+  if(!confirm(t('del_prod_q').replace('{pn}',p.pn+' '+(p.name||'')).replace('{n}',ids.length)))return;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(!(await send({action:'addRecord',data:{id,pn:fmtPn(p.pn),date:today(),type:DEL_TYPE,machine:'',cond:'',body:'',media:'',by:me()||f_by.value.trim()}})))return;
+  closeSheet('prodDlg');curPn=null;buildFeed(null);
+  let ok=true;for(const rid of ids)if(!(await send({action:'deleteRecord',id:rid}))){ok=false;break}
+  buildFeed(null);toast(t(ok?'del_prod_done':'del_prod_part'));
+}
 function goHome(){
   const editing=['prodDlg','recDlg','ordDlg','ryDlg'].some(id=>!document.getElementById(id).classList.contains('hidden'));
   if(editing&&!confirm(t('home_q')))return;
